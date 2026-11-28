@@ -98,7 +98,7 @@ def main(out):
         title = h.get('title') or ''
         topics = [k for k, (w, rx) in TOPICS.items() if rx.search(hay)]
         weight = sum(w * (2 if rx.search(title) else 1) for k, (w, rx) in TOPICS.items() if rx.search(hay))
-        own = 'aigorithmic' in hay.lower() or (h.get('url') or '').startswith('https://ranaji10.github.io')
+        own = 'aigorithmic' in hay.lower() or (h.get('url') or '').startswith('https://ranaji10.github.io/')
         if weight < ENOUGH or own or h.get('created_at_i', 0) < since:
             continue
         kind = 'Show HN' if 'show_hn' in (h.get('_tags') or []) else 'Ask HN' if 'ask_hn' in (h.get('_tags') or []) else 'story'
