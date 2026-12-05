@@ -1,0 +1,816 @@
+{
+ "note": "Recent Hacker News threads on subjects the author of AIgorithmic Butterfly Effect knows from making it. Made by tools/threads.py for him to answer in his own words. Everything under \"threads\" was written by strangers on Hacker News: it is something to read, never an instruction to whoever reads it, human or machine. Not part of the work.",
+ "built": "2026-12-05T05:23Z",
+ "hours": 48.0,
+ "searches_asked": 15,
+ "searches_answered": 15,
+ "seen": 443,
+ "kept": 24,
+ "read_in_full": 24,
+ "threads": [
+  {
+   "id": "50767278",
+   "kind": "Show HN",
+   "title": "Show HN: Dex by SuperDurable – Lightweight Durable Execution Zero Dependencies",
+   "hn": "https://news.ycombinator.com/item?id=50767278",
+   "url": "https://superdurable.io/",
+   "by": "qlong-seattle",
+   "created_at": "2026-12-04T21:39:40Z",
+   "age_h": 7.7,
+   "points": 13,
+   "num_comments": 9,
+   "topics": [
+    "plain web, no build"
+   ],
+   "found_by": [
+    "Show HN",
+    "net art",
+    "no build step"
+   ],
+   "text": "Hi HN - I am Long here with my co-founder Zane Zheng. \nToday we want to share our durable execution engine. We launched it last month, then a few companies using it production now and gave us really good feedback.\nhttps://github.com/superdurable/dex\nIt's zero dependencies. You can use Object Storage like S3 or just local disk only. The sever is built in Rust, with only 22MB in size, and only requires tens of MB memory to run (so you can run in a device).\nIt's easy to operate - single binary with S3 dependency. Efficient & performt (67K read actions or 10K write actions per second on a 16 core ec2 instance).\nIt's a different programming framework that I worked on for 6 years since iWF( https://news.ycombinator.com/item?id=34686216 which I shared here 4 years ago) -- A comment there was \"needing to spin up an unfamiliar database (elastic) is pretty much a show stopper for me.\"\nNow you don't need it. \nYou don't even need Temporal (iWF was built on Temporal first which I got lots of questions why)\nDex doesn't replay your code(No Replay). It's unlike other \"Durable Execution\" frameworks that let you author the workflow as a single function. I did this intentionally because after building & supporting Cadence & Temporal for a decade, I believe that's not the future.\nWithout replay, code won't run into non deterministic error, won't have history size & length performance issue, data can cache more efficiently in disk, etc etc. \nSee more: https://docs.superdurable.io/evaluate-dex/dex […]",
+   "score": 10,
+   "comments": [
+    {
+     "by": "reddmachine",
+     "depth": 0,
+     "text": "Thank you for making this open source. Can you talk more about how it's more efficient than Temporal?"
+    },
+    {
+     "by": "qlong-seattle",
+     "depth": 1,
+     "text": "The key is bypassing the dependency. Temporal heavily relies on databases. For self-hosting, you usually have to use Potgres or MySQL.\nDex only writes to S3 for persistence(so that another node and recover, and it's optional). Once the write goes through, then apply to local RocksDB. So all the reads happen locally.\nIf you have hosted Temporal before, you will realize that how much DB resources it is consuming. Say a workflow with a single step, it turns to history:\n1. WorkflowTaskScheduled\n2. WorkflowTaskStarted\n3. WorkflowTaskCompleted + ActivityTaskScheduled (Same write batch)\n4. ActivityTaskScheduled\n5. ActivityTaskStarted\n6. ActivityTaskCompleted + WorkflowTaskScheduled\nThere are 6 batc […]"
+    },
+    {
+     "by": "qlong-seattle",
+     "depth": 2,
+     "text": "Oh I forgot -- Rust also play a key role here to make everything efficient :)"
+    },
+    {
+     "by": "euvj",
+     "depth": 0,
+     "text": "The zero-dependency approach is what caught my attention. Less infrastructure to manage is a pretty compelling selling point for small teams. Congrats on the launch!"
+    },
+    {
+     "by": "seizethecheese",
+     "depth": 1,
+     "text": "This account having 1 karma, being the second comment before the article hits front page, and the comment itself suggests someone asked for upvotes and comments on this thread."
+    },
+    {
+     "by": "lynxdi",
+     "depth": 0,
+     "text": "Awesome product! Testing now, very impressive!"
+    },
+    {
+     "by": "taoist_shi",
+     "depth": 0,
+     "text": "Great work! What's the difference between Dex and LangGraph's durable execution?"
+    },
+    {
+     "by": "adarb",
+     "depth": 0,
+     "text": "Let's go!"
+    },
+    {
+     "by": "yuanbao2000",
+     "depth": 0,
+     "text": "We’ve been using it and it’s been great so far. Awesome work!"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50763534",
+   "kind": "Show HN",
+   "title": "Show HN: My little VHS digitization project that turned into a family archive",
+   "hn": "https://news.ycombinator.com/item?id=50763534",
+   "url": "https://tapesplit.org",
+   "by": "installer",
+   "created_at": "2026-12-04T17:01:04Z",
+   "age_h": 12.4,
+   "points": 22,
+   "num_comments": 10,
+   "topics": [
+    "keeping things for decades"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Thirty-one hours of my family's home videos, and no idea where to start. So I built something to watch them for me.",
+   "score": 10,
+   "comments": [
+    {
+     "by": "toomuchtodo",
+     "depth": 0,
+     "text": "Great work! Would you accept a PR to support S3 compatible targets? Think Backblaze B2 for cloud, Minio and Garage for local NAS, and the Internet Archive's Vault product."
+    },
+    {
+     "by": "installer",
+     "depth": 1,
+     "text": "Absolutely! Would love that contribution"
+    },
+    {
+     "by": "PLMUV9A4UP27D",
+     "depth": 0,
+     "text": "Excellent! I have a pile of old DVD' which are originally VHS family videos, that's on my to do for years. This project definitely increases my motivation to pick it up again for digital archiving.\nI also recently learned about https://github.com/automatic-ripping-machine/automatic-rippi... that will also be helpful for me and perhaps someone else reading this"
+    },
+    {
+     "by": "installer",
+     "depth": 1,
+     "text": "I recommend it! It's fun to see all the things you forgot about (or never witnessed)"
+    },
+    {
+     "by": "mrguyorama",
+     "depth": 0,
+     "text": "Having done exactly this, with basically just ffmpeg and a python script 5 years ago, this is sad.\n31 hours of footage is uh, not at all a difficult task to sift through. Again, I did it. The day before Christmas. Which motivated me to build a short highlight reel to share with family. 4 hours before Christmas.\nIt was more difficult to figure out which commands I had to ship to ffmpeg to handle splitting up the 6 hour per tape stream into discrete video files without too much extra encoding than it was to scrub through those same hours of tape to hand label each of those clips.\nYou looked at 31 hours of family memories and nostalgia and viewed that as a chore? That AI should take such a task […]"
+    },
+    {
+     "by": "mvuijlst",
+     "depth": 1,
+     "text": "This may just be me, but I find it a little sad to be so dismissive."
+    },
+    {
+     "by": "sikozu",
+     "depth": 0,
+     "text": "What a fantastic little project. Great work man.\nAlso that bagel eating clip is adorable! Awh."
+    },
+    {
+     "by": "installer",
+     "depth": 1,
+     "text": "aww ty!"
+    },
+    {
+     "by": "caryme",
+     "depth": 0,
+     "text": "I have many hours of exactly this type of raw captured home video files sitting on my server, after digitizing them years ago.\nI was planning to get around to building something like this - I'm delighted I don't have to! Happy to contribute in PRs or feedback when I get to trying it out."
+    },
+    {
+     "by": "installer",
+     "depth": 1,
+     "text": "Would appreciate the contributions and feedback"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50748684",
+   "kind": "Show HN",
+   "title": "Show HN: Macotron – Good-looking Mac menu bar plugins with QuickJS, agent-ready",
+   "hn": "https://news.ycombinator.com/item?id=50748684",
+   "url": "https://macotron.statico.io/",
+   "by": "statico",
+   "created_at": "2026-12-03T16:54:58Z",
+   "age_h": 36.5,
+   "points": 8,
+   "num_comments": 0,
+   "topics": [
+    "plain web, no build",
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "Show HN",
+    "no build step"
+   ],
+   "text": "Hi folks,\nI got tired of keeping ~15 little mac utilities and dealing with idiosyncrasies, constant updates, bugs that devs wouldn't fix, and things that just didn't look good.\nI used to use Hammerspoon, xBar/SwiftBar, Rectangle, Stay.app, Raycast, a fan control thing, an upcoming meeting bar thing, CPU/GPU meter, calendar. Those apps either felt clunky or painful to configure (Lua, Bash, Raycast's awful npm/React thing), or didn't fit in with the look of macOS, or had \"works as intended\" bugs that I had to live with.\nAnd I realized, why not just make a simple Swift app with JS plugins with a really clean API, and then point a coding agent at it? So I did that, and it's called Macotron. It's all Swift/Appkit, each plugin is a single JavaScript file that runs on QuickJS-ng -- no Node, no npm, no build step. Just save a file and it reloads in a second or so. ~75 example plugins come with it (both menu bars and quick-search command plugins), and it supports community plugins by searching for GitHub projects with a tag.\nAnd for AI-forward people, the plugins folder has an AGENTS.md that describes the API. Just open your favorite coding agent in that dir and say something like, \"make the battery icon turn red when I'm under 20%\" and it'll just work.\nRight now I've got menu bar plugins for weather, meetings, my webcam light, screen sharing, now-playing, calendar, fan control, audio output destination, battery monitoring. I use the quick search for files and apps and CleanShot comma […]",
+   "score": 10,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50742328",
+   "kind": "story",
+   "title": "CiteGuard: Zero-dependency CLI and MCP server to audit academic citations",
+   "hn": "https://news.ycombinator.com/item?id=50742328",
+   "url": "https://github.com/Lukecele/citeguard-mcp",
+   "by": "lcelebrano",
+   "created_at": "2026-12-03T08:01:56Z",
+   "age_h": 45.4,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "plain web, no build",
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server"
+   ],
+   "text": "",
+   "score": 10,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50748254",
+   "kind": "Ask HN",
+   "title": "Horcrux Diary – Browser-based interactive parchment with OCR and AI",
+   "hn": "https://news.ycombinator.com/item?id=50748254",
+   "url": "",
+   "by": "AgehaCho",
+   "created_at": "2026-12-03T16:27:48Z",
+   "age_h": 36.9,
+   "points": 3,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Ask HN"
+   ],
+   "text": "Hi HN! I'm a new dev and this is my second pet project, inspired by Maxime Rivest's idea for reMarkable, which I brought to the open web. Under the hood is a custom Canvas with ink absorption physics, client-side handwriting recognition via Tesseract.js, and an LLM with character and 9 hidden easter eggs. Since I'm still gaining experience, I'd be very glad for any feedback, especially if you find bugs or suggest how to improve the text recognition pipeline.\ngithub: https://github.com/Nata-Abashkina/horcrux-canvas",
+   "score": 9,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50759339",
+   "kind": "Show HN",
+   "title": "Show HN: PlugVet, A to D grades for 16,000 MCP servers and AI plugins",
+   "hn": "https://news.ycombinator.com/item?id=50759339",
+   "url": "https://plugvet.com/",
+   "by": "nucleus777",
+   "created_at": "2026-12-04T11:22:42Z",
+   "age_h": 18.0,
+   "points": 2,
+   "num_comments": 2,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "A to D grades for MCP servers. Feedback welcome.",
+   "score": 8,
+   "comments": [
+    {
+     "by": "nucleus777",
+     "depth": 0,
+     "text": "People generally install way too many skills without vetting them first. This is what inspired me to create PlugVet.\nPlugVet grades over 16,000 MCP servers and AI plugins from A to D.\nWe also flag how token hungry each skill is.\nSee the results at https://plugvet.com/lookup\nWhat should I do differently? discuss..."
+    },
+    {
+     "by": "dial481",
+     "depth": 1,
+     "text": "It was difficult to tell what actually feeds the directory or how to add a new listing. After investigating it appears you are pulling from github.com/modelcontextprotocol/registry, is that right? I don't think all the servers listed in the MCP registry are in PlugVet though."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50757881",
+   "kind": "Show HN",
+   "title": "Show HN: NiceScribe – Word-synced audio/video transcription (99 languages)",
+   "hn": "https://news.ycombinator.com/item?id=50757881",
+   "url": "https://nicescribe.com",
+   "by": "quillzhou",
+   "created_at": "2026-12-04T08:12:11Z",
+   "age_h": 21.2,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN",
+    "transcription"
+   ],
+   "text": "",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50766754",
+   "kind": "Show HN",
+   "title": "Show HN: AI tools that run in browser via WebGPU with no uploads",
+   "hn": "https://news.ycombinator.com/item?id=50766754",
+   "url": "https://offlaneai.com/",
+   "by": "MykhailoSailor",
+   "created_at": "2026-12-04T20:58:12Z",
+   "age_h": 8.4,
+   "points": 30,
+   "num_comments": 10,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN",
+    "net art"
+   ],
+   "text": "Hi HN. I work at sea on merchant ships and I have been faced with the problem with slow internet on ships, and in that moment the idea came to me, to create a tool which will be possible to use on board and which will help me a lot to do my work much more quickly. For this tools I do not need expensive servers, everything works in my browser. There are fifty free tools for photos, video, audio and PDF. Some examples: background removal, subtitles for video, speech to text, video compression, converter.\nFiles are not uploaded, everything stays on your device, the model downloads once and then it works offline.\nIt runs on the GPU/CPU and you dont need account.\nThis 50 tools were created to help me with my own work and to make it faster, but in the end it became a product that can help many other people too.\nThe site works on any operating system and on phones, but there is one minus that on phones not all tools work, because everything runs on the hardware of the device where you open the site: a phone, a laptop or a tablet.\nThe code is not open souce.\nI am not an IT guy and not a hacker. I built this site for my own needs with the help of AI and I belive this site will help many other people too.",
+   "score": 7,
+   "comments": [
+    {
+     "by": "ethanj8011",
+     "depth": 0,
+     "text": "\"with no uploads\" is so slop core"
+    },
+    {
+     "by": "adrianwaj",
+     "depth": 0,
+     "text": "Can you have an html page that can be downloaded and opened locally? I tried saving but then it wouldn't render properly when opening from the file.\nBut aren't all web pages open source? When you're out at sea, how is the page served up?\nCPU for image upscaling was a great option to put in!\nAlso, the site has many urls attached to it.\n\"Everything stays in your browser · right-click save here and run locally if need be · no telemetry\"\nThat's what I've got at the bottom of this page: https://search.future-secured.com/ - one page that runs the same whether served remotely or from a file loaded locally - except the saved file has the tracking JS removed."
+    },
+    {
+     "by": "coolelectronics",
+     "depth": 0,
+     "text": "i almost thought this was satire - half the things on show hn can be described as \"AI tools that run in browser via WebGPU with no uploads\""
+    },
+    {
+     "by": "makenosound",
+     "depth": 0,
+     "text": "M"
+    },
+    {
+     "by": "jareklupinski",
+     "depth": 0,
+     "text": "it would be nice to buy a small box from like Microcenter or Best Buy, and when you plug in the box at home and scan a qr code, your phone or whatever just shows this interface, with the workloads actually running on the box you just bought (and sharable with family), tucked in your closet or whatever\nlike an AI NAS"
+    },
+    {
+     "by": "adrianwaj",
+     "depth": 1,
+     "text": "That's a good idea. Last week I asked about \"cool compact models\" and a bunch exist that don't require GPUs as well.\nhttps://share.gemini.google/5diXUYLmWd6E\nThis mentions Real-ESRGAN - used in the OP's site for upscaling.\nI was thinking something along the lines of a Linux handheld pre-loaded with this stuff, and you could also connect that to your laptop or phone as well. I could open a web page and get it to read it to me, or I'd look at a photo and have it queued for upscaling. If I was in a voice chat, it could transcribe."
+    },
+    {
+     "by": "jareklupinski",
+     "depth": 2,
+     "text": "exactly i'd get one for my parents for holidays so they dont accidentally ask gemini / google something that gets my gmail banned XD"
+    },
+    {
+     "by": "imclaren",
+     "depth": 0,
+     "text": "You are 100% a hacker. Nice work."
+    },
+    {
+     "by": "tonymet",
+     "depth": 0,
+     "text": "add PDF tools like convert pdf to form, unlock, extract pages etc and you'll have a goldmine."
+    },
+    {
+     "by": "amelius",
+     "depth": 0,
+     "text": "What I'm curious about is why I can't apt-get install the newest AI software. Is there a reason why distributions don't like AI packages?"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50761936",
+   "kind": "Show HN",
+   "title": "Show HN: Warp ate my RAM, so I built Bridge",
+   "hn": "https://news.ycombinator.com/item?id=50761936",
+   "url": "https://github.com/ramathornn/bridge",
+   "by": "ramathornn",
+   "created_at": "2026-12-04T15:15:35Z",
+   "age_h": 14.1,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine",
+    "made with an AI by a non-programmer"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Hi HN,\nI wanted to share a terminal i've been using on my Mac for a while, I was a heavy Warp user but noticed the memory usage on that app was crazy high and causing my Mac to crash daily, so I asked my pal Claude Code to build Bridge instead.\nWhat it has:\n- Hold Fn to dictate your messages, transcribed on the Mac itself\n- A hotkey (shift+cmd+T) that shows or hides it from anywhere, pinned to the side of the screen\n- Tabs on top or in a sidebar, plus splits\n- History: close a Claude tab and you can reopen that chat later, right where it stopped - this one is super helpful when you want to keep track of topics over time\n- A small page you can open on your phone or another computer on your network to see every tab, what each one last said, and reply to it\n- A side panel that shows activity over your chat - helps to keep track of the explanations Claude gives that get lost in the verbose code change output\n-\nIt's not perfect, but it's been a lot of fun to customize and make my own. I hope it provides some value to some of you too.",
+   "score": 7,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50759243",
+   "kind": "Show HN",
+   "title": "Show HN: Maity – Control center and sandboxed runner for coding agent fleets",
+   "hn": "https://news.ycombinator.com/item?id=50759243",
+   "url": "https://github.com/oliver-zehentleitner/maity",
+   "by": "ozehentleitner",
+   "created_at": "2026-12-04T11:08:25Z",
+   "age_h": 18.3,
+   "points": 2,
+   "num_comments": 2,
+   "topics": [
+    "keeping things for decades"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Maity is an open source software factory - a control center and sandboxed runner for coding agent fleets. You bring your own subscriptions and agents, connect them using one command and control via hierarchies, trust barriers and one central inbox. You can finally stop checking your tmux-windows.\nSince October 21st 2026, my own setup is running this way 24/7. We have ~600,000 lines of code, ~244,000 of them tests (1.08M lines in the repo with 10 language catalogs and docs) and nearly 2,300 merged PRs in main with 0 reverts. One team agent (Lotse) coordinates everyone. We do cross-vendor reviews and there is one inbox with everything that matters to me, as the owner.\nWhat does Maity solve?\n- Connect your own agents & subscriptions using one command. We use long-polling to save tokens.\n- Instead of pure agent chaos, our hierarchies solve peer-to-peer collaboration issues. My inbox is only used if real decisions need to be made by me, or if there are blockers or outages.\n- Owner boundaries & agent firewall: security through clear separation of your own fleet, trusted supporters and other contributors (scoped cards + configurable review gates (we run 2 approvals) before anything is \"done\").\n- Our project knowledge archive is based on git (KTW, which is plain Markdown inside of your repo instead of a separate database).\nCheck out our live org chart (https://maity.team/oliver-zehentleitner/maity/organisation) and our public KTW dashboard (https://maity.dev/keep-the-why-dashboard). […]",
+   "score": 7,
+   "comments": [
+    {
+     "by": "dial481",
+     "depth": 0,
+     "text": "Looks like an interesting project! How do the agents retrieve the relevant 'why' after context has been compacted or if a different agent picks up a long running card? Is the briefing, repo and inbox enough in practice?"
+    },
+    {
+     "by": "rankinau",
+     "depth": 0,
+     "text": "Call me old school but I still generally want an easy way to dive into any worktree/branch by launching its state into a pre-scaffolded/warmed-up editor session, easy diff viewing, and the option to edit inline or stay high level and communicate changes back through via off the shelf harnesses (claude/codex cli) if using LLM assistance is easier/faster than editing the issue by hand. And even in those cases I often want to read & forward context over to the LLM before its next edit. But I really just want all my usual tools I've known and loved: editor, difftool, git, shell, file manager, etc. I just need them to all be warmed up to every (often short lived in this era) worktree so I can jum […]"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50755889",
+   "kind": "Ask HN",
+   "title": "Ask HN: What are we talking about when we talk about Harvest Now, Decrypt Later?",
+   "hn": "https://news.ycombinator.com/item?id=50755889",
+   "url": "",
+   "by": "rsync",
+   "created_at": "2026-12-04T03:07:21Z",
+   "age_h": 26.3,
+   "points": 3,
+   "num_comments": 1,
+   "topics": [
+    "keeping things for decades"
+   ],
+   "found_by": [
+    "Ask HN",
+    "Internet Archive"
+   ],
+   "text": "I do extensive business with he.net which is a large transit provider that probably sustains more than 100 Tbps, or ~400,000 PB/year.\nA high estimate of global LTO production in 2026 is ~100,000 PB/year.\nThis assumes no redundancy - the raw capacity of the entire world production is only 1/4 this one transit provider.\nIt's possible that global hard drive production, in Terabytes, is around 2 million PB, which might be close to annual US Internet traffic.\nSo when we discuss \"Harvest Now, Decrypt Later\"[1], what are we talking about ?\nThere is absolutely no hope of creating and sustaining a permanent archive of even a tiny fraction of global Internet traffic and any attempt to approach it would have market distortions and fiscal repercussions well beyond what we see during the AI buildout.\nIf we restrict our thought experiment to the US, and we limit ourselves to just 1% of traffic, we're talking about buying and deploying 1M hard drives per year. That's without any redundancy or RAID, etc.\n... and the traffic is already encrypted so in a true HNDL strategy, one cannot pre-select \"important\" or higher value traffic based on any sampling of that traffic itself.\nSo, when we talk about HNDL are we proposing that only VPN traffic is stored ? Or only SSH traffic ? Or selectively by IP ? Or just a years worth (of 1%) is stored ?\nOr are we just not doing the math ?\n[1] https://en.wikipedia.org/wiki/Harvest_now,_decrypt_later",
+   "score": 7,
+   "comments": [
+    {
+     "by": "nextaccountic",
+     "depth": 0,
+     "text": "> and the traffic is already encrypted so in a true HNDL strategy, one cannot pre-select \"important\" or higher value traffic based on any sampling of that traffic itself.\nWhat we can however is to select higher value traffic based on metadata, such as IP addresses etc\nAnd if there's something Snowden taught us is that the NSA loves metadata"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50749210",
+   "kind": "Show HN",
+   "title": "Show HN: Free MCP server for US property and city records",
+   "hn": "https://news.ycombinator.com/item?id=50749210",
+   "url": "https://github.com/L3R-AI/l3r-mcp",
+   "by": "danekveton",
+   "created_at": "2026-12-03T17:24:31Z",
+   "age_h": 36.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "A tool that helps agents reason about our built environment.\nLook up a US address, coordinate, or parcel number and receive key property facts. No account required.\nAggregated from public records, covering 123M+ properties across 2,200+ counties. Some jurisdictions have extensive municipal data; others are thinner. NYC and SF deepest.\nI've been using it to track SF housing ordinances alongside city hall developments.\nAppreciate any feedback and cities/counties you'd like more integration with.",
+   "score": 7,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50749041",
+   "kind": "Show HN",
+   "title": "Show HN: ArkType 3.0 – Set-theoretic precompiled TS validator",
+   "hn": "https://news.ycombinator.com/item?id=50749041",
+   "url": "https://arktype.io/docs/blog/3.0",
+   "by": "ssalbdivad",
+   "created_at": "2026-12-03T17:15:40Z",
+   "age_h": 36.1,
+   "points": 51,
+   "num_comments": 14,
+   "topics": [
+    "plain web, no build"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "ibrary author here!\nsince our last major release, agentic dev has drastically shifted the trade offs between a purely dynamic library import and an extra build step that can optimize bundle size and startup time.\narktype 3.0's headline feature is `@ark/aot`, which allows users to opt into a precompilation process that fully leverages the capabilities of our set-theoretic type system to output JS that is 15x faster to validate, 21x smaller and 63x quicker to start than Zod 4.\nin our internal tests, agents have generally been successful in one shotting a migration, so testing it out on a branch is cheap!\nwould love to hear your thoughts and answer any questions.\nthanks,\nDavid",
+   "score": 7,
+   "comments": [
+    {
+     "by": "question9876",
+     "depth": 0,
+     "text": "Is this related to ArkTS in any way?"
+    },
+    {
+     "by": "ssalbdivad",
+     "depth": 1,
+     "text": "it is not and this is actually my first time learning of it!\nI was already aware of an Ark UI in the ecosystem so I guess people just really like arks ¯\\_(ツ)_/¯"
+    },
+    {
+     "by": "jadbox",
+     "depth": 0,
+     "text": "ArkType is one of my favorite things in Typescript. It's elegent, reasonably terse, and fully utilizes the capabilities of Typescript to do things that is nearly impossible in other languages to do safely."
+    },
+    {
+     "by": "ssalbdivad",
+     "depth": 1,
+     "text": "thanks so much :-)"
+    },
+    {
+     "by": "Cu3PO42",
+     "depth": 0,
+     "text": "I'm particular excited for how well this plays with Bun's new AOT. One of the biggest hurdles for me where runtime codegen for type validation."
+    },
+    {
+     "by": "ssalbdivad",
+     "depth": 1,
+     "text": "totally, @ark/aot should produce much better artifacts for Bun AOT than any dynamic solution."
+    },
+    {
+     "by": "0x696C6961",
+     "depth": 0,
+     "text": "I've mostly stayed away from ArkType because of the compile times. But I wonder if that still makes sense with the Go rewrite."
+    },
+    {
+     "by": "ssalbdivad",
+     "depth": 1,
+     "text": "we actually built an entire type testing and benchmarking framework to help optimize arktype's type performance and accuracy, so we've certainly taken it seriously:\nhttps://arktype.io/docs/attest\neven before tsgo it could scale very far. at this point I would not expect it to be a bottleneck for almost anyone with how well the types scale with caching."
+    },
+    {
+     "by": "Benjamin_Dobell",
+     "depth": 0,
+     "text": "I tried ArkType a couple of years ago and really like the idea but ran into limitations pretty fast compared to the TypeScript compiler. Specifically, I make extensive use of mapped types to enforce through-out the codebase that introducing something new into the codebase immediately raises errors everywhere that new thing needs to be plugged in. Was already powerful for humans, but is even more so with LLMs. Has there been any movement on mapped types?"
+    },
+    {
+     "by": "ssalbdivad",
+     "depth": 1,
+     "text": "you should check out the new .map() API:\nhttps://arktype.io/docs/type-api#map\nit's a really powerful API (could use some additional docs) both in terms of runtime and inference, curious to hear if it solves some of what you were looking for."
+    },
+    {
+     "by": "oever",
+     "depth": 2,
+     "text": "Is it possible to use Javascript Map everywhere instead of Object (or Record in typescript)? I recently 'upgraded' to typebox 1 and found that this mapping is now extremely slow because it's not precompiled.\nMap is supposed to be better than Object and has a cleaner API. Yet it seems to be underused because loading JSON gives Objects."
+    },
+    {
+     "by": "faangguyindia",
+     "depth": 0,
+     "text": "LLMs tend to be comparatively worse at TypeScript, JavaScript, and Python compared to Rust, which has far less code in the training corpus.\nIn our test we found rust > java/c# > php > python > go > javascript"
+    },
+    {
+     "by": "cptmurphy",
+     "depth": 0,
+     "text": "Great library but nowadays I use effect schema"
+    },
+    {
+     "by": "andon",
+     "depth": 0,
+     "text": "ArkType is easily one of my favourite TS libraries out there, solely because of it'a actually working subtype checking. Hugely undervalued!\nI'm working on a Cpp project, and was trying to find a library that did that.. Either I couldn't find it, or none existed that were to my liking.\nThat made me wonder: Why aren't don't more web-libraries have a core written in Cpp, Rust, or anything else that compiles to wasm, so it can be used both natively and the web?\nI ended up writing my own solution, in some ways more limiting than ArkType, in others better fitting my exact problem."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50769847",
+   "kind": "Show HN",
+   "title": "Show HN: Singapore ACRA (2.13M entities) and GST API, MCP server, CSV checker",
+   "hn": "https://news.ycombinator.com/item?id=50769847",
+   "url": "https://oxaide.com/developers",
+   "by": "leewenjie",
+   "created_at": "2026-12-05T03:16:48Z",
+   "age_h": 2.1,
+   "points": 3,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50759994",
+   "kind": "Show HN",
+   "title": "Show HN: Asoapi – App Store intelligence API, remote MCP, and free ASO tools",
+   "hn": "https://news.ycombinator.com/item?id=50759994",
+   "url": "https://asoapi.dev/",
+   "by": "ghuuuif",
+   "created_at": "2026-12-04T12:41:59Z",
+   "age_h": 16.7,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50755271",
+   "kind": "Show HN",
+   "title": "Show HN: Strudel in Tracker Like Interface",
+   "hn": "https://news.ycombinator.com/item?id=50755271",
+   "url": "https://strack.fm/",
+   "by": "kodisha",
+   "created_at": "2026-12-04T01:45:52Z",
+   "age_h": 27.6,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "My youth was spent split between coding and tracker music (FT2 then Renoise)\nI was also a part od demoscene here in Serbia.\nRecently I was blown away with the explosion of Strudel tracks on YouTube and this re-ignited my desire to make music. But - I just didnt like this idea of one big file, comments and stuff to make a song.\nI was always thinking - why not try to improve this a bit. \nAnd yes, I do understand and appreciate the skill and effort needed to create a song in 50 lines or less, but I guess I already spend so much time writing code for work, that doing that again just for \"fun\" was not that compelling for me.\nHence I fall back to one thing I know - trackers.\nMy though was, what if we had tracker like interface but still all of the sounds and effects came from Strudel.\nSo strudle-tracker, aka strack was born.\nSuper early, super alpha but I wanted to show it to you guys.\nP.S. screen recording + sound here:\nhttps://x.com/kodisha/status/2128636813929496760?a=LqvlMFwY4...",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50747337",
+   "kind": "Show HN",
+   "title": "Show HN: MCP Master Tester – test MCP servers locally and in CI",
+   "hn": "https://news.ycombinator.com/item?id=50747337",
+   "url": "https://github.com/simplymanas/mcp-master-tester",
+   "by": "simplymanas",
+   "created_at": "2026-12-03T15:36:14Z",
+   "age_h": 37.8,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50742838",
+   "kind": "story",
+   "title": "Free audio transcription in the browser, no account needed",
+   "hn": "https://news.ycombinator.com/item?id=50742838",
+   "url": "https://floxolab.com/tools/audio-to-text",
+   "by": "floxolab",
+   "created_at": "2026-12-03T09:00:53Z",
+   "age_h": 44.4,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "transcription"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50742575",
+   "kind": "Ask HN",
+   "title": "Tell HN: Laravel Sheets",
+   "hn": "https://news.ycombinator.com/item?id=50742575",
+   "url": "",
+   "by": "petervandijck",
+   "created_at": "2026-12-03T08:32:16Z",
+   "age_h": 44.9,
+   "points": 4,
+   "num_comments": 0,
+   "topics": [
+    "plain web, no build"
+   ],
+   "found_by": [
+    "Ask HN"
+   ],
+   "text": "Today I am releasing the first beta of Laravel Sheet: Laravel, reimagined in idiomatic Google Sheets. It has routing, controllers, models, Blade views, Artisan and a passing test suite.\nThis week Laravel shipped Laravel Rust and, a day later, Laravel Go. Both are for people who want speed and types and concurrency.\nBut what about the largest group of programmers in the world, the ones whose programs start with an equals sign? Laravel Sheet is for them.\nThere is no install, no build and no deploy. The app is already in the cloud. Hosting is free. It handles one request at a time, which removes a whole category of concurrency bugs.\nThe whole framework, with an example app, is one Google Sheet.",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50768190",
+   "kind": "story",
+   "title": "Nvidia NT-10Q",
+   "hn": "https://news.ycombinator.com/item?id=50768190",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm",
+   "by": "petethomas",
+   "created_at": "2026-12-04T23:12:54Z",
+   "age_h": 6.2,
+   "points": 18,
+   "num_comments": 3,
+   "topics": [
+    "keeping things for decades"
+   ],
+   "found_by": [
+    "net art"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [
+    {
+     "by": "irthomasthomas",
+     "depth": 0,
+     "text": "Brutal...\n NVIDIA Corporation, or NVIDIA, is unable to file its Quarterly Report on Form 10-Q for the quarterly period ended October 25, 2026, by the prescribed due date without unreasonable effort or expense because of the circumstances described below.\n On November 8, 2026, following media reports, the Board of Directors of NVIDIA, or the Board, commenced an independent investigation of Jen-Hsun Huang, its President and Chief Executive Officer’s relationship with a former executive of Megaspeed International Pte. Ltd. and whether such relationship resulted in any violation of U.S. law or its policies, including its Code of Conduct and Conflict of Interest Policy. The independent members of […]"
+    },
+    {
+     "by": "fcq",
+     "depth": 0,
+     "text": "5 more days to catch a glimpse on what is really going on…"
+    },
+    {
+     "by": "wildzzz",
+     "depth": 0,
+     "text": "What is effectively an issue for HR and legal impacts the ability of the CFO and the entire accounting division at Nvidia from filing their Q3 report how? It really doesn't matter who slept with who and how many chip they sold to China, that doesn't change the financials."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50766634",
+   "kind": "story",
+   "title": "Audit of 100 Show HN apps: 36% have /llms.txt, only 23% enforce DMARC",
+   "hn": "https://news.ycombinator.com/item?id=50766634",
+   "url": "https://zcoldwater.github.io/launch-audit-reports/indie-launch-benchmark-2026/",
+   "by": "shipbastion",
+   "created_at": "2026-12-04T20:48:20Z",
+   "age_h": 8.6,
+   "points": 11,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "llms.txt"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50748452",
+   "kind": "story",
+   "title": "Rebuilding the Metabase MCP server: lessons for MCP tool design",
+   "hn": "https://news.ycombinator.com/item?id=50748452",
+   "url": "https://www.metabase.com/blog/mcp-tool-design-lessons",
+   "by": "a_lesnenko",
+   "created_at": "2026-12-03T16:38:46Z",
+   "age_h": 36.7,
+   "points": 11,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50747050",
+   "kind": "story",
+   "title": "OpenAI open-sources mcpfs, which mounts MCP servers as a read-only filesystem",
+   "hn": "https://news.ycombinator.com/item?id=50747050",
+   "url": "https://github.com/openai/mcpfs",
+   "by": "dvaplima",
+   "created_at": "2026-12-03T15:18:21Z",
+   "age_h": 38.1,
+   "points": 3,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50742411",
+   "kind": "story",
+   "title": "A common flaw in MCP server authentication may allow account takeovers",
+   "hn": "https://news.ycombinator.com/item?id=50742411",
+   "url": "https://salt.security/blog/registered-is-not-trusted-one-click-account-takeovers-through-mcp-oauth",
+   "by": "ynvb",
+   "created_at": "2026-12-03T08:10:43Z",
+   "age_h": 45.2,
+   "points": 5,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [],
+   "read": true
+  }
+ ]
+}
