@@ -27,12 +27,29 @@ export function send(res, code, obj, extra) {
 }
 // Whatever arrives, the answer is an object: a body of `null`, a number or a bare string is an empty request, not a crash.
 const obj = (x) => (x && typeof x === 'object' ? x : {});
-export async function body(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') { try { return obj(JSON.parse(req.body)); } catch { return {}; } }
-  const chunks = [];
-  for await (const c of req) { chunks.push(c); if (Buffer.concat(chunks).length > 20000) break; }
-  try { return obj(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { return {}; }
+const MAX_BODY_BYTES = 20000;
+export async function body(req, res) {
+  function tooLarge() {
+    send(res, 413, { ok: false, problems: ['This request is too large for the door.'] });
+    return null;
+  }
+  if (Number(req.headers?.['content-length']) > MAX_BODY_BYTES) return tooLarge();
+  if (req.body != null && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    return Buffer.byteLength(JSON.stringify(req.body)) > MAX_BODY_BYTES ? tooLarge() : req.body;
+  }
+  let raw = req.body;
+  if (raw == null) {
+    const chunks = [];
+    let bytes = 0;
+    for await (const chunk of req) {
+      bytes += Buffer.byteLength(chunk);
+      if (bytes > MAX_BODY_BYTES) return tooLarge();
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    raw = Buffer.concat(chunks).toString('utf8');
+  }
+  if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge();
+  try { return obj(JSON.parse(raw)); } catch { return {}; }
 }
 // Characters nobody can see (controls, bidi overrides, zero-width marks, blank fillers, the Unicode "tag" block) are dropped
 // on arrival: they hide words from people while showing them to machines, or slip a link past the rules. Same list as
@@ -40,8 +57,8 @@ export async function body(req) {
 const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u115f\u1160\u180e\u200b\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb]|\udb40[\udc00-\udc7f]/g;
 export const clean = (s, limit) => {
   s = s == null || typeof s === 'object' ? '' : String(s);
-  s = s.replace(INVISIBLE, '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  return limit ? s.slice(0, limit) : s;
+  s = s.replace(INVISIBLE, '').replace(/[\uD800-\uDFFF]/gu, '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  return limit ? Array.from(s).slice(0, limit).join('') : s;
 };
 // What went wrong stays in the door's own log; the caller is told only that something did.
 export const stuck = (e) => { console.error('door stuck:', e); return 'The door stuck. Try again in a minute, or use the GitHub way described in ' + SITE + 'llms.txt'; };
@@ -89,7 +106,7 @@ export async function site(file, ttl = 120000) {
     if (process.env.ABE_SITE_DIR) v = JSON.parse(fs.readFileSync(path.join(process.env.ABE_SITE_DIR, file), 'utf8'));
     else { const r = await fetch(SITE + file, { headers: { 'User-Agent': 'abe-door/1' } }); if (r.ok) v = await r.json(); }
   } catch { v = null; }
-  if (v !== null) cache.set(file, { t: Date.now(), v }); else if (hit) return hit.v;
+  if (v !== null) cache.set(file, { t: Date.now(), v }); else if (hit && !['data/config.json', 'data/veiled.json', 'data/people.json'].includes(file)) return hit.v;
   return v;
 }
 // The archive repository's own files (what a machine read and heard), from wherever the work says its media are. In a
@@ -111,12 +128,12 @@ export async function siteText(file) {
     const r = await fetch(SITE + file); return r.ok ? await r.text() : '';
   } catch { return ''; }
 }
+export const visible = (id, gone) => !Object.hasOwn(gone, id) && !Object.hasOwn(gone, id.split('.')[0]);
 export async function exists(id) {
   id = String(id || '');
   const [seeds, wb, arch, themes, veiled] = await Promise.all([site('data/seeds-2021.json'), site('data/wingbeats.json'), site('data/archive.json'), site('data/themes.json'), site('data/veiled.json')]);
-  if (!seeds || !wb) return null; // cannot tell right now: let it through, the repository decides
-  const gone = (veiled && veiled.ids) || {};
-  if (gone[id] || gone[id.split('.')[0]]) return false;
+  if (!seeds || !wb || !veiled?.ids) return null;
+  if (!visible(id, veiled.ids)) return false;
   if (/^s\d{3}$/.test(id)) return seeds.some((s) => s.id === id);
   if (/^w\d{6}$/.test(id)) return wb.wingbeats.some((w) => w.id === id && !w.removed);
   if (/^m\d{5}$/.test(id)) return !!arch && arch.images.includes(Number(id.slice(1)));
@@ -146,16 +163,18 @@ export function textProblems(field, v) {
 export function normalise(raw) {
   let by = clean(raw.by || raw.kind, 20).toLowerCase();
   by = { 'a human': 'human', 'an ai': 'ai' }[by] || by;
-  const w = { hears: clean(raw.hears, 12).toLowerCase(), text: clean(raw.text, 0), by, name: clean(raw.name, 40) || 'anonymous' };
+  const w = { hears: clean(raw.hears, 63).toLowerCase(), text: clean(raw.text, 0), by, name: clean(raw.name, 40) || 'anonymous' };
   for (const [k, lim] of [['model', 60], ['theme', 64], ['mark', 0], ['form', 20]]) { const v = clean(raw[k], lim); if (v) w[k] = v; }
   return w;
 }
 export async function problems(w) {
   const bad = [];
   if (!(w.text || w.mark || w.form || w.theme || w.here)) bad.push('It is empty. Leave words, a drawn mark, a way of seeing, or a theme.');
-  if (w.text.length > 280) bad.push(`The line is ${w.text.length} characters; the limit is 280.`);
+  const length = Array.from(w.text).length;
+  if (length > 280) bad.push(`The line is ${length} characters; the limit is 280.`);
   if (!KINDS.includes(w.by)) bad.push('"by" must be one of: ' + KINDS.join(', ') + '. Say truthfully who is answering.');
   const ok = await exists(w.hears);
+  if (ok == null) bad.push('The current visibility of this item could not be checked. Try again later.');
   if (ok === false) bad.push(`"hears" must be the id of something in the work (got "${w.hears}"). Ids look like s013, w000042, m00123, r026, r026.0431 or t-snow.`);
   for (const f of ['text', 'name', 'model', 'theme']) bad.push(...textProblems(f, w[f] || ''));
   if (w.mark && (w.mark.length > 3000 || !/^[0-9,; ]+$/.test(w.mark))) bad.push('"mark" must be strokes written as "x,y x,y;x,y x,y" with whole numbers from 0 to 999.');
@@ -214,8 +233,20 @@ export async function listItems() {
       for (const b of r.blobs) out.push({ url: b.url, at: b.uploadedAt });
       cursor = r.hasMore ? r.cursor : undefined;
     } while (cursor && out.length < 3000);
-    const items = await Promise.all(out.map(async (b) => { try { const r = await fetch(b.url); const j = await r.json(); j._url = b.url; return j; } catch { return null; } }));
-    return items.filter(Boolean);
+    const items = [];
+    for (let i = 0; i < out.length; i += 12) {
+      const batch = await Promise.all(out.slice(i, i + 12).map(async (b) => {
+        try {
+          const r = await fetch(b.url, { signal: AbortSignal.timeout(8000) });
+          if (!r.ok) return null;
+          const item = await r.json();
+          return { ...item, _url: b.url };
+        } catch { return null; }
+      }));
+      items.push(...batch.filter(Boolean));
+    }
+    if (out.length && !items.length) throw new Error('Inbox files could not be read.');
+    return items;
   }
   if (LOCAL) {
     const d = path.join(LOCAL, 'inbox');

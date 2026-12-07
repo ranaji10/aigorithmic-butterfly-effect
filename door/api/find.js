@@ -52,7 +52,7 @@ export async function find(raw, v) {
   let ex, lo; try { ex = exact(ws); lo = loose(ws); } catch { return [422, { ok: false, problems: ['That could not be read as words.'] }]; }
 
   const [seeds, wb, arch, themes, people, veiled] = await Promise.all([site('data/seeds-2021.json'), site('data/wingbeats.json'), site('data/archive.json'), site('data/themes.json'), site('data/people.json'), site('data/veiled.json')]);
-  if (!seeds || !wb) return [503, { ok: false, problems: ['The work cannot be read right now. Try again in a minute.'] }];
+  if (!seeds || !wb || !veiled?.ids || !arch) return [503, { ok: false, problems: ['The work cannot be read right now. Try again in a minute.'] }];
   const [idx, text, doc, snd, recs, heard] = await Promise.all([media('i/index.json'), media('i/text.json'), media('i/doc.json'), media('i/sound.json'), media('r/index.json'), media('r/find.json')]);
   const gone = (veiled && veiled.ids) || {}, sens = new Set((arch && arch.sensitive_images) || []);
   const R = {}; for (const r of (recs && recs.recordings) || []) if (!gone[r.id]) { r.t0 = Date.parse(r.start) || 0; R[r.id] = r; }
@@ -60,8 +60,8 @@ export async function find(raw, v) {
   const H = [], add = (k, id, ms, t, o) => { if (!t) return; const m = first(ex, t); if (m) H.push({ k, was: k, id, ms: ms || 0, t, i: m[0], n: m[1], ...o }); };
 
   // themes and first names, lines of 2021, marks
-  for (const t of (themes && themes.themes) || []) if (t.items && t.items.length) add('t', t.id, 0, t.title, { what: 'a theme' });
-  for (const p of (people && people.people) || []) add('t', p.id, 0, p.name || '', { what: 'a first name from the calls' });
+  for (const t of (themes && themes.themes) || []) if (!gone[t.id] && t.items && t.items.length) add('t', t.id, 0, t.title, { what: 'a theme' });
+  for (const p of (people && people.people) || []) if (!gone[p.id]) add('t', p.id, 0, p.name || '', { what: 'a first name from the calls' });
   for (const s of seeds) if (!gone[s.id]) add('l', s.id, at(snd && snd.lines && snd.lines[s.id]), s.text, {});
   for (const w of wb.wingbeats) if (!w.removed && !gone[w.id]) add('w', w.id, 0, w.text || '', { left: w.at, by: w.by });
   // what a machine read in the pictures, and what the 2021 document says around them
@@ -92,7 +92,7 @@ export async function find(raw, v) {
   for (const h of inK) if (h.ms) { const d = prague(h.ms).slice(0, 10); days[d] = (days[d] || 0) + 1; }
   const L = day ? inK.filter((h) => h.ms && prague(h.ms).slice(0, 10) === day) : inK;
   let hidden = 0;
-  const row = (h) => { const r = h.rid ? R[h.rid] : null, shut = !open && (h.was === 'r' || h.sens);
+  const row = (h) => { const r = h.rid ? R[h.rid] : null, shut = !open && (h.was === 'r' || h.sens || (h.was === 'd' && sens.has(Number(h.id.slice(1)))));
     const what = h.was === 'i' ? (h.g === 'p' ? 'read in a photograph by a machine' : 'read on screen by a machine') : h.was === 'r' ? (h.chat ? 'typed in the chat of the call' : 'heard by a machine in 2026; it mishears') : h.was === 'd' ? 'the 2021 document: ' + h.what : h.was === 'l' ? 'a line the caption machine wrote in 2021' : h.was === 'w' ? 'a mark left since 2026' : h.what;
     const o = { id: h.id, what: what + (h.k === 'x' ? ' (spelled another way)' : '') };
     if (h.ms) o.when = h.nt ? prague(h.ms).slice(0, 10) : prague(h.ms) + ' in Prague'; if (h.left) o.left = h.left; if (h.by) o.by = h.by;
@@ -101,7 +101,7 @@ export async function find(raw, v) {
     o.url = SITE + '#' + h.id; return o; };
   const results = L.slice(offset, offset + limit).map(row);
   // the two themes spoken of with care bring their note, and with it the helpline, when the word is one of theirs
-  const care = []; for (const t of (themes && themes.themes) || []) if (QUIET.has(t.id) && t.rule) { let hit = false;
+  const care = []; for (const t of (themes && themes.themes) || []) if (!gone[t.id] && QUIET.has(t.id) && t.rule) { let hit = false;
     try { hit = new RegExp('(^|[^a-z])(?:' + t.rule.slice(t.rule.indexOf(': ') + 2).replace(/…/g, '[a-z]*') + ')([^a-z]|$)', 'i').test(q); } catch { hit = false; }
     if (hit) care.push({ theme: t.id, title: t.title, note: t.note || '' }); }
   const total = H.length - (by.x || 0), names = Object.fromEntries(Object.entries(KINDS).filter(([, k]) => k && by[k]).map(([n, k]) => [n, by[k]]));
@@ -115,6 +115,7 @@ export async function find(raw, v) {
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST {"q":"a word"} here. There is no GET form on purpose: an address is written into logs, and what somebody looks for is kept nowhere. See ' + SITE + 'llms.txt'] });
-  try { const [code, out] = await find(await body(req), visitor(req)); send(res, code, out, { 'Cache-Control': 'no-store' }); }
+  try { const raw = await body(req, res); if (raw === null) return;
+    const [code, out] = await find(raw, visitor(req)); send(res, code, out, { 'Cache-Control': 'no-store' }); }
   catch (e) { send(res, 500, { ok: false, problems: [stuck(e && e.name)] }); } // only the kind of failure is logged, never what was asked
 }

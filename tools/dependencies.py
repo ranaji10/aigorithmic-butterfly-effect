@@ -60,7 +60,7 @@ def age_days(name, version):
 
 def judge():
     rc, out, err = sh(['gh', 'pr', 'list', '--state', 'open', '--author', 'app/dependabot', '--limit', '20',
-                       '--json', 'number,headRefOid,files,isCrossRepository'], cwd=ROOT)
+                       '--json', 'number,baseRefName,headRefOid,files,isCrossRepository'], cwd=ROOT)
     if rc:
         print('could not list pull requests:', err[-300:])
         return 1
@@ -72,7 +72,7 @@ def judge():
         v = {'n': n, 'sha': sha, 'ok': False, 'why': []}
         verdicts.append(v)
         files = {f['path'] for f in pr.get('files', [])}
-        if pr.get('isCrossRepository') or not files or not files <= ALLOWED:
+        if pr.get('baseRefName') != 'main' or pr.get('isCrossRepository') or not files or not files <= ALLOWED:
             v['why'].append('it changes more than the door\'s two dependency files (%s); a steward has to read it.' % ', '.join(sorted(files - ALLOWED)[:5]))
             continue
         if base is None:
@@ -107,8 +107,7 @@ def judge():
                     SETTLE_DAYS, ', '.join('%s %s' % (k, ver) for k, ver, _ in young[:6])))
         if not v['why']:
             env = dict(os.environ, ABE_CHECK_ROOT=tmp)
-            for k in ('GH_TOKEN', 'GITHUB_TOKEN'):
-                env.pop(k, None)             # the code under test gets no token
+            env = {k: v for k, v in env.items() if not k.startswith(('GH_', 'GITHUB_', 'ACTIONS_', 'RUNNER_'))}
             rc, out, err = sh(['node', os.path.join(ROOT, 'tools', 'door_check.mjs')], cwd=tmp, env=env, timeout=300)
             if rc:
                 fails = [l for l in out.splitlines() if l.startswith('FAIL')]
@@ -128,10 +127,37 @@ def judge():
     return 0
 
 
+def eligible_update(repo, number, sha, for_merge):
+    """Check current GitHub metadata in the write job before acting on a test result."""
+    endpoint = 'repos/%s/pulls/%d' % (repo, number)
+    rc, raw, _ = sh(['gh', 'api', endpoint])
+    if rc:
+        return False
+    pr = json.loads(raw)
+    if not (pr['state'] == 'open' and pr['user']['login'] == 'dependabot[bot]'
+            and pr['user']['type'] == 'Bot' and pr['base']['ref'] == 'main'
+            and pr['head']['repo'] and pr['head']['repo']['full_name'] == repo
+            and pr['head']['sha'] == sha):
+        return False
+    if not for_merge:
+        return True
+    if not 0 < pr['changed_files'] <= len(ALLOWED):
+        return False
+    rc, raw, _ = sh(['gh', 'api', endpoint + '/files?per_page=3'])
+    if rc:
+        return False
+    files = json.loads(raw)
+    return len(files) == pr['changed_files'] and all(
+        f['filename'] in ALLOWED and f.get('previous_filename', f['filename']) in ALLOWED for f in files)
+
+
 def settle():
     repo = os.environ['GITHUB_REPOSITORY']
     for v in json.loads(os.environ.get('VERDICTS') or '[]'):
         n, sha = int(v['n']), str(v['sha'])
+        if not eligible_update(repo, n, sha, v.get('ok') is True):
+            print('#%d skipped: the current pull request is outside the automatic dependency policy.' % n)
+            continue
         if v.get('ok') is True:
             rc, out, err = sh(['gh', 'api', '-X', 'PUT', 'repos/%s/pulls/%d/merge' % (repo, n), '-f', 'sha=' + sha, '-f', 'merge_method=squash',
                                '-f', 'commit_title=door: dependency update (#%d), checked by the daily dependencies run' % n])

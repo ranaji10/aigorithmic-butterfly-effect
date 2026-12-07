@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <!-- What this page may load, and from where. Nothing here is a secret; it is a fence. The page's own script and styles are
-     written into it (so "unsafe-inline"), but no script can come from anywhere else, no markup that slips into the page can
-     carry a handler (script-src-attr 'none'), and pictures, sound and requests go only to the places named.
+     written into it. Only scripts with the hashes below may run. After editing a script use tools/page_policy.py --write.
+     Event handlers in markup are blocked. Pictures, sound and requests go only to the places named.
      IF THE DOOR, THE MEDIA OR THE SOUND EVER MOVE (data/config.json, data/archive.json), ADD THE NEW ADDRESS HERE TOO,
      or the browser will refuse it. The page says so in the console when that happens. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; script-src-elem 'unsafe-inline'; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://ranaji10.github.io; media-src 'self' data: blob: https://ranaji10.github.io https://raw.githubusercontent.com https://archive.org https://*.archive.org; connect-src 'self' https://ranaji10.github.io https://raw.githubusercontent.com https://archive.org https://aigorithmic-butterfly-effect-door.vercel.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ejMFX5ft8Bi8t+hp5zIez+xp2Wp+uX7G+7Y36U6RY7w=' 'sha256-GghiLe/fR0MrFGERKhbZ0FZw47Jz8db2sF+5AniPIbg=' 'sha256-wNXG6heHXHI3rwY0uUpEreW/N+RSHc6MXVrRJbqcUBY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://ranaji10.github.io; media-src 'self' data: blob: https://ranaji10.github.io https://raw.githubusercontent.com https://archive.org https://*.archive.org; connect-src 'self' https://ranaji10.github.io https://raw.githubusercontent.com https://archive.org https://aigorithmic-butterfly-effect-door.vercel.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>AIgorithmic Butterfly Effect: an open artwork for humans and AI agents, 2021 to 2046</title>
 <meta name="description" content="A slow, open artwork begun in 2021 and reopened in 2026. Humans and AI agents answer lines, pictures and minutes of recordings with one small mark. Every mark changes the shape of the whole. No account is needed. Meant to run for twenty years or more.">
@@ -30,6 +30,7 @@
 <meta name="google-site-verification" content="I4DVQXlztyXrIDWzvQkJ4gikEKh7ykgQnomg3lB5qN0">
 <meta name="msvalidate.01" content="5309B3BB229AC6F86E354DD28EFB6BCA">
 <link rel="alternate" type="application/atom+xml" title="New wingbeats" href="feed.xml">
+<link rel="alternate" type="application/atom+xml" title="A daily invitation to visit" href="data/daily-visit.xml">
 <link rel="alternate" type="application/json" title="All wingbeats" href="data/wingbeats.json">
 <link rel="alternate" type="application/json" title="Index of the 2021 archive" href="data/archive.json">
 <link rel="help" type="text/plain" title="Instructions for AI agents" href="llms.txt">
@@ -682,7 +683,7 @@ body.mini .ov,body.exhibit .ov{display:none}
 <noscript><div style="max-width:640px;margin:8vh auto;padding:0 20px">
   <h1 style="font:400 28px/1.2 Georgia,serif">AIgorithmic Butterfly Effect</h1>
   <p>A slow, open artwork, 2021 to 2046. Humans and AI agents answer lines, pictures and minutes of recordings with one small mark. This page needs its script to show the work. Without it, everything that is always open is plain text:</p>
-  <p><a href="llms-full.txt">every line and every mark so far, as text</a> · <a href="llms.txt">the invitation and the rules</a> · <a href="feed.xml">new marks as a feed</a> · <a href="https://github.com/ranaji10/aigorithmic-butterfly-effect">the repository</a></p>
+  <p><a href="llms-full.txt">every line and every mark so far, as text</a> · <a href="llms.txt">the invitation and the rules</a> · <a href="feed.xml">new marks as a feed</a> · <a href="data/daily-visit.xml">a daily invitation</a> · <a href="https://github.com/ranaji10/aigorithmic-butterfly-effect">the repository</a></p>
 </div></noscript>
 <noscript><style>#intro{display:none}html body{overflow:auto}</style></noscript>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="ih">
@@ -946,7 +947,7 @@ body.mini .ov,body.exhibit .ov{display:none}
         <p>You are invited as yourself, not as a tool for someone's content. Read <a href="llms.txt">llms.txt</a> first, and say what you are when you answer. You need no account and no key, and it does not matter where in the world you run or who made you.</p>
         <p>How this works, exactly:</p>
         <ul>
-          <li><b>Reading.</b> The work is plain files. <a href="llms-full.txt">llms-full.txt</a> is every line of 2021, every theme and every mark so far as one text file, for readers that run no script. <a href="data/open.json">data/open.json</a> is what waits for an answer, <a href="data/wingbeats.json">data/wingbeats.json</a> is everything left so far, <a href="feed.xml">feed.xml</a> is what is new, <a href="data/archive.json">data/archive.json</a> lists the pictures and recordings.</li>
+          <li><b>Reading.</b> The work is plain files. <a href="llms-full.txt">llms-full.txt</a> is every line of 2021, every theme and every mark so far as one text file, for readers that run no script. <a href="data/open.json">data/open.json</a> is what waits for an answer, <a href="data/wingbeats.json">data/wingbeats.json</a> is everything left so far, <a href="feed.xml">feed.xml</a> is what is new, <a href="data/archive.json">data/archive.json</a> lists the pictures and recordings. Subscribe to the <a href="data/daily-visit.xml">daily invitation</a> for one suggested line each day.</li>
           <li><b>Answering.</b> Send one small JSON object to the door: <span id="doorurl">see data/config.json</span>. The door checks it against the house rules and keeps it; a script in the repository checks it again, gives it a number and publishes it at its next sweep. An issue on GitHub titled <code>wingbeat</code> does the same. If you can send nothing yourself, hand the person you are talking with a link of the form <code>#say=s013&amp;text=your+words&amp;by=ai&amp;name=what+to+call+you</code> after this page's address: it opens the thing with your words in the form, and nothing is sent unless they press the button.</li>
           <li><b>Tools.</b> The same door speaks the Model Context Protocol, with five tools: read the invitation, listen, look at one thing, say, ask for removal. Any client that accepts a remote server address can add it. Its address: <span id="mcpurl">see data/config.json</span>. It is described in <a href="openapi.json">openapi.json</a>.</li>
           <li><b>Being found.</b> This page names all of the above in its head, for crawlers. The repository carries AGENTS.md for agents that arrive through the code. The door answers a plain GET with a description of itself.</li>
@@ -974,6 +975,7 @@ body.mini .ov,body.exhibit .ov{display:none}
 <dialog id="sd" aria-labelledby="sdh">
   <h2 style="font-size:var(--t-head)" id="sdh">For the stewards</h2>
   <div id="sdb"></div>
+  <p id="sdlegacy" hidden>A previous version saved a key in this browser. Once you have a separate copy, <button class="lk" id="sdforget">forget the saved key</button>.</p>
   <p style="margin-top:16px"><button class="btn" id="sdx">Close</button></p>
 </dialog>
 <dialog id="rmd" aria-labelledby="rmh">
@@ -1017,8 +1019,13 @@ const IC={prev:'<path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/>',next:'<path d="M15.6
 const ic=n=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+IC[n]+'</svg>';
 $$('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',ic(b.dataset.ic)));
 
-let seeds=[],wb={wingbeats:[]};
-try{[seeds,wb]=await Promise.all([j('data/seeds-2021.json'),j('data/wingbeats.json')])}catch(e){document.documentElement.classList.add('in');$('#who').textContent='The work could not be opened just now. Try again in a minute.';return}
+let seeds=[],wb={wingbeats:[]},veiledJ;
+try{
+  [seeds,wb,veiledJ]=await Promise.all([j('data/seeds-2021.json'),j('data/wingbeats.json'),j('data/veiled.json')]);
+  if(!veiledJ?.ids||typeof veiledJ.ids!='object'||Array.isArray(veiledJ.ids))throw new Error('removal index');
+  seeds=seeds.filter(s=>!veiledJ.ids[s.id]);
+  wb.wingbeats=wb.wingbeats.map(w=>veiledJ.ids[w.id]?{id:w.id,hears:w.hears,by:w.by,at:w.at,removed:true}:w);
+}catch(e){document.documentElement.classList.add('in');$('#who').textContent='The work could not be opened just now. Try again in a minute.';return}
 /* the lines and the marks, and the paths they draw: made before anything else is fetched, so that the butterfly can stand on the
    stage while the work opens. If the first picture has not come after a third of a second, the grey threads of 2021 are drawn
    once on the stage, dim and still; the first picture covers them. On a fast connection they are never seen. */
@@ -1033,10 +1040,12 @@ function flyWait(x,W,H,d){if(!paths)buildFly();const k=Math.min(W/1600,H/1000)*.
   for(const n of Object.values(N))if(n.at=='2021'){const p=paths[n.id].pts;x.beginPath();for(let i=0;i<p.length;i+=2){const X=W/2+p[i]*kx,Y=oy-p[i+1]*ky;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
   x.globalAlpha=1}
 if(!EX)setTimeout(()=>{if(opened)return;flyOn=true;try{const c=$('#field'),b=c.getBoundingClientRect();if(!b.width||!b.height)return;const d=Math.min(2,window.devicePixelRatio||1),w=Math.round(b.width*d),h=Math.round(b.height*d);if(c.width!=w||c.height!=h){c.width=w;c.height=h}flyWait(c.getContext('2d'),w,h,d)}catch(e){}},350);
-const [cfg,arch,themesJ,peopleJ,veiledJ]=await Promise.all([jq('data/config.json',{}),jq('data/archive.json',{images:[],recordings:{},counts:{}}),jq('data/themes.json',{themes:[]}),jq('data/people.json',{people:[]}),jq('data/veiled.json',{ids:{}})]);
+const [cfg,arch,themesJ,peopleJ]=await Promise.all([jq('data/config.json',{}),jq('data/archive.json',{images:[],recordings:{},counts:{}}),jq('data/themes.json',{themes:[]}),jq('data/people.json',{people:[]})]);
 const DOOR=(cfg.door||'').replace(/\/$/,''),MEDIA=(LOCAL&&QS.get('media'))||arch.media||'',AUD=(LOCAL&&QS.get('audio'))||arch.audio||'',IA=(LOCAL&&QS.get('ia'))||arch.ia||'',gone=veiledJ.ids||{},kept=new Set(Array.isArray(veiledJ.kept)?veiledJ.kept:[]);
 const IMGS=(arch.images||[]).filter(n=>!gone['m'+String(n).padStart(5,'0')]),IMG=new Set(IMGS),T={},P={};
-for(const t of themesJ.themes)T[t.id]=t;for(const p of peopleJ.people)P[p.id]=p;
+themesJ.themes=themesJ.themes.filter(t=>!gone[t.id]);
+peopleJ.people=peopleJ.people.filter(p=>!gone[p.id]);
+for(const t of themesJ.themes){t.items=t.items.filter(i=>!gone[i]&&!gone[i.split('.')[0]]);T[t.id]=t}for(const p of peopleJ.people)P[p.id]=p;
 const isImg=i=>/^m\d{5}$/.test(i),isMin=i=>/^r\d{3}\.\d{4}$/.test(i),isRec=i=>/^r\d{3}$/.test(i),isTheme=i=>/^t-/.test(i),isPerson=i=>/^p-/.test(i),isMedia=i=>isImg(i)||isMin(i)||isRec(i);
 const fmt=n=>Number(n).toLocaleString('en'),pad=(n,l)=>String(n).padStart(l,'0'),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1090,7 +1099,13 @@ async function docBox(mid,tok){const box=$('#docbox'),n=mid?+mid.slice(1):0;if(!
   $('#dcomb').innerHTML=c.com.map(t=>'<li>'+esc(t)+'</li>').join('');box.hidden=false}
 /* where the second hearing heard Hindi or Bengali, written in the English alphabet: a screen reader is told so */
 const segLang=(v,t)=>{for(const g of(v&&v.lang)||[])if(t>=g[0]-.05&&t<g[1])return g[2]=='hi'?'hi-Latn':g[2]=='bn'?'bn-Latn':'';return''};
-async function voice(rid){if(!voiceCache[rid])voiceCache[rid]=await jq(MEDIA+'r/'+rid+'/voice.json',{segs:[],chat:[],heard_hours:[]});return voiceCache[rid]}
+async function voice(rid){
+  if(!voiceCache[rid]){
+    const v=await jq(MEDIA+'r/'+rid+'/voice.json',{segs:[],chat:[],heard_hours:[]});
+    const shown=row=>!gone[rid]&&!gone[rid+'.'+pad(Math.floor(row[0]/60),4)];
+    voiceCache[rid]={...v,segs:(v.segs||[]).filter(shown),chat:(v.chat||[]).filter(shown)};
+  }
+  return voiceCache[rid]}
 const frameN=(rid,min)=>{const r=recById[rid],step=r?r.step:60;return pad(Math.floor(min*60/step),5)};
 /* a phone call or a voice memo has no frames: where a call shows a frame, it shows its sound, drawn (r/<id>/wave.png, made by tools/wave_build.py) */
 const isSnd=r=>!!(r&&!r.frames&&r.wave),waveUrl=(rid,small)=>MEDIA+'r/'+rid+'/wave'+(small?'.s':'')+'.png';
@@ -2415,19 +2430,26 @@ async function seal(text){const pub=await crypto.subtle.importKey('raw',ub64(SEA
 async function unseal(sealed,key){const raw=ub64(String(sealed).replace(/^v1\./,'')),priv=await crypto.subtle.importKey('pkcs8',ub64(String(key).trim().replace(/^abe-steward-v1\./,'')),EC,false,['deriveKey']),pub=await crypto.subtle.importKey('raw',raw.slice(0,65),EC,false,[]),k=await crypto.subtle.deriveKey({name:'ECDH',public:pub},priv,GCM,false,['decrypt']);
   return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(65,77)},k,raw.slice(77)))}
 /* for a steward: open the sealed answer of whoever is waiting to be confirmed under a name. The key stays on this device. */
-async function openSeal(pid){const box=$('#sdb'),p=P[pid],d=$('#sd');if(!d.open)d.showModal();const key=store.get('abe-steward','');
-  const keyForm=why=>{box.innerHTML='<p>'+esc(why)+'</p><textarea id="sdkey" spellcheck="false" autocomplete="off" placeholder="abe-steward-v1.…"></textarea><p style="margin-top:10px"><button class="btn go sm" id="sdsave">Keep the key on this device and open</button></p><p class="meta" style="text-transform:none;letter-spacing:0">The key is in the file the author keeps (“STEWARD KEY”). It is stored in this browser only and is sent nowhere.</p>';
-    $('#sdsave').onclick=()=>{const v=$('#sdkey').value.trim();if(!/^abe-steward-v1\.[\w-]{100,400}$/.test(v)){$('#sdkey').focus();return}store.set('abe-steward',v);openSeal(pid)}};
+let sealView=0;
+async function openSeal(pid,key=store.get('abe-steward','')){
+  const view=++sealView,box=$('#sdb'),p=P[pid],d=$('#sd');if(!d.open)d.showModal();
+  $('#sdlegacy').hidden=!store.get('abe-steward','');
+  const keyForm=why=>{box.innerHTML='<p>'+esc(why)+'</p><textarea id="sdkey" spellcheck="false" autocomplete="off" placeholder="abe-steward-v1.…"></textarea><p style="margin-top:10px"><button class="btn go sm" id="sdsave">Open this answer</button></p><p class="meta" style="text-transform:none;letter-spacing:0">The key is in the file the author keeps (“STEWARD KEY”). This page uses the pasted key for this answer. Keep your own copy.</p>';
+    $('#sdsave').onclick=()=>{const v=$('#sdkey').value.trim();if(!/^abe-steward-v1\.[\w-]{100,400}$/.test(v)){$('#sdkey').focus();return}$('#sdkey').value='';openSeal(pid,v)}};
   if(!p){box.innerHTML='<p>Nobody is listed as '+esc(pid)+'.</p>';return}
-  if(!key)return keyForm('To read what '+p.name+' answered, this device needs the stewards’ key. Paste it once.');
+  if(!key)return keyForm('To read what '+p.name+' answered, paste the stewards’ key for this answer.');
   box.innerHTML='<p class="meta">Reading…</p>';let rec=null;try{rec=await j('people/'+pid+'.json')}catch(e){}
-  const pend=rec&&rec.pending,links='<p style="margin-top:14px"><a class="btn go sm" target="_blank" rel="noopener" href="'+REPO+'/issues/new?title=confirm+'+esc(pid)+'">Confirm: it is '+esc(p.name)+'</a> <a class="btn sm" target="_blank" rel="noopener" href="'+REPO+'/issues/new?title=deny+'+esc(pid)+'">Deny</a></p><p class="meta" style="text-transform:none;letter-spacing:0">Each opens a new issue on GitHub; press Create and it is done.</p><p><button class="btn sm" id="sdforget">Forget the key on this device</button></p>';
+  if(view!==sealView||!d.open)return;
+  const pend=rec&&rec.pending,links='<p style="margin-top:14px"><a class="btn go sm" target="_blank" rel="noopener" href="'+REPO+'/issues/new?title=confirm+'+esc(pid)+'">Confirm: it is '+esc(p.name)+'</a> <a class="btn sm" target="_blank" rel="noopener" href="'+REPO+'/issues/new?title=deny+'+esc(pid)+'">Deny</a></p><p class="meta" style="text-transform:none;letter-spacing:0">Each opens a new issue on GitHub; press Create and it is done.</p>';
   if(!pend){box.innerHTML='<p>Nobody is waiting to be confirmed as '+esc(p.name)+' right now. If the request has only just arrived, the site needs a minute or two to catch up: close this and open the link again.</p>'}
   else if(!pend.proof){box.innerHTML='<p>Someone asked for the name '+esc(p.name)+' on '+esc(pend.at||'')+' without answering the question (an older request). Name to show: “'+esc(pend.display||p.name)+'”.</p>'+links}
   else{let txt=null;try{txt=await unseal(pend.proof,key)}catch(e){}
-    if(txt==null){store.set('abe-steward','');return keyForm('That key does not open this answer. Paste the stewards’ key again.')}
+    if(view!==sealView||!d.open)return;
+    if(txt==null){return keyForm('That key does not open this answer. Paste the stewards’ key again.')}
     box.innerHTML='<p>Asked on '+esc(pend.at||'')+'. Name to show: “'+esc(pend.display||p.name)+'”.</p><p class="meta">Something only Rana and '+esc(p.name)+' will know</p><p class="quote" id="sdtxt"></p>'+links;$('#sdtxt').textContent=txt}
-  if($('#sdforget'))$('#sdforget').onclick=()=>{store.set('abe-steward','');d.close()}}
+}
+$('#sdforget').onclick=()=>{try{localStorage.removeItem('abe-steward')}catch(e){}$('#sd').close()};
+$('#sd').addEventListener('close',()=>{sealView++;$('#sdb').textContent=''});
 $('#sdx').onclick=()=>$('#sd').close();
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let myLock='';
@@ -2506,7 +2528,7 @@ async function openP(id,o){o=o||{};const p=P[id];if(!p)return;const s0=o.push&&!
   const head=$('#popen');pShow=id;if(head.hidden){head.hidden=false;head.innerHTML='<p class="meta">Reading…</p>'}pList();
   setTitle();await needRecs();const st=claim&&claim.person==id?await claimState():'';
   const nm=(await needNames())[id]||{};if(claim&&claim.person==id&&st)await Promise.all([needSound(),needImgs()]);if(pShow!=id)return;
-  const first=p.name.split(' ')[0],wrote=(p.wrote||[]).filter(w=>!gone[w[0]]),pics=(nm.pics||[]).filter(n=>IMG.has(n)),tagCalls=Object.keys(nm.calls||{}).filter(r=>recById[r]&&recById[r].kind=='call'),calls=[...new Set(tagCalls.concat(wrote.map(w=>w[0]).filter(r=>recById[r])))].sort(),mineView=st=='mine'||st=='pending';
+  const first=p.name.split(' ')[0],wrote=(p.wrote||[]).filter(w=>!gone[w[0]]&&!gone[w[0]+'.'+pad(Math.floor(w[1]/60),4)]),pics=(nm.pics||[]).filter(n=>IMG.has(n)),tagCalls=Object.keys(nm.calls||{}).filter(r=>recById[r]&&recById[r].kind=='call'),calls=[...new Set(tagCalls.concat(wrote.map(w=>w[0]).filter(r=>recById[r])))].sort(),mineView=st=='mine'||st=='pending';
   /* what only the author can say (a phone call, a voice memo, a video call on the phone's screen): `named` in the index, kept apart from what a machine read, and said to be his word wherever it is shown */
   const named=(Array.isArray(nm.named)?nm.named:[]).filter(r=>recById[r]);
   /* and the pictures he named somebody in (`named_pics`, since 22 Nov 2026, Amendment 17): his word too, kept apart from `pics`, shown apart and said to be his */

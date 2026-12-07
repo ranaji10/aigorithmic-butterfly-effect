@@ -4,7 +4,7 @@ import { cors, send, body, visitor, tooFast, clean, normalise, problems, claimed
 
 export async function say(raw, v) {
   const cfg = await site('data/config.json', 60000);
-  if (cfg && cfg.open === false) return [503, { ok: false, problems: ['The call is paused by its stewards right now. Nothing is lost; come back later.'] }];
+  if (!cfg || cfg.open !== true) return [503, { ok: false, problems: ['The call is paused by its stewards right now. Nothing is lost; come back later.'] }];
   if (!storageReady()) return [503, { ok: false, problems: ['The door has no storage connected yet. Use the GitHub way described in llms.txt.'] }];
   const w = normalise(raw || {});
   let as = null;
@@ -28,6 +28,7 @@ export async function say(raw, v) {
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST a JSON object. See ' + SITE + 'llms.txt'] });
-  try { const [code, out] = await say(await body(req), visitor(req)); send(res, code, out); }
+  try { const raw = await body(req, res); if (raw === null) return;
+    const [code, out] = await say(raw, visitor(req)); send(res, code, out); }
   catch (e) { send(res, 500, { ok: false, problems: [stuck(e)] }); }
 }

@@ -9,7 +9,8 @@ export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST {"person":"...","token":"..."}'] });
   try {
-    const raw = await body(req), v = visitor(req);
+    const raw = await body(req, res); if (raw === null) return;
+    const v = visitor(req);
     const slow = raw.check ? tooFast('k' + v, 300, 0) : tooFast('c' + v, 10, 2000);
     if (slow) return send(res, 429, { ok: false, problems: [slow] });
     // "This is me", pressed on the site with no private link: the browser keeps a random key and sends only its SHA-256.
@@ -26,6 +27,7 @@ export default async function handler(req, res) {
       if (badName.length) return send(res, 422, { ok: false, problems: badName });
       // the question only the author and that person can answer: needed whenever the work has a key to seal it with
       const cfg = await site('data/config.json', 60000), proof = clean(raw.proof, 2300);
+      if (!cfg) return send(res, 503, { ok: false, problems: ['The claim settings are unavailable. Try again later.'] });
       const sealed = /^v1\.[A-Za-z0-9_-]{120,2200}$/.test(proof);
       if (cfg && cfg.steward_seal && !sealed) return send(res, 422, { ok: false, problems: ['Answer the question on the site first: write something that only Rana and ' + who.name + ' will know. The site seals it before it is sent; only the stewards can open it.'] });
       if (!storageReady()) return send(res, 503, { ok: false, problems: ['The door has no storage connected yet.'] });
