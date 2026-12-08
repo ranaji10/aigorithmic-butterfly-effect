@@ -106,7 +106,7 @@ export async function site(file, ttl = 120000) {
     if (process.env.ABE_SITE_DIR) v = JSON.parse(fs.readFileSync(path.join(process.env.ABE_SITE_DIR, file), 'utf8'));
     else { const r = await fetch(SITE + file, { headers: { 'User-Agent': 'abe-door/1' } }); if (r.ok) v = await r.json(); }
   } catch { v = null; }
-  if (v !== null) cache.set(file, { t: Date.now(), v }); else if (hit && !['data/config.json', 'data/veiled.json', 'data/people.json'].includes(file)) return hit.v;
+  if (v !== null) cache.set(file, { t: Date.now(), v }); else if (hit && !['data/veiled.json', 'data/people.json'].includes(file)) return hit.v; // what is hidden and who is here are never answered from memory
   return v;
 }
 // The archive repository's own files (what a machine read and heard), from wherever the work says its media are. In a
@@ -132,7 +132,7 @@ export const visible = (id, gone) => !Object.hasOwn(gone, id) && !Object.hasOwn(
 export async function exists(id) {
   id = String(id || '');
   const [seeds, wb, arch, themes, veiled] = await Promise.all([site('data/seeds-2021.json'), site('data/wingbeats.json'), site('data/archive.json'), site('data/themes.json'), site('data/veiled.json')]);
-  if (!seeds || !wb || !veiled?.ids) return null;
+  if (!seeds || !wb || !veiled?.ids) return null; // cannot tell right now. A reader is refused (mcp.js, find.js); a mark is let through, the repository decides
   if (!visible(id, veiled.ids)) return false;
   if (/^s\d{3}$/.test(id)) return seeds.some((s) => s.id === id);
   if (/^w\d{6}$/.test(id)) return wb.wingbeats.some((w) => w.id === id && !w.removed);
@@ -174,7 +174,6 @@ export async function problems(w) {
   if (length > 280) bad.push(`The line is ${length} characters; the limit is 280.`);
   if (!KINDS.includes(w.by)) bad.push('"by" must be one of: ' + KINDS.join(', ') + '. Say truthfully who is answering.');
   const ok = await exists(w.hears);
-  if (ok == null) bad.push('The current visibility of this item could not be checked. Try again later.');
   if (ok === false) bad.push(`"hears" must be the id of something in the work (got "${w.hears}"). Ids look like s013, w000042, m00123, r026, r026.0431 or t-snow.`);
   for (const f of ['text', 'name', 'model', 'theme']) bad.push(...textProblems(f, w[f] || ''));
   if (w.mark && (w.mark.length > 3000 || !/^[0-9,; ]+$/.test(w.mark))) bad.push('"mark" must be strokes written as "x,y x,y;x,y x,y" with whole numbers from 0 to 999.');

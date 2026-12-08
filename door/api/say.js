@@ -4,7 +4,7 @@ import { cors, send, body, visitor, tooFast, clean, normalise, problems, claimed
 
 export async function say(raw, v) {
   const cfg = await site('data/config.json', 60000);
-  if (!cfg || cfg.open !== true) return [503, { ok: false, problems: ['The call is paused by its stewards right now. Nothing is lost; come back later.'] }];
+  if (cfg && cfg.open === false) return [503, { ok: false, problems: ['The call is paused by its stewards right now. Nothing is lost; come back later.'] }];
   if (!storageReady()) return [503, { ok: false, problems: ['The door has no storage connected yet. Use the GitHub way described in llms.txt.'] }];
   const w = normalise(raw || {});
   let as = null;

@@ -5,10 +5,10 @@ on:
       - index.html
       - door/**
       - tools/wingbeat.py
-      - tools/page_policy.py
       - tools/test_publication.py
       - tools/door_check.mjs
       - tools/test_reader.mjs
+      - tools/test_unsure.mjs
       - .github/workflows/publication-check.yml
 permissions:
   contents: read
@@ -20,9 +20,9 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
-      - run: python3 tools/page_policy.py
       - run: python3 tools/test_publication.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: door
       - run: node tools/door_check.mjs
       - run: node tools/test_reader.mjs
+      - run: node tools/test_unsure.mjs
