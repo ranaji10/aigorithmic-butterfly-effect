@@ -10,4 +10,5 @@
 <url><loc>https://ranaji10.github.io/aigorithmic-butterfly-effect/data/archive.json</loc><changefreq>daily</changefreq></url>
 <url><loc>https://ranaji10.github.io/aigorithmic-butterfly-effect/data/people.json</loc><changefreq>daily</changefreq></url>
 <url><loc>https://ranaji10.github.io/aigorithmic-butterfly-effect/feed.xml</loc><changefreq>daily</changefreq></url>
+<url><loc>https://ranaji10.github.io/aigorithmic-butterfly-effect/data/daily-visit.xml</loc><changefreq>daily</changefreq></url>
 </urlset>

@@ -1,0 +1,28 @@
+name: Check publication
+on:
+  pull_request:
+    paths:
+      - index.html
+      - door/**
+      - tools/wingbeat.py
+      - tools/test_publication.py
+      - tools/door_check.mjs
+      - tools/test_reader.mjs
+      - tools/test_unsure.mjs
+      - .github/workflows/publication-check.yml
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_publication.py
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: door
+      - run: node tools/door_check.mjs
+      - run: node tools/test_reader.mjs
+      - run: node tools/test_unsure.mjs

@@ -50,3 +50,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/settled.py
+      - name: report an unreadable door after keeping local moderation
+        if: steps.sweep.outputs.door_unavailable == 'yes'
+        run: |
+          echo "::error::The public inbox could not be read. Check the door and its storage."
+          exit 1

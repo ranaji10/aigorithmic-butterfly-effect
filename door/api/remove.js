@@ -51,6 +51,7 @@ export async function remove(raw, v) {
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST {"id":"...","why":"..."}. See ' + SITE + 'llms.txt'] });
-  try { const [code, out] = await remove(await body(req), visitor(req)); send(res, code, out); }
+  try { const raw = await body(req, res); if (raw === null) return;
+    const [code, out] = await remove(raw, visitor(req)); send(res, code, out); }
   catch (e) { send(res, 500, { ok: false, problems: [stuck(e)] }); }
 }

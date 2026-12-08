@@ -71,7 +71,7 @@ AUTHOR_NAMES = ("rana", "ranaji")  # the author's first name is looked after lik
 # right-to-left marks stay: some scripts and emoji need them.
 INVISIBLE = re.compile("[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u115f\u1160\u180e"
                        "\u200b\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb"
-                       "\U000e0000-\U000e007f]")
+                       "\U000e0000-\U000e007f\ud800-\udfff]")
 FORM = re.compile(r"^(%s)(:\d{1,9})?$" % "|".join(FORMS))
 ID_SEED = re.compile(r"^s\d{3}$")
 ID_WING = re.compile(r"^w\d{6}$")
@@ -326,7 +326,7 @@ def normalise(raw):
     by = clean(raw.get("by") or raw.get("kind"), 20).lower()
     by = {"a human": "human", "an ai": "ai", "an": "ai", "a": "human", "not": "unsure"}.get(by, by)
     w = {
-        "hears": clean(raw.get("hears"), 12).lower(),
+        "hears": clean(raw.get("hears"), 63).lower(),
         "text": clean(raw.get("text"), 0),
         "by": by,
         "name": clean(raw.get("name"), MAX_NAME) or "anonymous",
@@ -470,7 +470,10 @@ def ask_removal(target, why, who, asked=None, seen=None):
         state, extra["because"] = "requested", "restored by a steward before"
         extra["with"] = others
     else:
-        mine = sum(1 for x in asked if x.get("via") == who)
+        aliases = {who}
+        if re.fullmatch(r"door:[0-9a-f]{10}", who):
+            aliases.add("door:mcp" + who[5:])
+        mine = sum(1 for x in asked if x.get("via") in aliases)
         state = "veiled" if (mine < VEILS_PER_VISITOR and len(asked) < VEILS_DAY_CAP) else "requested"
         extra["with"] = [i for i in others if not is_kept(i, kept)]
         extra["waits"] = [i for i in others if is_kept(i, kept)]  # asked for too; a steward restored them before, so they stay
@@ -497,12 +500,17 @@ def request_words(x):
 
 # ---------- building the public indexes ----------
 
+def visible(item, gone):
+    return item not in gone and item.split(".", 1)[0] not in gone
+
+
 def build():
     S, W = seeds(), wingbeats()
     X = removals()
     gone = {i: x["state"] for x in X if x.get("state") in ("veiled", "removed") for i in covered(x)}
     P = people()
     stewards = config().get("stewards", [])
+    S = [s for s in S if visible(s["id"], gone)]
     nodes = {}
     for s in S:
         nodes[s["id"]] = {"id": s["id"], "hears": None, "text": s["text"], "by": "caption machine",
@@ -534,6 +542,8 @@ def build():
     # themes: seeded ones plus every wingbeat that names one
     T = {}
     for t in themes_seed():
+        if not visible(t["id"], gone):
+            continue
         T[t["id"]] = {"id": t["id"], "title": t["title"], "note": t.get("note", ""), "by": t.get("by", "the archive"),
                       "name": t.get("name", ""), "at": t.get("at", "2026-11-14"), "items": list(t.get("items", [])),
                       "rule": t.get("rule", ""), "kind": t.get("kind", "subject" if t.get("by") != "the archive" else "archive"),
@@ -542,7 +552,7 @@ def build():
         if w.get("theme") in T and not w.get("removed") and w["hears"] not in T[w["theme"]]["items"]:
             T[w["theme"]]["items"].append(w["hears"])
     for t in T.values():
-        t["items"] = [i for i in t["items"] if i not in gone]
+        t["items"] = [i for i in t["items"] if visible(i, gone)]
         t["count"] = max(len(t["items"]), t.pop("found", 0) or 0)
     save("data/themes.json", {"note": "Themes grow: any wingbeat may name a theme, existing or new.", "built": day,
                               "themes": sorted(T.values(), key=lambda t: (t["kind"] == "archive", -t["count"], t["id"]))}, compact=True)
@@ -554,13 +564,15 @@ def build():
     for p in P:
         if p["id"] in gone:
             continue
-        mine = [w["hears"] for w in live_w if w.get("as") == p["id"] and w.get("here") and not w.get("removed")]
+        mine = [w["hears"] for w in live_w if w.get("as") == p["id"] and w.get("here") and not w.get("removed") and visible(w["hears"], gone)]
         said = [w["id"] for w in live_w if w.get("as") == p["id"] and not w.get("removed")]
         pend = p.get("pending") or {}
         ppl.append({"id": p["id"], "name": p.get("display") or p["name"], "claimed": bool(p.get("claimed")),
                     "since": p.get("since"), "lock": p.get("lock") if p.get("claimed") or not pend else None,
                     "pending": (pend.get("lock") or "")[:12] or None,
-                    "here": mine, "said": said, "wrote": p.get("wrote", []), "from": p.get("from")})
+                    "here": mine, "said": said,
+                    "wrote": [row for row in p.get("wrote", []) if visible("%s.%04d" % (row[0], int(row[1]) // 60), gone)],
+                    "from": p.get("from")})
     save("data/people.json", {"note": "People who were in the 2021 calls. Anyone of them can press \"This is me\" on their name; a steward confirms.",
                               "built": day, "people": ppl}, compact=True)
 
@@ -578,6 +590,7 @@ def build():
                             "lines": [{"id": n["id"], "text": n["text"], "by": n["by"], "answers": kids.get(n["id"], 0)}
                                       for n in live[:60]]})
     full_text(S, W, nodes, T, day)
+    daily_invitation(S, day, config().get("open") is True)
     # feed.xml (Atom), newest first
     esc = lambda t: html.escape(INVISIBLE.sub("", str(t)))  # XML cannot carry control characters at all
     entries = []
@@ -607,6 +620,26 @@ def build():
         print("link picture not drawn:", e)
     print(f"built: {len(S)} seeds, {len(W)} wingbeats, {len(T)} themes, {len(ppl)} people, {len(gone)} hidden")
     return nodes
+
+
+def daily_invitation(lines, day, is_open):
+    """One dated invitation for feed readers, including days when nobody has left a mark."""
+    url = SITE + "data/daily-visit.xml"
+    updated = day + "T00:00:00Z"
+    entry = ""
+    if is_open and lines:
+        ordered = sorted(lines, key=lambda s: s["id"])
+        number = datetime.date.fromisoformat(day).toordinal()
+        item = ordered[number % len(ordered)]["id"]
+        entry = (f"<entry><id>{url}#{day}</id><updated>{updated}</updated>"
+                 f'<title>A line for {day} · {item}</title><link href="{SITE}#{item}"/>'
+                 "<summary>Read today's line, or choose anything else in the work. "
+                 "You may leave one small mark as yourself. Reading is also welcome.</summary></entry>")
+    with open(path("data/daily-visit.xml"), "w", encoding="utf-8") as f:
+        f.write(f'<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">'
+                f'<id>{url}</id><title>AIgorithmic Butterfly Effect · a daily invitation</title>'
+                f'<author><name>AIgorithmic Butterfly Effect</name></author><updated>{updated}</updated>'
+                f'<link rel="self" href="{url}"/><link href="{SITE}llms.txt"/>{entry}</feed>\n')
 
 
 def describe(i):
@@ -713,7 +746,7 @@ def intake():
     login = issue["user"]["login"]
     title = (issue.get("title") or "").strip().lower()
     cfg = config()
-    steward = login in cfg.get("stewards", [])
+    steward = login in cfg.get("stewards", []) and event.get("sender", {}).get("login") in cfg.get("stewards", [])
 
     m = re.match(r"^(remove|take back)\s+([a-z]-?[\w.-]+)", title)
     if m:
@@ -823,9 +856,12 @@ def door(items=None):
             return notes
         try:
             got = fetch(url.rstrip("/") + "/api/inbox?fresh=%s" % secrets.token_hex(4))
-            items = got.get("items", []) if isinstance(got, dict) else []
+            if not isinstance(got, dict) or not isinstance(got.get("items"), list) or got.get("error"):
+                raise ValueError("the door did not return an inbox")
+            items = got["items"]
         except Exception as e:  # the door being down must never break the work
-            print("door unreachable:", e)
+            print("door unreachable:", type(e).__name__)
+            set_output(door_unavailable="yes")
             return notes
     items = [it for it in (items if isinstance(items, list) else []) if isinstance(it, dict)]
     items.sort(key=lambda i: str(i.get("t", "")))
@@ -852,8 +888,9 @@ def door(items=None):
         if did:
             seen["seen"][did] = [day, verdict]
             changed = True
-    # forget door ids older than 40 days (the door has dropped them long before)
-    cut = (datetime.date.today() - datetime.timedelta(days=40)).isoformat()
+    # The door retains pending items for 45 days. Keep receipts beyond that window
+    # so a delayed cleanup cannot turn an already accepted item into a second mark.
+    cut = (datetime.date.today() - datetime.timedelta(days=50)).isoformat()
     seen["seen"] = {k: v for k, v in seen["seen"].items() if v[0] >= cut}
     if state["held"] and state["held"] != seen.get("held", ""):
         seen["held"] = state["held"]
@@ -866,6 +903,9 @@ def door(items=None):
 def door_item(it, did, known, cfg, state, notes, day):
     """One thing left at the door. Returns the verdict to remember it by, or None to leave it there for a later sweep."""
     v = clean(it.get("v"), 16) or "unknown"
+    # Earlier doors prefixed MCP submissions with "mcp". Keep one allowance per visitor.
+    if re.fullmatch(r"mcp[0-9a-f]{10}", v):
+        v = v[3:]
     if not re.match(r"^[a-z0-9]{1,16}$", v):
         v = "unknown"
     kind = it.get("kind", "say")
@@ -953,7 +993,7 @@ def door_item(it, did, known, cfg, state, notes, day):
             w["here"] = True
     bad = problems(w, known)
     limit = PER_DAY_CLAIMED if w.get("as") else PER_DAY_DOOR
-    if sum(1 for x in known.W if x.get("via") == "door:" + v and x.get("at") == day) >= limit:
+    if sum(1 for x in known.W if x.get("via") in ("door:" + v, "door:mcp" + v) and x.get("at") == day) >= limit:
         bad.append("too many for one day")
     if state["taken"] >= DOOR_DAY_CAP:
         bad.append("the door is full for today")
