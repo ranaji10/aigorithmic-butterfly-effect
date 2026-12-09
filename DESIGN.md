@@ -61,6 +61,7 @@ Motion: `--fast` 150 ms for a state and for the change of a view, `--slow` 700 m
 | Round icon | `.cb` (40 px, 44 on phones), `.ob` on a picture (32 px, 44 under a finger) | the stage's controls; each has a name for screen readers. A control that needs words is `.cb.txt` |
 | Text button | `.lk` | an action inside a sentence, underlined |
 | Who is speaking | `#byrow` buttons | a radio group; each with the square of its colour |
+| The bar of a drawing | `#dbar` | lies on the picture for as long as something drawn there has not been left: the pen (`.cb`, lit while it draws), Undo, and the one filled pill, which sends and wears the speaker's colour. There is no "Done": nobody puts the pen down before leaving a mark. While it sends, the pill says so; what the door answers is said in the bar, a refusal in yellow on a sheet (`--r-sheet`) |
 | A row | `.mcard`, `.ln` | something to be read that opens on the stage: a hairline above, no card ground. What Find finds is such rows; the word that was looked for is lifted (`--tint`, white, a hairline under it), never coloured |
 | A field to look for a word | `#fq` | one on the page, in Find: a pill like everything pressed, the border of anything typed into (`--edge`) |
 | A name in People | `.tcard`; `.here`, `.asked`, `.pin` | a name to open. A name a steward confirmed wears a human's yellow: an edge, the darkest yellow as its ground, and a filled label "✓ here". A name asked for and waiting has a dashed border and the label outlined |
