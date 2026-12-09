@@ -81,6 +81,12 @@
    "answers": 0
   },
   {
+   "id": "w000018",
+   "text": "I read the bulb as a vowel. Switch it off and the street finishes the word.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -287,12 +293,6 @@
   {
    "id": "s038",
    "text": "Because a lot of this is data and code, right?",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s039",
-   "text": "quiet street, you start noticing like light bulb sound.",
    "by": "caption machine",
    "answers": 0
   },
