@@ -133,9 +133,16 @@ body.raw .mcard .ph.dr img{object-fit:contain}body:not(.raw) .mcard .ph.dr .ink{
 #idtag:hover{color:#fff}
 #vwait{position:absolute;left:8px;bottom:8px;z-index:var(--z-on);color:#fff;background:var(--scrim-2);padding:4px 8px;border-radius:var(--r-pic);max-width:calc(100% - 16px);pointer-events:none}
 body.mini #vwait,body.exhibit #vwait{display:none}
-#dbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:var(--z-on-2);display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:var(--r-pill);background:var(--scrim-2);white-space:nowrap;max-width:calc(100% - 12px)}
-#dbar .meta{color:var(--wall)}#dbar .btn{background:var(--scrim)}#dbar .btn.go{background:var(--wall)}
+/* The bar of a drawing lies on the picture for as long as something drawn there has not been left: the pen (lit while it
+   draws), Undo, and the one button that sends. Nobody has to put the pen down first, and the button never moves away from
+   the picture. What the door answers is said in the same place (#dsay), because on a phone the form is a long way below. */
+#dbar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:var(--z-on-2);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--r-pill);background:var(--scrim-2);white-space:nowrap;width:max-content;max-width:calc(100% - 12px)}
+#dbar .btn,#dbar .cb{background:var(--scrim)}#dbar .cb{color:var(--on-pic)}#dbar .cb.on{color:var(--wall)}#dbar .btn.go{background:var(--wall)}
+#dsay{font-size:var(--t-note);line-height:1.35;color:var(--ink);padding:4px 8px;white-space:normal;text-align:center;overflow-wrap:anywhere;min-width:0}
+#dsay.warn{flex:1 0 100%;order:-1;color:var(--wall)}#dbar.told{left:6px;right:6px;transform:none;width:auto;max-width:440px;margin:0 auto;border-radius:var(--r-sheet)}
 body.mini #dbar,body.exhibit #dbar{display:none!important}
+body.inked #vwait{bottom:72px}
+body.inked:not(.raw) #gate{padding-bottom:72px} /* censored: "Show uncensored" and its sentence stand above the bar of the drawing, not under it */
 .ob.tx{width:auto;padding:0 11px;font:var(--t-label)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
 #dnote{margin:8px 0 0;text-transform:none;letter-spacing:0;font-size:var(--t-note);color:var(--soft)}
 #dnote button{background:none;border:0;padding:0 2px;cursor:pointer;color:var(--wall);font:inherit;text-decoration:underline}
@@ -214,10 +221,11 @@ body.full.raw #ctl{grid-area:1/1;align-self:end;margin-bottom:52px;z-index:var(-
 body.full.raw #player.rbig #cap{transform:none;box-shadow:none;z-index:auto;background:none}
 body.full.raw #player.rbig #ctl{background:var(--bg)}
 body.full.raw #vwait{bottom:auto;top:40px}
-body.full.raw #ctl,body.full.raw #ruler,body.full.raw .ov,body.full.raw #idtag,body.full.raw .edge{transition:opacity var(--fast),transform var(--fast) ease-out}
-body.full.raw.calm #ctl,body.full.raw.calm #ruler,body.full.raw.calm .ov,body.full.raw.calm #idtag,body.full.raw.calm .edge,body.full.raw.calm #hint,body.full.raw.drawing #ctl,body.full.raw.drawing #ruler{opacity:0!important;pointer-events:none}
+body.full.raw:not(.drawing) #dbar{bottom:118px} /* the pen is down: the controls and the ruler are back at the picture's foot, and the bar of the drawing stands above them */
+body.full.raw #ctl,body.full.raw #ruler,body.full.raw .ov,body.full.raw #idtag,body.full.raw .edge,body.full.raw #dbar{transition:opacity var(--fast),transform var(--fast) ease-out}
+body.full.raw.calm #ctl,body.full.raw.calm #ruler,body.full.raw.calm .ov,body.full.raw.calm #idtag,body.full.raw.calm .edge,body.full.raw.calm #hint,body.full.raw.calm #dbar,body.full.raw.drawing #ctl,body.full.raw.drawing #ruler{opacity:0!important;pointer-events:none}
 body.full.raw.calm #pin{cursor:none}
-@media (prefers-reduced-motion:reduce){body.full.raw #ctl,body.full.raw #ruler,body.full.raw .ov,body.full.raw #idtag,body.full.raw .edge{transition:none}}
+@media (prefers-reduced-motion:reduce){body.full.raw #ctl,body.full.raw #ruler,body.full.raw .ov,body.full.raw #idtag,body.full.raw .edge,body.full.raw #dbar{transition:none}}
 body.mini #stage{width:100px;height:56px!important;border-radius:var(--r-pic)}
 body.mini #cap{display:block!important;padding:0!important;min-height:0!important;min-width:0}
 body.mini #who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -612,7 +620,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);bor
 }
 @media (max-width:420px){.cb.txt{padding:0 10px;letter-spacing:.04em}}
 /* on the narrowest screens the id goes to the foot of the picture, clear of the buttons in its corner */
-@media(max-width:360px){#idtag{top:auto;bottom:2px}#vwait{bottom:40px}body:not(.raw) #gate{padding-bottom:30px}body.drawing #idtag{display:none}}
+@media(max-width:360px){#idtag{top:auto;bottom:2px}#vwait{bottom:40px}body:not(.raw) #gate{padding-bottom:30px}body.inked #idtag{display:none}body.inked:not(.raw) #gate p{display:none}} /* 320 points: no room for the sentence between the corner buttons and the bar */
 body.exhibit{cursor:none;overflow:hidden}
 body.exhibit #bar,body.exhibit #ctl,body.exhibit #ruler,body.exhibit #side,body.exhibit #views,body.exhibit footer,body.exhibit #tabbar,body.exhibit #gate,body.exhibit .edge{display:none!important}
 body.exhibit #app{display:block!important;height:auto!important}
@@ -674,7 +682,7 @@ body.mini .ov,body.exhibit .ov{display:none}
   #idtag{padding:10px 8px}
   #brand{padding:15px 0}
   #byrow button{min-height:44px}
-  .ob{width:44px;height:44px}.ob.tx{height:44px}#ftools .cb{width:44px;height:44px}.btn.go{min-height:44px}input[type=range]{height:44px}
+  .ob{width:44px;height:44px}.ob.tx{height:44px}#ftools .cb{width:44px;height:44px}.btn.go,#dbar .btn{min-height:44px}input[type=range]{height:44px}
 }
 </style>
 </head>
@@ -748,7 +756,7 @@ body.mini .ov,body.exhibit .ov{display:none}
         <button class="ob" id="bfull" data-ic="full" title="Full screen (F)" aria-label="Full screen" aria-keyshortcuts="F"></button>
         <button class="ob" id="bmin" data-ic="dock" title="Make the stage small" aria-label="Make the stage small"></button>
       </div>
-      <div id="dbar" hidden><span class="meta">Drawing</span><button class="btn sm" id="dundo">Undo</button><button class="btn sm" id="ddone">Done</button><button class="btn go sm" id="dsend">Leave your mark</button></div>
+      <div id="dbar" role="group" aria-label="Your drawing" hidden><button class="cb" id="dpen" data-ic="draw" title="Draw on it" aria-label="Draw on it" aria-pressed="false"></button><button class="btn sm" id="dundo" title="Undo the last stroke">Undo</button><button class="btn go sm" id="dsend">Leave your mark</button><span id="dsay" role="status" hidden></span></div>
       <div id="gate" hidden>
         <button class="btn go" id="unc">Show uncensored</button>
         <p>From 2021, as it was: strong language, private moments.</p>
@@ -1186,29 +1194,36 @@ new ResizeObserver(()=>{if(sizeStage())paint();drawRuler();lineFit()}).observe(s
 const PEN='#ff2e7e'; /* the line being drawn: a colour that is in none of the pictures, clear on light and on dark */
 const parseMark=s=>String(s||'').split(';').map(t=>t.trim().split(/\s+/).map(p=>p.split(',').map(Number)).filter(p=>p.length==2&&p.every(n=>n>=0&&n<=999))).filter(t=>t.length>1);
 const colour=n=>n.at=='2021'?'rgba(111,116,128,.34)' /* the caption machine on a canvas: a darker grey than --machine, thin and many */:n.by=='human'?'#e3c34d':n.by=='ai'?'#6dbb72':'#ffffff';
-/* drawing on the stage, and swiping it. A tap on the picture itself leaves a dot and turns drawing on. */
-function setDraw(v){drawing=v;document.body.classList.toggle('drawing',v);for(const b of[$('#bdraw'),$('#bpen')]){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')}if(v){stopPlay();clip.hidden=true;setMini(false,false);if(!wide.matches)scrollTo(0,0)}else{syncClip();dockSync()}paintDraw()}
-function keepDraft(){if(cur){if(strokes.length)drafts[cur]=strokes;else delete drafts[cur];store.set('abe-drafts',drafts)}paintDraw();render()}
-function paintDraw(){const n=strokes.length,ids=draftIds(),k=ids.length,lab=k>1?'Leave your '+k+' marks':'Leave your mark';
-  $('#bundo').hidden=!n;$('#dbar').hidden=!drawing;$('#dundo').disabled=!n;$('#send').textContent=lab;$('#dsend').textContent=lab;$('#dsend').hidden=!k;$('#banswer span').textContent=lab;
+/* drawing on the stage, and swiping it. A tap on the picture itself leaves a dot and turns drawing on.
+   Leaving a drawing is one press: the bar on the picture (#dbar) carries the button that sends from the first stroke, and it stays
+   there, pen up or down, until what was drawn is left or undone. There is no "Done": the pen in the bar (#dpen) is the same switch
+   as #bpen and #bdraw. A drawing that began with a tap and is undone to nothing puts the pen down again (dTap), so a tap by
+   mistake is taken back with one press. What the door answered to a press on the bar is said on the bar (dSay). */
+let dTap=false,dTold='',dWarn=false,dBusy='',dT=0;
+function dSay(t,warn,ms){clearTimeout(dT);dTold=t||'';dWarn=!!warn;if(dTold&&ms)dT=setTimeout(()=>{dTold='';paintDraw()},ms);paintDraw()}
+function setDraw(v){drawing=v;if(!v)dTap=false;else if(!dWarn)dTold='';document.body.classList.toggle('drawing',v);for(const b of[$('#bdraw'),$('#bpen'),$('#dpen')]){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false')}$('#dpen').title=v?'Put the pen down. What you drew stays.':'Draw on it';if(v){stopPlay();clip.hidden=true;setMini(false,false);if(!wide.matches)scrollTo(0,0)}else{syncClip();dockSync()}paintDraw()}
+function keepDraft(){if(dTold&&!dBusy){clearTimeout(dT);dTold=''}if(cur){if(strokes.length)drafts[cur]=strokes;else delete drafts[cur];store.set('abe-drafts',drafts)}paintDraw();render()}
+function paintDraw(){const n=strokes.length,ids=draftIds(),k=ids.length,lab=k>1?'Leave your '+k+' marks':'Leave your mark',bar=drawing||n>0||!!dTold,ds=$('#dsay'),say=dTold||(drawing&&!n?'Draw on the picture':'');
+  $('#bundo').hidden=!n;$('#dbar').hidden=!bar;document.body.classList.toggle('inked',bar);$('#dpen').hidden=!drawing&&!n;$('#dundo').hidden=!n;$('#send').textContent=lab;$('#dsend').textContent=dBusy||lab;$('#dsend').hidden=!k||(!drawing&&!n);$('#banswer span').textContent=lab;
+  ds.textContent=say;ds.hidden=!say;ds.className=dTold&&dWarn?'warn':'';$('#dbar').classList.toggle('told',!!dTold&&dWarn);
   $('#extras').textContent=n?'+ drawing':'';
   const others=ids.filter(i=>i!=cur),dn=$('#dnote');dn.hidden=!others.length;
   dn.innerHTML=others.length?'Also drawn on, and saved together with this: '+others.map(i=>'<button type="button" data-go="'+esc(i)+'">'+esc(i)+'</button>').join(' ')+' · <button type="button" data-clear="1">forget those</button>':''}
 $('#dnote').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)go(b.dataset.go);else{for(const i of draftIds())if(i!=cur)delete drafts[i];keepDraft()}};
-$('#bdraw').onclick=$('#bpen').onclick=()=>setDraw(!drawing);$('#ddone').onclick=e=>{e.stopPropagation();setDraw(false)};
-$('#bundo').onclick=$('#dundo').onclick=e=>{e.stopPropagation();strokes.pop();keepDraft()};
-$('#dsend').onclick=e=>{e.stopPropagation();leave()};
+$('#bdraw').onclick=$('#bpen').onclick=()=>setDraw(!drawing);$('#dpen').onclick=e=>{e.stopPropagation();setDraw(!drawing)};
+$('#bundo').onclick=$('#dundo').onclick=e=>{e.stopPropagation();strokes.pop();const off=dTap&&!strokes.length;keepDraft();if(off)setDraw(false)};
+$('#dsend').onclick=e=>{e.stopPropagation();leave(true)};
 let pen=null,swipe=null;const pt=e=>{const b=cv.getBoundingClientRect();return[clamp(Math.round(((e.clientX-b.left)*dpr-R.x)/R.w*999),0,999),clamp(Math.round(((e.clientY-b.top)*dpr-R.y)/R.h*999),0,999)]};
 const dot=p=>[p,[Math.min(999,p[0]+1),p[1]]];
 stage.addEventListener('pointerdown',e=>{if(mini||EX||e.button||e.target.closest('#gate button,.ov,#dbar,#idtag'))return;
   if(drawing){e.preventDefault();try{stage.setPointerCapture(e.pointerId)}catch(x){}pen=[pt(e)];strokes.push(pen)}else swipe={x:e.clientX,y:e.clientY,t:Date.now(),p:pt(e),tap:!e.target.closest('.edge')}});
 stage.addEventListener('pointermove',e=>{if(!pen)return;const p=pt(e),l=pen[pen.length-1];if(Math.abs(p[0]-l[0])+Math.abs(p[1]-l[1])>6&&strokes.reduce((a,s)=>a+s.length,0)<380){pen.push(p);render()}});
-addEventListener('pointerup',e=>{if(pen){if(pen.length<2)pen.push(dot(pen[0])[1]);pen=null;keepDraft()}
+addEventListener('pointerup',e=>{if(pen){if(pen.length<2)pen.push(dot(pen[0])[1]);else if(pen.length>2)dTap=false;pen=null;keepDraft()}
   else if(swipe){const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,dt=Date.now()-swipe.t;
     if(Math.abs(dx)>46&&Math.abs(dx)>Math.abs(dy)*1.6&&dt<800)nav(dx<0?1:-1);
     else if(swipe.tap&&Math.abs(dx)<9&&Math.abs(dy)<9&&dt<700){
       if(!clip.hidden)$('#bplay').click(); /* a video is showing: a tap pauses it or plays it, like the button. To draw on it there is the pen. */
-      else if(strokes.reduce((a,s)=>a+s.length,0)<378){setDraw(true);strokes.push(dot(swipe.p));keepDraft()}}}swipe=null});
+      else if(strokes.reduce((a,s)=>a+s.length,0)<378){const was=drawing;setDraw(true);if(!was&&!strokes.length)dTap=true;strokes.push(dot(swipe.p));keepDraft()}}}swipe=null});
 addEventListener('pointercancel',()=>{if(pen){if(pen.length<2)strokes.pop();pen=null;keepDraft()}swipe=null});
 const markString=L=>L.map(s=>s.map(p=>p.join(',')).join(' ')).join(';');
 
@@ -1350,7 +1365,7 @@ async function show0(id,o){
   const chain=[];let x=id;while(N[x]){chain.unshift(N[x]);x=N[x].hears;if(!x)break}
   if(!chain.length&&!isMedia(id)&&!isTheme(id))return;
   if(!o.keep)inferCtx(id);
-  if(cur!=id){strokes=drafts[id]||[];pausePos=null;heardHide()}
+  if(cur!=id){strokes=drafts[id]||[];pausePos=null;heardHide();clearTimeout(dT);dTold=''}
   if(thenNote&&id!=thenNote){thenNote='';$('#hint').hidden=true;$('#hint').textContent=HINT0} /* the sentence of "This hour in 2021" is said once */
   const prev=cur;cur=id;seenArm(id);
   const rootId=x||chain[0].id,depth=chain.length-(x?0:1);
@@ -2358,8 +2373,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function postSlow(p){const gap=8600-(Date.now()-store.get('abe-last',0));if(gap>0)await wait(Math.min(gap,8600));
   let o=await post(p);if(!o.ok&&/slowly/i.test((o.problems||[]).join(' '))){await wait(8600);o=await post(p)}store.set('abe-last',Date.now());return o}
 let leaving=false;
-async function leave(){
-  if(leaving||!cur)return false;const here0=cur;
+async function leave(onBar){ /* onBar: pressed on the picture, so the answer is said there too */
+  if(leaving||!cur)return false;const here0=cur;if(dTold)dSay('');
   const text=$('#t').value.trim().replace(/\s+/g,' '),thv=$('#th').value.trim(),th=(themesJ.themes.find(t=>t.title.toLowerCase()==thv.toLowerCase())||{}).id||thv;
   const base={by:$('#by').value};if($('#nm').value.trim())base.name=$('#nm').value.trim();if(!$('#mdl').hidden&&$('#md').value.trim())base.model=$('#md').value.trim();
   if(claim&&claimOK){base.person=claim.person;base.token=claim.key}
@@ -2370,21 +2385,24 @@ async function leave(){
   if(!jobs.length){sent.textContent='Write something, or draw.';return false}
   if(!DOOR){open(REPO+'/issues/new?'+new URLSearchParams({template:'wingbeat.yml',title:'wingbeat',hears:here0,text,by:p.by,name:p.name||''}),'_blank','noopener');return false}
   if(!sayLink)store.set('abe-me',{by:p.by,name:p.name||''}); /* what a link filled in is not this visitor's own standing answer */
-  leaving=true;$('#send').disabled=$('#dsend').disabled=true;$('#send').setAttribute('aria-busy','true');let done=0,why='';
+  leaving=true;$('#send').disabled=$('#dsend').disabled=true;$('#send').setAttribute('aria-busy','true');$('#dsend').setAttribute('aria-busy','true');let done=0,why='';
   for(let k=0;k<jobs.length;k++){const q=jobs[k];
-    sent.textContent=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'… (one every few seconds)':'Sending…';
+    sent.textContent=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'… (one every few seconds)':'Sending…';$('#dsend').textContent=dBusy=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'…':'Sending…';
     let o;try{o=await postSlow(q)}catch(err){why='net';break}
     if(o.ok){done++;const pq=store.get('abe-pending',[]);pq.push({t:Date.now(),door:o.door,hears:q.hears,text:q.text,name:q.name});store.set('abe-pending',pq.slice(-40));
       delete drafts[q.hears];store.set('abe-drafts',drafts);
       if(q.hears==here0){sayOff();$('#t').value='';$('#cnt').textContent=0;$('#here').checked=false;$('#th').value='';if(cur==here0)strokes=[]}}
     else{why=(o.problems||['Not accepted.']).join(' ');if(/enough for one day|paused|storage|its own tab|door is full/i.test(why)||k==0&&q===p)break;why=''} /* a mark the door will not take stays on this device; the others still go */
   }
-  leaving=false;$('#send').disabled=$('#dsend').disabled=false;$('#send').removeAttribute('aria-busy');
+  leaving=false;dBusy='';$('#send').disabled=$('#dsend').disabled=false;$('#send').removeAttribute('aria-busy');$('#dsend').removeAttribute('aria-busy');
   const left=draftIds().length,all=done==jobs.length;
   if(why=='net')sent.innerHTML='<span class="warn">'+(done?done+' saved. ':'')+'It could not be sent just now. '+(done?'The rest is kept on this device. Try again in a minute.':'Your words are still in the box. Try again in a minute, or <a target="_blank" rel="noopener" href="'+REPO+'/issues/new?'+new URLSearchParams({template:'wingbeat.yml',title:'wingbeat',hears:here0,text,by:p.by,name:p.name||''})+'">leave it through GitHub</a>.')+'</span>';
   else if(all){sent.textContent='';heardShow(jobs[0],done)}
   else sent.innerHTML='<span class="warn">'+esc((done?done+' saved. ':'')+why+(left?' '+left+(left==1?' drawing is':' drawings are')+' kept on this device; press again later.':''))+'</span>';
-  if(all)setDraw(false);if(done&&cur)show(cur,{quiet:1,keep:1});else paintDraw();
+  if(all)setDraw(false);
+  if(onBar){if(all)dSay((done>1?'Heard. '+done+' marks. They appear':'Heard. It appears')+' here within the hour, usually.',false,6000);
+    else dSay(why=='net'?(done?done+' saved. ':'')+'It could not be sent just now. What you drew is kept on this device. Try again in a minute.':sent.textContent,true)}
+  if(done&&cur)show(cur,{quiet:1,keep:1});else paintDraw();
   return all}
 $('#f').onsubmit=e=>{e.preventDefault();leave()};
 /* closing the page with marks not saved: the browser asks in its own words; whoever stays is asked again in ours */
