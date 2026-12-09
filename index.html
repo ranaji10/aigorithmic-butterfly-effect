@@ -1286,6 +1286,7 @@ async function pseudo(id){ /* a picture, a minute, a recording, a theme or a per
 async function backdrop(rootId,depth,tok){
   let src=null,marks=[];
   for(const k of (kids[rootId]||[])){const n=N[k];if(n&&n.mark&&!n.removed)marks.push({strokes:parseMark(n.mark),col:colour(n)})}
+  for(const p of pending())if(p.hears==rootId&&p.mark)marks.push({strokes:parseMark(p.mark),col:colour({by:p.by||'human',at:'now'})}); /* left from this device and not brought by a sweep yet: it stays drawn, for its maker only */
   if(N[rootId]&&N[rootId].field&&!(RAW&&IMG.has(N[rootId].shot)))src={el:fieldCanvas(N[rootId].field),cover:true};
   else{let id=N[rootId]&&N[rootId].shot?'m'+pad(N[rootId].shot,5):rootId;if(isTheme(id)&&T[id])id=T[id].items.find(i=>!gone[i]&&isMedia(i))||'';
     if(isRec(id))id=id+'.0000';
@@ -1382,7 +1383,7 @@ async function show0(id,o){
   const air=pending().filter(p=>p.hears==id),nk=(kids[id]||[]).length+air.length;
   $('#thh').textContent=nk?'Marks so far · '+nk:'Marks so far';
   $('#thread').innerHTML=list.map(([m,c])=>'<li class="'+c+'" data-id="'+esc(m.id)+'"><div class="tb" tabindex="0" role="button"><span class="meta"></span><span class="tx"></span></div></li>').join('')
-    +air.map(p=>'<li class="'+kc+' air"><span class="meta">Yours · appears within the hour</span>'+esc(p.text||'[a mark without words]')+'</li>').join('')
+    +air.map(p=>'<li class="'+kc+' air"><span class="meta">Yours · appears within the hour</span>'+esc(airText(p))+'</li>').join('')
     +(nk?'':'<li style="cursor:default;color:var(--dim);border:0;padding-left:0">Nobody has answered this yet.</li>'+(liveMarks().length?'<li style="cursor:default;border:0;padding:0"><button type="button" class="lk" id="tmarks">See the marks left elsewhere</button></li>':''));
   $$('#thread li[data-id]').forEach((el,i)=>{const m=list[i][0];const mt=el.querySelector('.meta');mt.textContent=label(m)+' · '+m.id;if(isLeft(m)){mt.insertAdjacentHTML('afterbegin',sg(m));el.style.setProperty('--mby',byVar(m));el.classList.add('lm')}el.querySelector('.tx').textContent=(m.pseudo?m.text:lineText(m))||(isImg(m.id)?'[a picture]':'')});
 
@@ -2138,7 +2139,7 @@ function mcard(w,isNew){const root=rootOf(w.id),mid=N[root]&&N[root].shot?(IMG.h
 function marksHTML(){const W=liveMarks().slice().reverse(),air=pending(),k=freshCount();
   $('#bhead').textContent=fmt(W.length)+(W.length==1?' mark':' marks')+' left since 14 Nov 2026, newest first'+(k?' · '+k+' new since you were last here':'');
   let h='<p class="lead mkey" style="margin:10px 0 0">Every mark anyone has left, human or machine. The colour says who: <span><i class="k1"></i>a human</span> <span><i class="k2"></i>an AI</span> <span><i></i>both, or not sure.</span> The sign says what: <span>'+sg1('words')+'words</span> <span>'+sg1('draw')+'a drawing</span> <span>'+sg1('theme')+'a theme</span> <span>'+sg1('here')+'“I am in this”.</span> Pick one to put it on the stage with what it answers.</p>';
-  if(air.length)h+='<p class="meta day">Yours, in the air · they appear within the hour</p><ul class="thread">'+air.map(p=>'<li class="air">'+esc(p.text||'[a mark without words]')+' <span class="meta" style="display:inline">· answers '+esc(p.hears)+'</span></li>').join('')+'</ul>';
+  if(air.length)h+='<p class="meta day">Yours, in the air · they appear within the hour</p><ul class="thread">'+air.map(p=>'<li class="air">'+esc(airText(p))+' <span class="meta" style="display:inline">· answers '+esc(p.hears)+'</span></li>').join('')+'</ul>';
   h+='<div id="bm">'+(W.length?W.map(w=>mcard(w,seenId!=null&&w.id>seenId)).join(''):'<p class="meta" style="margin-top:14px">None yet. Yours could be the first.</p>')+'</div>';
   /* looked at: from now on only later marks are new */
   seenId=lastId();store.set('abe-seen',seenId);setTimeout(paintCount,0);return h}
@@ -2318,7 +2319,11 @@ $('#v-find').addEventListener('click',e=>{const t=e.target,k=t.closest('[data-fk
   else if(s)seekAt={id:s.dataset.id,sec:Math.max(0,+s.dataset.sec-1)}}); /* a minute opens at the second the word was said in */
 
 /* answering: straight through the door, no account */
-const pending=()=>store.get('abe-pending',[]).filter(p=>Date.now()-p.t<3*day&&!wb.wingbeats.some(w=>w.hears==p.hears&&w.text==p.text&&w.name==(p.name||'anonymous')));
+/* What this device left and no sweep has brought yet (abe-pending, this device only, three days at most). Since 9 December 2026 an
+   entry keeps its drawing and who spoke, so that a drawing stays on its picture from the press until the mark itself arrives. */
+const sameMark=(a,b)=>markString(parseMark(a))==markString(parseMark(b));
+const pending=()=>store.get('abe-pending',[]).filter(p=>p&&Date.now()-p.t<3*day&&!wb.wingbeats.some(w=>w.hears==p.hears&&w.text==p.text&&w.name==(p.name||'anonymous')&&(!p.mark||sameMark(w.mark,p.mark))));
+const airText=p=>((p.text||'')+(p.mark?' [a drawing]':'')).trim()||'[a mark without words]';
 let claim=store.get('abe-claim',null);if(claim&&claim.token&&!claim.key)claim.key=claim.token;
 let claimOK=false;
 const bysum=()=>$('#bysum').textContent=$('#nm').value.trim()||'anonymous';
@@ -2389,7 +2394,7 @@ async function leave(onBar){ /* onBar: pressed on the picture, so the answer is 
   for(let k=0;k<jobs.length;k++){const q=jobs[k];
     sent.textContent=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'… (one every few seconds)':'Sending…';$('#dsend').textContent=dBusy=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'…':'Sending…';
     let o;try{o=await postSlow(q)}catch(err){why='net';break}
-    if(o.ok){done++;const pq=store.get('abe-pending',[]);pq.push({t:Date.now(),door:o.door,hears:q.hears,text:q.text,name:q.name});store.set('abe-pending',pq.slice(-40));
+    if(o.ok){done++;const pq=store.get('abe-pending',[]);pq.push({t:Date.now(),door:o.door,hears:q.hears,text:q.text,name:q.name,by:q.by,mark:q.mark||''});store.set('abe-pending',pq.slice(-40));
       delete drafts[q.hears];store.set('abe-drafts',drafts);
       if(q.hears==here0){sayOff();$('#t').value='';$('#cnt').textContent=0;$('#here').checked=false;$('#th').value='';if(cur==here0)strokes=[]}}
     else{why=(o.problems||['Not accepted.']).join(' ');if(/enough for one day|paused|storage|its own tab|door is full/i.test(why)||k==0&&q===p)break;why=''} /* a mark the door will not take stays on this device; the others still go */
@@ -2400,7 +2405,7 @@ async function leave(onBar){ /* onBar: pressed on the picture, so the answer is 
   else if(all){sent.textContent='';heardShow(jobs[0],done)}
   else sent.innerHTML='<span class="warn">'+esc((done?done+' saved. ':'')+why+(left?' '+left+(left==1?' drawing is':' drawings are')+' kept on this device; press again later.':''))+'</span>';
   if(all)setDraw(false);
-  if(onBar){if(all)dSay((done>1?'Heard. '+done+' marks. They appear':'Heard. It appears')+' here within the hour, usually.',false,6000);
+  if(onBar){if(all)dSay(done>1?'Heard. '+done+' marks. Everyone else sees them within the hour, usually.':'Heard. Everyone else sees it within the hour, usually.',false,6000);
     else dSay(why=='net'?(done?done+' saved. ':'')+'It could not be sent just now. What you drew is kept on this device. Try again in a minute.':sent.textContent,true)}
   if(done&&cur)show(cur,{quiet:1,keep:1});else paintDraw();
   return all}
