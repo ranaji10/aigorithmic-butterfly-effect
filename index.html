@@ -1499,6 +1499,15 @@ $('#idtag').onclick=async e=>{e.stopPropagation();if(!cur)return;const id=cur,t=
    that moment could be found in the recordings (i/sound.json), lights its words as they are said, and then makes way for the next one; a minute of a call plays its sound (or its video) with the words as they are said; a phone video plays itself.
    `playing` is the one truth: the button, the browser's own media controls and what is really audible all follow it. */
 let playing=false,playMode='',slideT=0,slideTok=0,recT=0,recTok=0,audioLive=false,soundOn=store.get('abe-sound',true)!==false,lastShow=null,tickP=null,pausePos=null,quietT=0;
+/* Nobody may be there (since 9 December 2026; Amendment 20). Three things, all held in the page's memory and nowhere else:
+   1. Out of sight (the screen off, another tab in front) what has sound plays on, as a radio does; what is silent waits, and
+      goes on from the same place when the page is seen again: rest('dark'), back().
+   2. While something plays in sight the page asks the screen to stay awake (the Screen Wake Lock), for WAKE_MS after the last
+      touch, key or move of the pointer; after that the device's own timeout holds again. The browser takes the lock back by
+      itself when the page is hidden. The exhibition mode holds it for as long as it is seen.
+   3. After REST_MS without any of those, play stops where it is and says so in one sentence: rest('long'). Not in the exhibition.
+   `touched` is the moment of the last sign of somebody. It is never stored, sent or counted (promise 2). */
+const WAKE_MS=30*60e3,REST_MS=2*3600e3;let touched=Date.now(),resting='',restAt='',restLine=null,wakeL=null,darkN=0;
 let ocrOpen=store.get('abe-ocr',false)===true,dcomOpen=store.get('abe-dcom',false)===true,dtextOpen=store.get('abe-dtext',false)===true;
 const audio=new Audio();audio.preload='auto';let audKey='',audURL='',audUnlocked=false,playPos=0;
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -1515,7 +1524,7 @@ function shotSound(id){ /* [recording, start, end, [[word, second], ...], words 
   const n=N[id];return n&&n.at=='2021'&&sndJ.lines[id]||null}
 const MS=navigator.mediaSession||null;
 function msSync(){if(!MS)return;try{MS.playbackState=playing?'playing':'paused';if(window.MediaMetadata)MS.metadata=new MediaMetadata({title:($('#who').textContent||'').slice(0,90)||'AIgorithmic Butterfly Effect',artist:'AIgorithmic Butterfly Effect',album:cur||''})}catch(e){}}
-function paintPlay(){$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay').setAttribute('aria-label',playing?'Pause':'Play');msSync();lineFit()}
+function paintPlay(){$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay').setAttribute('aria-label',playing?'Pause':'Play');msSync();lineFit();wakeSync()}
 function paintSound(){const rec=!!(cur&&(isMin(cur)||shotSound(cur))),bs=$('#bsound');
   bs.hidden=!RAW||!rec;bs.innerHTML=ic(soundOn?'sound':'mute');bs.classList.toggle('on',soundOn&&playing);bs.setAttribute('aria-label',soundOn?'The recorded sound is on':'The recorded sound is off');}
 /* stop whatever is sounding or moving, without deciding whether we are still "playing" */
@@ -1525,7 +1534,8 @@ if(!EX&&!store.get('abe-rkey',0)){$('#rkey').hidden=false;if(!introOpenNow())sto
 const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',hintOff);
 if(!EX&&!store.get('abe-hint',0)){$('#hint').hidden=false;if(!introOpenNow())store.set('abe-hint',1)}
 function startPlay(){
-  if(!cur)return;playing=true;paintPlay();paintSound();
+  if(!cur)return;resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt&&l.text)say(l.text,l.small)} /* the words the sentence of the long rest stood in for */
+  playing=true;paintPlay();paintSound();
   if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later */
   return playCur()}
 async function playCur(){
@@ -1584,7 +1594,27 @@ $('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);
   if(playing){if(playMode=='clip'||(playMode=='rec'&&vidLive===true))clip.muted=!soundOn;else if(playMode=='rec'){const id=cur,p=playPos;halt();vidPaused=false;pausePos={id,sec:p};playCur()}else{halt();playCur()}}
   paintSound()};paintSound();
 /* the browser's own media controls and keys (the tab's media button, a keyboard's play key) drive the same state */
-if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{if(playing)stopPlay()}],['stop',()=>stopPlay()],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,fn)}catch(e){}}
+if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{if(playing)stopPlay()}],['stop',()=>stopPlay()],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
+/* is what plays now heard? By what it is, not by this instant: between two pieces of sound there is a moment of none */
+function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMin(cur)?recById[cur.slice(0,4)]:null;
+  if(playMode=='rec')return vidLive===true?!clip.muted:hasAudio(r,playPos);
+  if(playMode=='clip')return!clip.muted&&!!r&&r.audio!==false;
+  return shotLive||!!shotSound(cur)}
+function rest(why){if(!playing)return;const id=cur;stopPlay();resting=why;restAt=id;
+  if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
+function back(){touched=Date.now();const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)startPlay();else wakeSync()}
+async function wakeSync(){const wants=()=>!document.hidden&&(EX||playing&&Date.now()-touched<WAKE_MS);
+  if(!navigator.wakeLock)return;
+  if(wants()&&!wakeL){let l=null;try{l=await navigator.wakeLock.request('screen')}catch(e){return} /* refused (a battery saver, a frame): the device's own timeout holds */
+    if(wakeL||!wants()){try{l.release()}catch(e){}return}
+    wakeL=l;l.addEventListener('release',()=>{if(wakeL==l)wakeL=null})}
+  else if(!wants()&&wakeL){const l=wakeL;wakeL=null;try{await l.release()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return back();darkN=0;if(playing&&!EX&&!withSound())rest('dark');wakeSync()});
+for(const ev of['pointerdown','keydown','wheel','touchstart','pointermove'])addEventListener(ev,()=>{const t=Date.now(),gap=t-touched;touched=t;if(gap>3e4&&playing&&!wakeL)wakeSync()},{passive:true,capture:true});
+setInterval(()=>{if(EX){if(!wakeL)wakeSync();return}if(!playing)return;const idle=Date.now()-touched;
+  if(idle>REST_MS)return rest('long');
+  if(document.hidden){if(withSound())darkN=0;else if(++darkN>=3)rest('dark')} /* three seconds: what follows a piece of sound may be silent */
+  else if(wakeL&&idle>=WAKE_MS)wakeSync()},1000);
 audio.addEventListener('pause',()=>{if(audioLive&&playing&&playMode=='rec'&&Date.now()>quietT&&!audio.ended)stopPlay()});
 audio.addEventListener('play',()=>{if(!playing&&audKey){quiet();audio.pause();if(cur&&isMin(cur))startPlay()}}); /* started from outside the page: start properly, or not at all */
 clip.addEventListener('play',()=>{if(vidRec){if(!playing){quiet();clip.pause();if(cur&&isMin(cur))startPlay()}return}
@@ -1621,9 +1651,10 @@ async function startRec(sec,bound){
   audio.onended=()=>{if(tok!=recTok||!playing||vidLive===true)return;playPos=(Math.floor(playPos/600)+1)*600;if(playPos>=r.sec)return finish();go()};
   recFallback=()=>{if(tok==recTok&&playing)go()};recEnd=()=>{if(tok==recTok&&playing)finish()};
   if(RAW&&!drawing)iaUrl(r).then(u=>{if(u&&tok==recTok&&playing)vidArm(u,r,tok)});
-  await go();if(tok!=recTok||!playing)return;waveRun();
+  await go();if(tok!=recTok||!playing)return;waveRun();let beat=Date.now();
   recT=setInterval(()=>{
     if(tok!=recTok||!playing){clearInterval(recT);return}
+    {const t=Date.now(),lost=t-beat-250;beat=t;if(lost>2000)silentAt+=lost} /* the page slept or was held back: a soundless recording does not run on meanwhile */
     if(vidLive=='follow'&&!audioLive&&!loading){vidLive=true}
     if(vidLive===true)playPos=clip.currentTime;
     else if(audioLive){const c=+audKey.split('/')[1];playPos=c*600+audio.currentTime;if(vidLive=='follow'&&Math.abs(clip.currentTime-playPos)>1.5){try{clip.currentTime=playPos}catch(e){}}}

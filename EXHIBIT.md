@@ -4,7 +4,7 @@ The work lives online, but it was born in a room: one person, one laptop, one ye
 
 ## The smallest version (one screen)
 
-Open `https://ranaji10.github.io/aigorithmic-butterfly-effect/?exhibit` in any browser, full screen. It needs no interaction: a line appears every 24 seconds over the colour of the screenshot it came from, and every few minutes the butterfly fills the screen. It reloads itself hourly to pick up new wingbeats. Without internet: clone the repository, run `python3 -m http.server` in it, open `http://localhost:8000/?exhibit`.
+Open `https://ranaji10.github.io/aigorithmic-butterfly-effect/?exhibit` in any browser, full screen. It needs no interaction: a line appears every 24 seconds over the colour of the screenshot it came from, and every few minutes the butterfly fills the screen. It reloads itself hourly to pick up new wingbeats. It asks the device to keep its screen awake for as long as it is shown, where the browser allows that (a secure address or `localhost`); set the device not to sleep as well. Without internet: clone the repository, run `python3 -m http.server` in it, open `http://localhost:8000/?exhibit`.
 
 Put the QR code (`print/qr.png`) next to the screen, at hand height. That is the whole door.
 
