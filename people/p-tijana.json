@@ -2,5 +2,11 @@
  "id": "p-tijana",
  "name": "Tijana",
  "wrote": [],
- "from": "named by the author"
+ "from": "named by the author",
+ "pending": {
+  "lock": "4e1d9440df7b5a30f481e230c3fa6ec3a5dd8a904861e23b5d6e6bd1a4617b03",
+  "display": "Tijana",
+  "at": "2026-12-09",
+  "proof": "v1.BHFoEDH3GPUBmhS_EHCdZV3XSlf_TsHTns64Xrx1E-6aX9byJ9a9RRPaWmyyQQPQDji5kkP2BY-cyotX2BrzX4IjrML_ZSNFGPHyfWzYK3PRLgo5yn0v2zmEen3U9p08d0mu1aPbyIkgFX2J2apefulGuF5jP7W4hDO6MPtLFhL0VZQ"
+ }
 }
