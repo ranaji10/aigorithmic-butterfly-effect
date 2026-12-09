@@ -3,10 +3,8 @@
  "name": "Sandeep",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "9f32d1690c97fa956d390965f82178b46289634b9a2e852060ff4a8fc599d6b2",
-  "display": "Sandeep",
-  "at": "2026-12-09",
-  "proof": "v1.BEPabqxa3WGpY_5_ek0rPgLqeogIWI6ZyZrYRyoPh5sce4IHoNwYAGNpy74i-x2aYdab-d7i2D-ZXMiaMki3lfKszO4w5_XX3HQjHvkxzBs9KZbqKFH_IqovNLvXVkMVX_R4mlqX0penLA"
- }
+ "claimed": true,
+ "since": "2026-12-09",
+ "lock": "9f32d1690c97fa956d390965f82178b46289634b9a2e852060ff4a8fc599d6b2",
+ "display": "Sandeep"
 }
