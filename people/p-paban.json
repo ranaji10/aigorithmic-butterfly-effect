@@ -3,10 +3,8 @@
  "name": "Paban",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "629ded17bffacbcb521cc0169205d015bf2aeb51138e510b2ed85aaa3ffecd10",
-  "display": "Paban",
-  "at": "2026-12-09",
-  "proof": "v1.BFcV8pU8zZliSK7-GPeFB0VSlgB2YVal1tCGKHWyV27BN5kHlPTLeHIsyzUY3co_CNFojFhKTsXxGp3mtwy8JUWK5ZvLiTkiAapQGVjFnSFn7S-4xJg6Y5i6KEt6iAmP4Ts"
- }
+ "claimed": true,
+ "since": "2026-12-09",
+ "lock": "629ded17bffacbcb521cc0169205d015bf2aeb51138e510b2ed85aaa3ffecd10",
+ "display": "Paban"
 }
