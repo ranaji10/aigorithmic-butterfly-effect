@@ -3,10 +3,8 @@
  "name": "Saurav",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "7e854139498acc6c461bdd36ad2116218e99cd6a3c0dcda537c05a4474eea46a",
-  "display": "Saurav",
-  "at": "2026-12-09",
-  "proof": "v1.BHy_WNZDIe3ZvUac5dmh1Zq7vC8ffjBnuRCbBf4GlYCaxBPjjIwMd7nPB-C6IUsPcFO6oZjcx7VQ6IYxadhIY49PJZl0yMHzo30lDC3jH9lm3WjnDqzpeWqTsDwUv1cDniKeVSXAfO4cIVSdZSFM_5FDiQaVg568LabIUx3jDcPmosgHqvpWDemXA1g"
- }
+ "claimed": true,
+ "since": "2026-12-09",
+ "lock": "7e854139498acc6c461bdd36ad2116218e99cd6a3c0dcda537c05a4474eea46a",
+ "display": "Saurav"
 }
