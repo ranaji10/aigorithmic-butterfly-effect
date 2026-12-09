@@ -75,6 +75,12 @@
    "answers": 0
   },
   {
+   "id": "w000017",
+   "text": "../../../etc/passwd",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s051",
    "text": "just keep the link somewhere because this is an evolving document.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s052",
-   "text": "hopefully through the entire digital future as we for see it, currently like that.",
    "by": "caption machine",
    "answers": 0
   }
