@@ -1366,9 +1366,11 @@ function vidArm(u,r,tok){ /* load it and, as soon as it can play from where we a
     if(Math.abs(clip.currentTime-at)<1.5)go();else{clip.addEventListener('seeked',go,{once:true});try{clip.currentTime=at}catch(e){}}};
   if(clip.readyState>=1)take();else clip.addEventListener('loadedmetadata',take,{once:true})}
 clip.addEventListener('error',()=>{if(vidRec){const was=vidLive;vidLive=false;vidPaused=false;vidRec='';clip.hidden=true;delete clip.dataset.u;if(was&&playing&&playMode=='rec'&&recFallback)recFallback()}});
-/* The clip of an Instagram story lies on a branch of the archive (`at` in r/index.json; `clips` in data/archive.json), at an
-   address that serves a file without saying that it is a video, which some browsers then refuse to play. So such a clip is
-   fetched whole (ten seconds to a minute, at most a few megabytes) and played from memory; the last eight are kept. */
+/* The clip of an Instagram story, and since 10 December 2026 every other clip of up to twelve megabytes, lies on a branch of the
+   archive (`at` in r/index.json; `clips` in data/archive.json), at an address that serves a file without saying that it is a
+   video, which some browsers then refuse to play. So such a clip is fetched whole (most are a megabyte or two) and played from
+   memory; the last eight are kept. While one is fetched for longer than a second, the stage says so (clipWait). The seven
+   longer recordings of the phone's screen are still on the archive's site and play as they arrive. */
 const CLIPS=arch.clips||'',clipMem=new Map();let clipP=null;
 function clipGet(u){let p=clipMem.get(u);if(p){clipMem.delete(u);clipMem.set(u,p);return p}
   p=fetch(u).then(x=>x.ok?x.blob():Promise.reject(0)).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>{clipMem.delete(u);return''});clipMem.set(u,p);
@@ -1590,7 +1592,8 @@ async function playCur(){
   if(lastShow)await lastShow;if(my!=slideTok||!playing||!cur)return;
   if(isMin(cur)){await needRecs();if(my!=slideTok||!playing)return;const rid=cur.slice(0,4),r=recById[rid];
     if(r&&r.kind=='story'&&r.clip&&RAW&&!clip.hidden&&!vidRec){playMode='clip';clip.muted=!soundOn;
-      if(clipP){await clipP;if(my!=slideTok||!playing)return} /* a story's clip is fetched first (see clipGet) */
+      if(clipP){const vw=$('#vwait'),was=vw.textContent,ws=setTimeout(()=>{if(my==slideTok&&playing){vw.textContent='The video is loading.';vw.hidden=false}},1200); /* a clip from the branch is fetched first (see clipGet) */
+        await clipP;clearTimeout(ws);if(vw.textContent!=was){vw.textContent=was;vw.hidden=true}if(my!=slideTok||!playing)return}
       try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing)stopPlay()}}return}
     if(r){const L=ctx.kind=='theme'||ctx.kind=='list'?ctxList():null,whole=L&&L.includes(rid)&&!L.includes(cur);
       const from=pausePos&&pausePos.id==cur?pausePos.sec:vidPaused&&vidRec==rid&&!clip.hidden?clip.currentTime:seekAt&&seekAt.id==cur?seekAt.sec:(+cur.slice(5))*60;pausePos=null;
