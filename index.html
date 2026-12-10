@@ -65,7 +65,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overscroll-behavior-y:none;overflow-wrap:break-word}
 /* Words here come from strangers and from machines that loop: a mark may be 280 letters without a space, a machine once heard
    "popopopopo…" for a whole line. Wherever such words are shown they break rather than push the page wider than the screen. */
-#thread .meta,#thread .tx,.ln .meta,.ln q,#ttitle,#tnote,#tcount,.hq q,.tline,.qcard q,.tt b,.tt .tn,.tcard b,#heard,.khead h2,#popen h2,#fstat,.care{overflow-wrap:anywhere}
+#thread .meta,#thread .tx,.ln .meta,.ln q,#ttitle,#tnote,#tcount,.hq q,.tline,.qcard q,.tt b,.tt .tn,.tcard b,#heard,.khead h2,#popen h2,#fstat,.care,.igcap,.cw{overflow-wrap:anywhere}
 a{color:var(--wall)}a:hover{color:#fff}
 button,select,input,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent}
@@ -431,6 +431,15 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 /* phone videos: upright as they were held, wide when they recorded the screen */
 .vflow{display:flex;flex-wrap:wrap;gap:26px 30px;margin:14px 0}.vday{min-width:0}.vday .note{display:flex;gap:10px;align-items:baseline;color:var(--soft)}
 .vg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.vt .vh{position:absolute;left:0;top:0;width:100%;box-sizing:border-box;display:block;padding:5px 6px 14px;font:var(--t-label)/1.2 system-ui,sans-serif;color:#fff;text-align:left;background:linear-gradient(#000a,transparent);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt.pic::after{display:none}.vlead{margin:0 0 4px;max-width:70ch}
+.igrow{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}.igrow .vt{flex:none;scroll-snap-align:start}
+.igcap{margin:2px 0 8px;max-width:80ch;color:var(--soft);font:var(--t-note)/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.igcap q{quotes:none;margin-right:14px}.igcap q::before,.igcap q::after{content:""}body:not(.raw) .igcap{display:none}
+.djump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}.djump em{font-style:normal;color:var(--dim)}
+.bopt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0 0}
+.cw{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;font:var(--t-label)/1.3 system-ui,sans-serif;color:#fff;text-align:left;background:linear-gradient(transparent,#000d 45%);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;pointer-events:none}
+body:not(.bw) .cw,body:not(.raw) .cw{display:none}
+#bln.fa .ln[data-k="0"],#bln.fn .ln[data-k="1"]{display:none}#bln .jhd{margin-top:26px}
 .vt{height:178px;aspect-ratio:9/16;border:0;padding:0;cursor:pointer;border-radius:var(--r-pic)}.vt.scr{aspect-ratio:16/10}
 .vt .vd{position:absolute;right:5px;bottom:5px;font:600 var(--t-label)/1 system-ui,sans-serif;color:#fff;background:var(--scrim-2);padding:3px 5px;border-radius:var(--r-pic)}
 .vt::after{content:"";position:absolute;left:9px;bottom:8px;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;filter:drop-shadow(0 0 3px #000)}
@@ -923,6 +932,18 @@ body.mini .ov,body.exhibit .ov{display:none}
         <div><button type="button" id="nmarks" title="See every mark left since 2026, together"><span class="num" id="n2">…</span><span class="meta">marks left since · <u>see them all</u><span id="n2new" class="ok"></span></span></button></div>
         <div><div class="num" id="n3">…</div><div class="meta"><span class="wid">days until 14 Nov 2046</span><span class="nar">days to go · <span id="yr2">year 1 of 20</span></span></div></div>
       </div>
+      <h3 class="sh" style="margin:34px 0 14px">What is here, counted</h3>
+      <div class="cols" id="afigs2">
+        <div><div class="num" id="a1">…</div><div class="meta">pictures: screenshots, photographs, stories</div></div>
+        <div><div class="num" id="a2">…</div><div class="meta" id="a2m">recordings</div></div>
+        <div><div class="num" id="a3">…</div><div class="meta">hours recorded</div></div>
+        <div><div class="num" id="a4">…</div><div class="meta" id="a4m">days on which the call was recorded</div></div>
+        <div><div class="num" id="a5">…</div><div class="meta" id="a5m">first names of people in the calls</div></div>
+        <div><div class="num" id="a6">…</div><div class="meta">themes the talk keeps coming back to</div></div>
+        <div><div class="num" id="a7">…</div><div class="meta" id="a7m">Instagram stories</div></div>
+        <div><div class="num" id="a8">3</div><div class="meta">languages heard: English, Hindi, Bengali</div></div>
+      </div>
+      <p class="note" style="max-width:760px;margin-top:12px">These count what is public. They change when something is added, hidden or released, and never because of anything a visitor does.</p>
       <section class="afig" id="dfly">
         <h3 class="sh">The butterfly</h3>
         <p>In 1963 Edward Lorenz found that a three-line weather equation never repeats itself and that the smallest nudge sends it somewhere else entirely. Drawn, it looks like a butterfly. This is that equation. Each line from 2021 starts a path, and each mark nudges its path by an amount taken from its own letters. The drawing is the sum of everything anyone has left so far.</p>
@@ -1072,6 +1093,15 @@ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches,introOpenNow
 const day=864e5,t1=Date.UTC(2046,10,14),now=Date.now(),C=arch.counts||{};
 $('#n2').textContent=fmt(wb.wingbeats.length);$('#n3').textContent=fmt(Math.max(0,Math.ceil((t1-now)/day)));$('#n4').textContent=fmt(C.spoken_lines||0);
 if(C.pictures){$('#c1').textContent=fmt(IMGS.length||C.pictures);$('#c2').textContent=fmt(C.recorded_hours)}
+/* About: what is here, counted. From the files the page has anyway; the split of the recordings and the longest of them from the archive's index, once, when About is opened. */
+let aDone=false;async function aNums(){if(aDone)return;aDone=true;const P=(peopleJ.people||[]),cl=P.filter(p=>p.claimed).length;
+  $('#a1').textContent=fmt(IMGS.length||C.pictures||0);$('#a2').textContent=fmt(Object.keys(arch.recordings||{}).filter(i=>!gone[i]).length);$('#a3').textContent=fmt(C.recorded_hours||0);
+  $('#a5').textContent=fmt(P.length);if(cl)$('#a5m').textContent='first names of people in the calls; '+cl+(cl==1?' has':' have')+' said “this is me”';
+  $('#a6').textContent=fmt((themesJ.themes||[]).length);
+  if(C.instagram_stories){$('#a7').textContent=fmt(C.instagram_stories);$('#a7m').textContent='Instagram stories'+(C.stories_in_highlights?', '+fmt(C.stories_in_highlights)+' of them in two highlights':'')}else $('#a7').parentNode.hidden=true;
+  jq('data/call-2021.json',null).then(c=>{const d=c&&(c.minutes_on_call_per_day||[]).filter(Boolean).length;if(d){$('#a4').textContent=fmt(d);$('#a4m').textContent='days on which the call was recorded, of '+fmt((c.minutes_on_call_per_day||[]).length)}else $('#a4').parentNode.hidden=true});
+  try{const R=await needRecs(),n=k=>R.filter(k).length,calls=R.filter(r=>r.kind=='call'),long=calls.reduce((m,r)=>Math.max(m,r.sec||0),0),ig=n(r=>r.ig),vid=n(r=>r.kind=='story'&&!r.ig),pc=n(r=>r.kind=='phone call'),vm=n(r=>r.kind=='voice memo');
+    $('#a2').textContent=fmt(R.length);$('#a2m').textContent='recordings: '+[calls.length+' of the call'+(long?' (the longest ran '+Math.round(long/360)/10+' hours)':''),vid+' videos from the phone',ig?ig+' stories that move':'',pc?pc+' phone calls':'',vm?vm+' voice memos':''].filter(Boolean).join(', ')}catch(e){}}
 /* which of its twenty years the work is in, by the calendar (UTC): the year turns on 14 November. After the twentieth it reads
    "Year 21", and so on. The hairline under the bar: the days since 14 November 2026 out of 7,305, set once, never animated. */
 {const d=new Date(now),y=Math.max(1,d.getUTCFullYear()-2026+(d.getUTCMonth()>10||(d.getUTCMonth()==10&&d.getUTCDate()>=14)?1:0)),txt=y<=20?'Year '+y+' of 20':'Year '+y;
@@ -1132,7 +1162,7 @@ const prague=(ms,addSec)=>{if(!ms)return'';const d=new Date(ms+(addSec||0)*1e3+3
 const DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'],MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const niceDay=ms=>{const d=new Date(ms+36e5);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear()};
 const hm=s=>pad(Math.floor(s/3600),2)+':'+pad(Math.floor(s%3600/60),2),hms=s=>hm(s)+':'+pad(Math.floor(s%60),2);
-const kindName=r=>r.kind=='call'?'Call':r.kind=='story'?(r.screen?'Screen recording':r.cam?'Camera video':'Phone video'):r.kind=='phone call'?'Phone call':'Voice memo';
+const kindName=r=>r.kind=='call'?'Call':r.kind=='story'?(r.ig?'Instagram story':r.screen?'Screen recording':r.cam?'Camera video':'Phone video'):r.kind=='phone call'?'Phone call':'Voice memo';
 const dur=s=>s>=3600?Math.round(s/360)/10+' h':Math.max(1,Math.round(s/60))+' min';
 /* a position and the length it is measured against are written the same way: 1:03:12 in a recording of an hour or more, 2:43 in a shorter one */
 const clock=(s,long)=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return long||h?h+':'+pad(m,2)+':'+pad(x,2):m+':'+pad(x,2)};
@@ -1279,7 +1309,7 @@ function paintTag(id){const t=$('#mtag'),n=N[id],left=isLeft(n),k=left?[]:liveKi
   else if(k.length){t.hidden=false;t.disabled=false;t.className='has';t.style.removeProperty('--mby');
     t.innerHTML=k.slice(0,8).map(m=>'<i style="background:'+byVar(m)+'"></i>').join('')+'<span>'+fmt(k.length)+(k.length==1?' mark':' marks')+' on '+esc(N[id]?'this line':onWhat(id))+'</span>';t.title='Open the first of them';t.onclick=e=>{e.stopPropagation();go(k[0].id)}}
   else{t.hidden=true;t.innerHTML='';t.onclick=null}}
-const GROUP={d:'The 2021 document',p:'Camera roll',s:'Screenshot',x:'Made in 2026 from a file that is not a picture'};
+const GROUP={d:'The 2021 document',p:'Camera roll',s:'Screenshot',x:'Made in 2026 from a file that is not a picture',i:'Instagram story'};
 const seedByShot={};for(const s of seeds)seedByShot[s.shot]=s;
 async function pseudo(id){ /* a picture, a minute, a recording, a theme or a person, described so it can sit in a thread */
   if(gone[id]||gone[id.slice(0,4)])return{id,pseudo:1,label:id,text:'[hidden at someone’s request, until a steward has looked]',hidden:1};
@@ -1329,14 +1359,24 @@ function vidArm(u,r,tok){ /* load it and, as soon as it can play from where we a
     if(Math.abs(clip.currentTime-at)<1.5)go();else{clip.addEventListener('seeked',go,{once:true});try{clip.currentTime=at}catch(e){}}};
   if(clip.readyState>=1)take();else clip.addEventListener('loadedmetadata',take,{once:true})}
 clip.addEventListener('error',()=>{if(vidRec){const was=vidLive;vidLive=false;vidPaused=false;vidRec='';clip.hidden=true;delete clip.dataset.u;if(was&&playing&&playMode=='rec'&&recFallback)recFallback()}});
+/* The clip of an Instagram story lies on a branch of the archive (`at` in r/index.json; `clips` in data/archive.json), at an
+   address that serves a file without saying that it is a video, which some browsers then refuse to play. So such a clip is
+   fetched whole (ten seconds to a minute, at most a few megabytes) and played from memory; the last eight are kept. */
+const CLIPS=arch.clips||'',clipMem=new Map();let clipP=null;
+function clipGet(u){let p=clipMem.get(u);if(p){clipMem.delete(u);clipMem.set(u,p);return p}
+  p=fetch(u).then(x=>x.ok?x.blob():Promise.reject(0)).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(()=>{clipMem.delete(u);return''});clipMem.set(u,p);
+  if(clipMem.size>8){const k=clipMem.keys().next().value,old=clipMem.get(k);clipMem.delete(k);old.then(b=>{if(b&&clip.src!=b)URL.revokeObjectURL(b)})}
+  return p}
 function syncClip(){
   const r=cur&&isMin(cur)?recById[cur.slice(0,4)]:null;
   if(r&&r.kind=='call'){ /* a call shows its video only while the original plays, or where it was paused */
     const keep=RAW&&!drawing&&vidRec==r.id&&(vidLive||vidPaused)&&Math.abs(clip.currentTime-(+cur.slice(5))*60-30)<=32;
     if(keep)clip.hidden=false;else{if(vidRec)clip.pause();clip.hidden=true;vidLive=false;vidPaused=false}
     return}
-  const u=r&&RAW&&!drawing?(r.clip?MEDIA+r.clip:''):'';vidLive=false;vidPaused=false;
-  if(u){if(clip.dataset.u!=u){clip.dataset.u=u;clip.controls=false;clip.muted=!soundOn;clip.src=u;clip.poster=frameUrl(r.id,0)}vidRec='';clip.hidden=false}else{if(!clip.hidden||vidRec){clip.pause();clip.hidden=true}}}
+  const far=!!(r&&r.clip&&r.at&&CLIPS),u=r&&RAW&&!drawing?(r.clip?(far?CLIPS:MEDIA)+r.clip:''):'';vidLive=false;vidPaused=false;
+  if(u){if(clip.dataset.u!=u){clip.dataset.u=u;clip.controls=false;clip.muted=!soundOn;clip.poster=frameUrl(r.id,0);
+      if(far){clip.removeAttribute('src');clip.load();clipP=clipGet(u).then(b=>{if(clip.dataset.u==u&&b)clip.src=b})}else{clipP=null;clip.src=u}}
+    vidRec='';clip.hidden=false}else{if(!clip.hidden||vidRec){clip.pause();clip.hidden=true}}}
 /* a phone video is played, paused and moved through with the controls under the stage (the browser's own bar is never shown) */
 const ownClip=()=>{const r=!vidRec&&!clip.hidden&&cur&&isMin(cur)?recById[cur.slice(0,4)]:null;return r&&r.kind=='story'&&r.clip?r:null};
 clip.addEventListener('timeupdate',()=>{const r=ownClip();if(!r||scrubbing)return;$('#scrub').value=Math.floor(clip.currentTime);$('#stime').textContent=stime(clip.currentTime,{sec:clip.duration||r.sec})});
@@ -1543,7 +1583,8 @@ async function playCur(){
   if(lastShow)await lastShow;if(my!=slideTok||!playing||!cur)return;
   if(isMin(cur)){await needRecs();if(my!=slideTok||!playing)return;const rid=cur.slice(0,4),r=recById[rid];
     if(r&&r.kind=='story'&&r.clip&&RAW&&!clip.hidden&&!vidRec){playMode='clip';clip.muted=!soundOn;
-      try{await clip.play()}catch(e){if(my==slideTok&&playing)stopPlay()}return}
+      if(clipP){await clipP;if(my!=slideTok||!playing)return} /* a story's clip is fetched first (see clipGet) */
+      try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing)stopPlay()}}return}
     if(r){const L=ctx.kind=='theme'||ctx.kind=='list'?ctxList():null,whole=L&&L.includes(rid)&&!L.includes(cur);
       const from=pausePos&&pausePos.id==cur?pausePos.sec:vidPaused&&vidRec==rid&&!clip.hidden?clip.currentTime:seekAt&&seekAt.id==cur?seekAt.sec:(+cur.slice(5))*60;pausePos=null;
       return startRec(from,L?(whole?r.sec:Math.min(r.sec,(+cur.slice(5)+1)*60)):drift?Math.min(r.sec,from+DRIFT_REC):0)}}
@@ -1783,7 +1824,7 @@ const VIEWS=['stage','browse','themes','people','find','about'];let view='stage'
 /* the stage keeps no address of its own, so that every visit opens somewhere else; the id in the corner copies a link to one thing */
 /* Browse says in the address which of its ways is open (#browse/calls, #browse/document/m00123), so that a way can be linked to and
    Back returns to it; the older form #browse/m00123 still opens. */
-const BSL={'days/':'days','pics/d':'document','calls/':'calls','pics/p':'camera','stories/':'videos','pics/s':'screenshots','pics/x':'made-in-2026','lines/':'lines','pics/':'pictures'},BSLR={};for(const k in BSL)BSLR[BSL[k]]=k;
+const BSL={'days/':'days','pics/d':'document','calls/':'calls','pics/p':'camera','stories/':'videos','igs/':'instagram','pics/s':'screenshots','pics/x':'made-in-2026','lines/':'lines','pics/':'pictures'},BSLR={};for(const k in BSL)BSLR[BSL[k]]=k;
 const bSlug=()=>BSL[B.kind+'/'+B.grp]||'';
 /* One step back (Amendment 12). The browser's back button, a swipe, the back key of a phone: each takes the visitor one step back,
    to the page as it stood before that step. A step is a change of view, of the part of Browse, a theme or a person opened, a
@@ -1852,7 +1893,7 @@ function setTitle(){const p=view=='themes'?[openTheme&&T[openTheme]?T[openTheme]
 /* after a change of view the keyboard carries on from the new place: its heading takes the focus (and shows no ring) */
 function focusHead(tries){const el=view=='stage'?$('#bplay'):view=='find'?$('#fq'):view=='themes'&&openTheme?$('#ttitle'):view=='people'?$(pShow?'#popen h2':'#ph2'):$('#v-'+view+' h2');
   if(el&&el.offsetParent){if(!el.hasAttribute('tabindex')&&el.tagName=='H2')el.tabIndex=-1;try{el.focus({preventScroll:true})}catch(e){}}else if((tries||0)<40)setTimeout(()=>focusHead((tries||0)+1),60)}
-function setView(v,o){o=o||{};if(!VIEWS.includes(v))v='stage';const was=view,s0=was!=v&&!o.quiet&&!EX?hSnap():null;view=v;
+function setView(v,o){o=o||{};if(!VIEWS.includes(v))v='stage';const was=view,s0=was!=v&&!o.quiet&&!EX?hSnap():null;view=v;if(v=='about')aNums();
   document.body.className=document.body.className.replace(/\bv-\w+/g,'').trim()+' v-'+v;
   $$('#tabs button,#tabbar button').forEach(b=>{const on=b.dataset.v==v;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});setTitle();
   if(v=='browse')bP=bInit();if(v=='themes')tInit();if(v=='people')pInit();if(v=='find')fInit();if(v=='about'){drawFly()}
@@ -1940,7 +1981,7 @@ function tile(id,n){
   if(N[id])return'<button class="tile txt" data-id="'+e+'">'+esc((N[id].text||'[a mark]').slice(0,90))+'<span class="tag">'+e+'</span></button>';
   if(isTheme(id))return'';
   return'<button class="tile" data-id="'+e+'"><img loading="lazy" decoding="async" src="'+esc(thumbUrl(id))+'" alt=""><span class="tag">'+e+'</span>'+(n?'<span class="n">'+esc(n)+'</span>':'')+'</button>'}
-function markTiles(){$$('#views .cur').forEach(t=>t.classList.remove('cur'));if(!cur)return;$$('#views [data-id="'+cur+'"]'+(isMin(cur)?',#views [data-id="'+cur.slice(0,4)+'"]':'')).forEach(t=>t.classList.add('cur'));if(isMin(cur))$$('#views [data-rec="'+cur.slice(0,4)+'"]').forEach(t=>t.classList.add('cur'));
+function markTiles(){if(B.words)bWords();$$('#views .cur').forEach(t=>t.classList.remove('cur'));if(!cur)return;$$('#views [data-id="'+cur+'"]'+(isMin(cur)?',#views [data-id="'+cur.slice(0,4)+'"]':'')).forEach(t=>t.classList.add('cur'));if(isMin(cur))$$('#views [data-rec="'+cur.slice(0,4)+'"]').forEach(t=>t.classList.add('cur'));
   if(isImg(cur)&&docJ&&$('#dtocl')){const b=$('#dtocl [data-s="'+secOf(+cur.slice(1))+'"]');if(b)b.classList.add('cur')}}
 document.addEventListener('click',e=>{const b=e.target.closest('#views [data-id]');if(!b)return;stageUp();const id=b.dataset.id;
   if(b.classList.contains('wv')&&isMin(id)){pausePos=null;seekAt={id,sec:+b.dataset.sec||0}}else if(!b.dataset.sec&&seekAt&&seekAt.id==id)seekAt=null; /* a piece of a waveform starts at its own second; a plain tile of the same minute at the minute's start */
@@ -1948,16 +1989,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('#views [data-id]
   go(id,{keep:1,play:RAW})});
 
 /* browse: the nine weeks day by day, and everything by what it is. Pictures first, words beside them. */
-const B={kind:'',grp:'',list:[],a:0,b:0,ready:false,secs:false,title:'',want:''};const BN=120;
-const KINDS=[['days','','Day by day'],['marks','','Marks since 2026'],['pics','d','The document'],['calls','','Calls'],['pics','p','Camera roll'],['stories','','Phone videos'],['pics','s','Screenshots'],['pics','x','Made in 2026'],['lines','','Lines'],['pics','','Every picture']]; /* the marks second: they are a place of their own, not the ninth way of browsing 2021 */
+const B={kind:'',grp:'',list:[],a:0,b:0,ready:false,secs:false,title:'',want:'',words:false};const BN=120;
+const KINDS=[['days','','Day by day'],['marks','','Marks since 2026'],['pics','d','The document'],['calls','','Calls'],['pics','p','Camera roll'],['stories','','Phone videos'],['igs','','Instagram stories'],['pics','s','Screenshots'],['pics','x','Made in 2026'],['lines','','Lines'],['pics','','Every picture']]; /* the marks second: they are a place of their own, not the ninth way of browsing 2021 */
 const KINFO={'pics/d':['The document','The shared document of November 2021. Every screenshot of the call was pasted into it, in order, under headings and hashtags written by whoever was there. The strip beside each heading shows the colours of the screenshots under it.'],
   'calls/':['The calls','The call itself, recording by recording. Each strip runs from the start of a recording to its end, and its length follows the length of the recording. Pick any frame to start there. The phone calls and voice memos of those weeks stand here too, under their day: the strip of each is its sound, drawn from its start to its end. The words were heard by a small speech model in 2026, and it mishears.'],
   'pics/p':['Camera roll','What the camera saw away from the screen: the floor, the sky, the snow.'],
-  'stories/':['Phone videos','Short videos and screen recordings from the phone, as they were posted or kept.'],
-  'pics/s':['Other screenshots','Screens that were saved outside the document.'],
+  'stories/':['Phone videos','What the phone kept as moving pictures. First the recordings of its own screen: each begins on the same home screen, so it is shown here by a picture from its middle. Then what the phone and the camera filmed. What was posted to Instagram has a place of its own.'],
+  'igs/':['Instagram stories','What he posted to Instagram in those weeks, in the order it was posted: photographs and short videos with words set on them, and often a song under them, as Instagram plays it. The two rows at the top are the two highlights he kept on his account, made in the last days of December 2021; each runs from left to right. Under them stands every other story, day by day, with the words he typed.'],
+  'pics/s':['Other screenshots','Screens that were saved outside the document: the document itself seen from outside, the phone, letters, forms and error messages. One day holds most of them, so the days can be jumped to and a long day opens on demand.'],
   'pics/x':['Made in 2026','One recording broke while it was being made. These are the pictures a machine drew from what was left of it.'],
-  'lines/':['The lines','The sentences the caption machine of 2021 wrote under the call, and the words left since. The work opens with them. Every mark answers one of them, or something else here.'],
-  'pics/':['Every picture','All the pictures in one row: the document first, then everything that was saved outside it.']};
+  'lines/':['The lines','The sentences the caption machine of 2021 wrote under the call, and the words left since. The work opens with them. Every mark answers one of them, or something else here. They stand under the day and the minute they were said, where the recordings could tell.'],
+  'pics/':['Every picture','All the pictures in one row: the document first, then everything that was saved outside it. Most of them are the same window an hour or a minute later. “Words under the pictures” tells them apart by what was being said.']};
 const khead=(k,g)=>{const i=KINFO[k+'/'+g];return i?'<div class="khead"><h2>'+i[0]+'</h2><p class="lead">'+esc(i[1])+'</p></div>':''};
 const mid5=n=>'m'+pad(n,5),WDAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const longDay=ms=>{const d=new Date(ms+36e5);return WDAY[d.getUTCDay()]+' '+d.getUTCDate()+' '+MONTH[d.getUTCMonth()]+' '+d.getUTCFullYear()};
@@ -1984,20 +2026,26 @@ async function bSet(kind,grp,list,title){
   const tok=++bTok,s0=EX?null:hSnap();B.kind=kind;B.grp=grp;B.title=title||'';B.secs=kind=='pics'&&!list&&(grp==''||grp=='d');$$('#bkinds button').forEach(b=>{const on=b.dataset.k==kind&&b.dataset.g==grp;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});const body=$('#bbody');$('#bearlier').hidden=true;$('#rwin').hidden=true;$('#bhead').textContent='';
   if(kind=='days'){B.list=[];await bDays();if(tok!=bTok)return}
   else if(kind=='pics'){const ix=await needImgs();if(B.secs)await needDoc();if(tok!=bTok)return;B.list=list||IMGS.filter(n=>!grp||(ix[n]||[])[2]==grp);
-    if(!list&&/^[psx]$/.test(grp)){B.a=0;B.b=B.list.length;body.innerHTML=khead(kind,grp)+bByDate(ix);bWin()}
+    if(!list&&/^[psx]$/.test(grp)){B.a=0;B.b=B.list.length;LISTS.bjg=B.list.map(mid5);body.innerHTML=khead(kind,grp)+bByDate(ix);bWin()}
     else{body.innerHTML=(list?'<div class="khead"><p><button class="btn sm" data-kind="days" data-grp="">← Day by day</button></p><h2>'+esc(title||'Pictures')+'</h2></div>':khead(kind,grp))+(grp=='d'&&!list?'<div class="dsplit">'+bToc()+'<div><div class="grid" id="bgrid"></div></div></div>':'<div class="grid" id="bgrid"></div>');
       const at=cur&&isImg(cur)?B.list.indexOf(+cur.slice(1)):0;bWindow(Math.max(0,at))}}
   else if(kind=='marks'){B.list=[];await needRecs();if(tok!=bTok)return;body.innerHTML=marksHTML()}
-  else if(kind=='lines'){B.list=[];await needImgs();if(tok!=bTok)return;$('#bhead').textContent=fmt(lineIds.length)+' lines';body.innerHTML=khead('lines','')+bLines()}
-  else{await needRecs();await needImgs();if(tok!=bTok)return;B.list=[];const L=recOrder.filter(r=>kind=='calls'?r.kind!='story':r.kind=='story');
+  else if(kind=='igs'){B.list=[];await needRecs();await needImgs();const S=await needIg();if(tok!=bTok)return;$('#bhead').textContent=fmt(S.stories.length)+' stories';body.innerHTML=khead('igs','')+bIg(S)}
+  else if(kind=='lines'){B.list=[];await needImgs();await needRecs();await needSound();if(tok!=bTok)return;$('#bhead').textContent=fmt(lineIds.length)+' lines';body.innerHTML=khead('lines','')+bLines()}
+  else{await needRecs();await needImgs();if(tok!=bTok)return;B.list=[];const L=recOrder.filter(r=>kind=='calls'?r.kind!='story':r.kind=='story'&&!r.ig);
     $('#bhead').textContent=kind=='calls'?fmt(L.length)+' recordings':fmt(L.length)+' videos';
     body.innerHTML=kind=='stories'?khead('stories','')+bStories(L):khead('calls','')+bCalls(L)}
+  if(kind=='pics'){const kh=$('#bbody .khead');if(kh&&!$('#bwords'))kh.insertAdjacentHTML('beforeend','<p class="bopt"><button class="btn sm'+(B.words?' on':'')+'" id="bwords" aria-pressed="'+(B.words?'true':'false')+'" title="Under every picture, the words a machine read in it">Words under the pictures</button>'+(grp==''&&!list?KINDS.filter(q=>q[0]=='pics'&&q[1]).map(q=>'<button class="lk" data-kind="pics" data-grp="'+q[1]+'">'+q[2]+'</button>').join('')+'<button class="lk" data-kind="igs" data-grp="">Instagram stories</button>':'')+'</p>')}
   if(!EX&&view=='browse'){const s=bSlug()||kind;if(B.hist&&s!=B.slug&&!B.quiet)hPush(hashFor(),'',s0);else hRep(hashFor());B.slug=s;B.hist=true}B.quiet=false;setTitle();
   markTiles()}
 /* things that carry a day, gathered under their days */
 function byDay(L,keyOf){const by={},keys=[];for(const x of L){const k=keyOf(x)||'';if(!by[k]){by[k]=[];keys.push(k)}by[k].push(x)}keys.sort((a,b)=>a==''?1:b==''?-1:a<b?-1:1);return keys.map(k=>[k,by[k]])}
 const dayHead=(k,n,what)=>'<div class="jhd"><h3>'+(k?esc(longDay(Date.parse(k+'T12:00:00Z'))):'Day not known')+'</h3><span class="note">'+fmt(n)+' '+what+(n==1?'':'s')+'</span>'+(k&&BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">all of this day</button>':'')+'</div>';
-function bByDate(ix){return'<div id="bjg">'+byDay(B.list,n=>{const d=(ix[n]||[])[4]||'';return/^\d{4}-\d\d-\d\d$/.test(d)?d:''}).map(([k,L])=>dayHead(k,L.length,B.grp=='p'?'photograph':'picture')+'<div class="jg">'+L.map(n=>jTile(n,'bjg')).join('')+'</div>').join('')+'</div>'}
+const BIG=60,sday=k=>{if(!k)return'Day not known';const d=new Date(Date.parse(k+'T12:00:00Z'));return d.getUTCDate()+' '+MONTH[d.getUTCMonth()].slice(0,3)+(d.getUTCFullYear()==2022?' 2022':'')};
+function bByDate(ix){const D=byDay(B.list,n=>{const d=(ix[n]||[])[4]||'';return/^\d{4}-\d\d-\d\d$/.test(d)?d:''});BJ={};
+  return(D.length>3?'<nav class="djump" aria-label="Days">'+D.map(([k,L])=>'<button class="lk" data-jday="'+esc(k||'x')+'">'+sday(k)+' <em>'+fmt(L.length)+'</em></button>').join('')+'</nav>':'')+'<div id="bjg">'+D.map(([k,L])=>{const big=L.length>BIG;if(big)BJ[k||'x']=L.slice(BIG);
+    return'<div id="jd-'+esc(k||'x')+'" class="jdy">'+dayHead(k,L.length,B.grp=='p'?'photograph':'picture')+'<div class="jg">'+(big?L.slice(0,BIG):L).map(n=>jTile(n,'bjg')).join('')+'</div>'+(big?'<p><button class="btn sm" data-jmore="'+esc(k||'x')+'">Show all '+fmt(L.length)+' of this day</button></p>':'')+'</div>'}).join('')+'</div>'}
+let BJ={};
 /* a call as a strip of film: frames from its start to its end, as many as its length asks for (one for about every half hour) */
 function callStrip(r){const n=r.frames?clamp(Math.round(r.min/30),2,14):0;let fr='';
   /* a phone call or a voice memo: the same strip, as long as its length asks for, cut from the picture of its sound; each piece starts where it begins */
@@ -2008,9 +2056,36 @@ function callStrip(r){const n=r.frames?clamp(Math.round(r.min/30),2,14):0;let fr
   return'<article class="cs'+(cur&&cur.slice(0,4)==r.id?' cur':'')+'" data-rec="'+esc(r.id)+'"><header><b>'+(r.t0?prague(r.t0).slice(11):r.kind=='call'?'':'Sound only')+'</b><span class="du">'+dur(r.sec)+'</span><span class="note">'+(r.kind=='phone call'?'phone call, ':r.kind=='voice memo'?'voice memo, ':'')+(r.lines?fmt(r.lines)+' lines heard':'no words heard')+', '+esc(r.id)+'</span><button class="btn sm" data-call="'+esc(r.id)+'">Play from the first words</button></header>'+(fr?'<div class="fs">'+fr+'</div>':'')+'</article>'}
 function bCalls(L){return byDay(L,r=>r.t0?dkey(r.t0):'').map(([k,R])=>dayHead(k,R.length,'recording')+R.map(callStrip).join('')).join('')}
 function bStories(L){const sd=k=>{if(!k)return'Day not known';const d=new Date(Date.parse(k+'T12:00:00Z'));return WDAY[d.getUTCDay()].slice(0,3)+' '+d.getUTCDate()+' '+MONTH[d.getUTCMonth()].slice(0,3)+(d.getUTCFullYear()==2022?' 2022':'')};
-  return'<div id="bvg" class="vflow">'+byDay(L,r=>r.t0?dkey(r.t0):'').map(([k,R])=>'<div class="vday"><div class="note"><span>'+sd(k)+'</span>'+(k&&BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">the day</button>':'')+'</div><div class="vg">'+R.map(r=>{const id=r.id+'.0000';return gone[r.id]||gone[id]?'':'<button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(id)+'" data-list="bvg" aria-label="'+(r.screen?'Screen recording':'Phone video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,0,1))+'" alt=""><span class="vd">'+clock(r.sec)+'</span></button>'}).join('')+'</div></div>').join('')+'</div>'}
-function bLines(){return'<div class="lns" id="bln">'+lineIds.map(i=>{const n=N[i],k=(kids[i]||[]).length,old=n.at=='2021',mid=n.shot&&IMG.has(n.shot)?mid5(n.shot):'',f=/^[0-9a-f]{6}/i.test(n.field||'')?' style="background:#'+n.field.slice(0,6)+'"':'';
-  return'<button class="ln" data-id="'+esc(i)+'" data-list="bln"><span class="ph"'+f+'>'+(mid?pic(mid):'')+'</span><q>'+esc(n.text||'[a mark]')+'</q><span class="note">'+(old?'':esc(who(n))+', ')+(k?k+(k==1?' answer':' answers'):'no answer yet')+'</span></button>'}).join('')+'</div>'}
+  /* a recording of the phone's screen begins on the home screen, every one of them: its tile is a picture from its middle */
+  const tl=r=>{const id=r.id+'.0000',fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;return gone[r.id]||gone[id]?'':'<button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(id)+'" data-list="bvg" aria-label="'+(r.screen?'Screen recording':'Phone video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec)+'</span>'+(r.t0?'<span class="vh">'+prague(r.t0).slice(11,16)+(r.lines?' · '+fmt(r.lines)+' lines heard':r.audio===false?' · no sound':'')+'</span>':'')+'</button>'};
+  const part=(R,h,p)=>R.length?'<div class="jhd"><h3>'+h+'</h3><span class="note">'+fmt(R.length)+(R.length==1?' video':' videos')+'</span></div><p class="note vlead">'+p+'</p><div class="vflow">'+byDay(R,r=>r.t0?dkey(r.t0):'').map(([k,D])=>'<div class="vday"><div class="note"><span>'+sd(k)+'</span>'+(k&&BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">the day</button>':'')+'</div><div class="vg">'+D.map(tl).join('')+'</div></div>').join('')+'</div>':'';
+  return'<div id="bvg">'+part(L.filter(r=>r.screen),'The phone’s screen, recorded','The phone filmed its own screen while he wrote, searched, called and posted: minutes to more than an hour each. The time under a tile is when it began, in Prague.')+part(L.filter(r=>!r.screen),'Filmed by the phone and the camera','Short videos of rooms, streets and screens, and a few stories that were saved from Instagram before its export could give them a day.')+'<p class="note" style="margin-top:26px"><button class="lk" data-kind="igs" data-grp="">The stories posted to Instagram have a place of their own →</button></p></div>'}
+/* the Instagram stories (i/stories.json of the archive): the two highlights as two rows that run from left to right, then every other story under its day */
+let igJ=null;async function needIg(){if(!igJ)igJ=await jq(MEDIA+'i/stories.json',{highlights:[],stories:[]});return igJ}
+function bIg(S){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!recById[s.id]&&!gone[s.id]&&!gone[s.id+'.0000'],tid=s=>s.id[0]=='m'?s.id:s.id+'.0000';
+  const tl=(s,list)=>{const r=recById[s.id];return'<button class="vt ph ig'+(r?'':' pic')+'" data-id="'+esc(tid(s))+'" data-list="'+list+'" aria-label="'+(r?'Video, '+dur(r.sec):'Picture')+(s.song?', with a song':'')+(s.shared?', passed on from another account':'')+'"><img loading="lazy" decoding="async" src="'+esc(thumbUrl(tid(s)))+'" alt="">'+(r?'<span class="vd">'+clock(r.sec)+'</span>':'')+'<span class="vh">'+prague(Date.parse(s.t)).slice(11,16)+(s.song&&r&&r.audio!==false?' · ♪':'')+(s.shared?' · passed on':'')+'</span></button>'};
+  const span=(a,b)=>{const x=new Date(Date.parse(a)+36e5),y=new Date(Date.parse(b)+36e5),f=d=>d.getUTCDate()+' '+MONTH[d.getUTCMonth()]+' '+d.getUTCFullYear();return x.getUTCMonth()==y.getUTCMonth()&&x.getUTCFullYear()==y.getUTCFullYear()?x.getUTCDate()+' to '+f(y):f(x)+' to '+f(y)};
+  let h='';
+  for(const H of S.highlights||[]){const L=S.stories.filter(s=>s.hl==H.k&&ok(s)).sort((a,b)=>a.pos-b.pos);if(!L.length)continue;LISTS['ig'+H.k]=L.map(tid);
+    h+='<div class="jhd"><h3>'+esc(H.title)+'</h3><span class="note">a highlight of '+fmt(L.length)+' stories, '+span(H.from,H.to)+'</span><button class="lk" data-igplay="ig'+esc(H.k)+'">Play from its first</button></div><div class="vg igrow" id="ig'+esc(H.k)+'" tabindex="0" role="group" aria-label="'+esc(H.title)+', in order">'+L.map(s=>tl(s,'ig'+H.k)).join('')+'</div>'}
+  const R=S.stories.filter(s=>!s.hl&&ok(s));LISTS.igd=R.map(tid);
+  h+='<div class="jhd"><h3>Every other story, day by day</h3><span class="note">'+fmt(R.length)+' stories</span></div><div id="igd">'+byDay(R,s=>dkey(Date.parse(s.t))).map(([k,D])=>{const caps=[...new Set(D.map(s=>s.cap).filter(Boolean))];
+    return dayHead(k,D.length,'stor').replace(/stors?<\/span>/,D.length==1?'story</span>':'stories</span>')+(caps.length?'<p class="igcap">'+caps.map(c=>'<q>'+esc(c)+'</q>').join(' ')+'</p>':'')+'<div class="vg">'+D.map(s=>tl(s,'igd')).join('')+'</div>'}).join('')+'</div>';
+  return h}
+$('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-igplay]'),j=e.target.closest('[data-jday]'),m=e.target.closest('[data-jmore]'),w=e.target.closest('#bwords'),lf=e.target.closest('[data-lf]');
+  if(b){const t=$('#'+b.dataset.igplay+' [data-id]');if(t)t.click();return}
+  if(j){const el=document.getElementById('jd-'+j.dataset.jday);if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(wide.matches?150:130)));return}
+  if(m){const L=BJ[m.dataset.jmore],g=m.closest('.jdy');if(L&&g){$('.jg',g).insertAdjacentHTML('beforeend',L.map(n=>jTile(n,'bjg')).join(''));delete BJ[m.dataset.jmore];m.parentNode.remove();markTiles()}return}
+  if(w){B.words=!B.words;w.classList.toggle('on',B.words);w.setAttribute('aria-pressed',B.words?'true':'false');bWords();return}
+  if(lf){const g=$('#bln');if(!g)return;g.classList.toggle('fa',lf.dataset.lf=='a');g.classList.toggle('fn',lf.dataset.lf=='n');$$('[data-lf]').forEach(x=>{const on=x==lf;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on?'true':'false')});$$('#bln .lday').forEach(d=>{d.hidden=!$$('.ln',d).some(x=>getComputedStyle(x).display!='none')})}});
+/* "Words under the pictures": what a machine read in each picture, set on its tile; only where the pictures themselves are shown (not while censored) */
+async function bWords(){document.body.classList.toggle('bw',!!B.words);if(!B.words||!RAW||view!='browse'||B.kind!='pics')return;const tx=await needText();
+  $$('#bbody [data-id]:not([data-w])').forEach(b=>{const id=b.dataset.id;if(!isImg(id))return;b.dataset.w=1;const t=tx[id]||'';if(t){const c=document.createElement('span');c.className='cw';c.textContent=t.length>150?t.slice(0,150)+'…':t;b.appendChild(c)}})}
+function bLines(){const row=i=>{const n=N[i],k=(kids[i]||[]).length,old=n.at=='2021',mid=n.shot&&IMG.has(n.shot)?mid5(n.shot):'',f=/^[0-9a-f]{6}/i.test(n.field||'')?' style="background:#'+n.field.slice(0,6)+'"':'',ms=old?idMs(i):0;
+    return'<button class="ln" data-id="'+esc(i)+'" data-list="bln" data-k="'+(k?1:0)+'"><span class="ph"'+f+'>'+(mid?pic(mid):'')+'</span><q>'+esc(n.text||'[a mark]')+'</q><span class="note">'+(ms?prague(ms).slice(11,16)+' · ':'')+(old?'':esc(who(n))+', ')+(k?k+(k==1?' answer':' answers'):'no answer yet')+'</span></button>'};
+  const old=lineIds.filter(i=>N[i].at=='2021'),nw=lineIds.filter(i=>N[i].at!='2021'),D=byDay(old.slice().sort((a,b)=>(idMs(a)||9e15)-(idMs(b)||9e15)),i=>{const ms=idMs(i);return ms?dkey(ms):''});
+  LISTS.bln=D.flatMap(x=>x[1]).concat(nw);
+  return'<p class="bopt"><button class="btn sm on" data-lf="" aria-pressed="true">All</button><button class="btn sm" data-lf="a" aria-pressed="false">Answered</button><button class="btn sm" data-lf="n" aria-pressed="false">Waiting for a first answer</button></p><div id="bln">'+D.map(([k,L])=>'<div class="lday">'+dayHead(k,L.length,'line')+'<div class="lns">'+L.map(row).join('')+'</div></div>').join('')+(nw.length?'<div class="lday"><div class="jhd"><h3>Left since 2026</h3><span class="note">'+fmt(nw.length)+(nw.length==1?' line':' lines')+'</span></div><div class="lns">'+nw.map(row).join('')+'</div></div>':'')+'</div>'}
 $('#bbody').addEventListener('click',async e=>{const c=e.target.closest('[data-call]');if(!c)return;const r=recById[c.dataset.call];if(!r)return;setMini(false,false);const v=await voice(r.id),f=v.segs[0];ctx={kind:'rec'};go(r.id+'.'+pad(f?Math.floor(f[0]/60):0,4),{keep:1,play:RAW})});
 function callCard(r){return'<button class="call" data-rec="'+esc(r.id)+'"><span class="tile"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,Math.min(r.min-1,2),1))+'" alt=""></span><span><b>'+(r.t0?prague(r.t0).slice(11)+' · ':'')+dur(r.sec)+'</b><span class="meta">'+(r.lines?fmt(r.lines)+' lines':'no words')+' · '+esc(r.id)+'</span></span></button>'}
 
@@ -2058,12 +2133,12 @@ async function bDayData(){if(BD)return BD;await needRecs();const ix=await needIm
   for(const id of lineIds){const a=snd.lines[id],r=a&&recById[a[0]];if(r&&r.t0){const ms=r.t0+a[1]*1e3;g(dkey(ms)).lines.push([id,ms])}}
   for(const k in D){const x=D[k];x.shots.sort((a,b)=>BT[a]-BT[b]);if(!x.min&&x.segs.length)x.min=Math.min(1440,Math.round(x.segs.reduce((s,q)=>s+q.b-q.a,0)))}
   return BD=D}
-function bDoors(ix){const byG=g=>IMGS.filter(n=>(ix[n]||[])[2]==g),im=L=>pick4(L).map(n=>mid5(n)),calls=recOrder.filter(r=>r.kind!='story'),st=recOrder.filter(r=>r.kind=='story'),marks=liveMarks();
+function bDoors(ix){const byG=g=>IMGS.filter(n=>(ix[n]||[])[2]==g),im=L=>pick4(L).map(n=>mid5(n)),calls=recOrder.filter(r=>r.kind!='story'),st=recOrder.filter(r=>r.kind=='story'&&!r.ig),ig=recOrder.filter(r=>r.ig),marks=liveMarks();
   const rf=L=>pick4(L.filter(r=>r.frames)).map(r=>r.id+'.'+pad(Math.floor(Math.random()*Math.max(1,r.min)),4));
-  const A=[['pics','d',fmt(byG('d').length)+' screenshots',im(byG('d'))],['calls','',fmt(calls.length)+' recordings',rf(calls)],['pics','p',fmt(byG('p').length)+' photographs',im(byG('p'))],['stories','',fmt(st.length)+' videos',rf(st)],
+  const A=[['pics','d',fmt(byG('d').length)+' screenshots',im(byG('d'))],['calls','',fmt(calls.length)+' recordings',rf(calls)],['pics','p',fmt(byG('p').length)+' photographs',im(byG('p'))],['stories','',fmt(st.length)+' videos',rf(st)],['igs','',fmt(ig.length+byG('i').length)+' stories',rf(ig)],
     ['pics','s',fmt(byG('s').length)+' pictures',im(byG('s'))],['pics','x',fmt(byG('x').length)+' pictures',im(byG('x'))],['lines','',fmt(lineIds.length)+' lines',[]],['marks','',fmt(marks.length)+(marks.length==1?' mark':' marks'),[]]];
   const info=a=>a[0]=='marks'?['Marks since 2026','What people and machines have left since the work reopened on 14 November 2026. Yours would be listed here.']:KINFO[a[0]+'/'+a[1]];
-  return A.filter(a=>a[0]!='pics'||byG(a[1]).length).map(a=>'<button class="door" data-kind="'+a[0]+'" data-grp="'+a[1]+'">'+(a[3].length?'<span class="strip">'+strip(a[3])+'</span>':a[0]=='lines'&&lineIds.length?'<span class="said">“'+esc(N[lineIds[Math.floor(Math.random()*lineIds.length)]].text||'')+'”</span>':'')+'<span class="in"><b>'+info(a)[0]+'</b><p>'+esc(info(a)[1].split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'))+'</p><span class="row"><span class="note">'+a[2]+'</span></span></span></button>').join('')}
+  return A.filter(a=>(a[0]!='pics'||byG(a[1]).length)&&(a[0]!='igs'||ig.length)).map(a=>'<button class="door" data-kind="'+a[0]+'" data-grp="'+a[1]+'">'+(a[3].length?'<span class="strip">'+strip(a[3])+'</span>':a[0]=='lines'&&lineIds.length?'<span class="said">“'+esc(N[lineIds[Math.floor(Math.random()*lineIds.length)]].text||'')+'”</span>':'')+'<span class="in"><b>'+info(a)[0]+'</b><p>'+esc(info(a)[1].split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'))+'</p><span class="row"><span class="note">'+a[2]+'</span></span></span></button>').join('')}
 const isCam=n=>((imgIdx||{})[n]||[])[2]=='p';
 const dayHas=x=>!!x&&!!(x.segs.length||x.stories.length||x.shots.length||x.pics.length);
 /* one thing to stand for a day in the calendar: a screenshot from the middle of it, or a photograph, or a frame of the call */
@@ -2219,7 +2294,7 @@ function tBuild(t,q){const out=[];let g=null;
   for(const g of out){g.ms=idMs(g.ids[0]);if(!g.ms){g.ms=dayOf(g);g.nt=!!g.ms}let best='';for(const i of g.ids){const s=q[i]||(N[i]&&N[i].text)||'';if(s.length>best.length)best=s}g.q=best}
   return{lines:out.filter(g=>g.k=='l'),dated:out.filter(g=>g.k!='l'&&g.ms).sort((a,b)=>a.ms-b.ms),und:out.filter(g=>g.k!='l'&&!g.ms)}}
 function moHTML(g,lead){const lg=(l=>l=='hi'||l=='bn'?l:'')((qlang[openTheme]||{})[g.ids.find(i=>(quotes[openTheme]||{})[i]==g.q)||g.ids[0]]),id=g.ids[0],r=g.k=='r'?recById[g.rid]:null,m=g.k=='i'?(imgIdx&&imgIdx[+id.slice(1)])||[]:[],n=g.ids.length;
-  const what=g.k=='i'?(n>1?n+' screenshots of this moment':m[2]=='p'?'a photograph':m[2]=='x'?'made in 2026 from a recording that broke':'a screenshot'):r&&r.kind=='story'?(r.screen?'a screen recording':'a phone video'):n>1?n+' minutes of the call':'a minute of the call';
+  const what=g.k=='i'?(n>1?n+' screenshots of this moment':m[2]=='p'?'a photograph':m[2]=='i'?'an Instagram story':m[2]=='x'?'made in 2026 from a recording that broke':'a screenshot'):r&&r.kind=='story'?(r.ig?'an Instagram story':r.screen?'a screen recording':'a phone video'):n>1?n+' minutes of the call':'a minute of the call';
   const sec=g.k=='i'&&!g.ms&&docJ?(s=>s>=0?'under “'+docJ.sections[s][1]+'” in the document':'')(secOf(+id.slice(1))):'';
   if(!g.q)return g.k=='i'?jTile(+id.slice(1)):(a=>'<button class="jt ph" data-id="'+esc(id)+'" style="flex-grow:'+Math.round(a*100)+';flex-basis:'+Math.round(a*190)+'px;aspect-ratio:'+a+'">'+pic(id,a>1)+'<span class="tag">'+esc(id)+'</span></button>')(r&&r.kind=='story'&&!r.screen?.5625:1.6);
   return'<button class="'+(lead?'mo'+(tFlip++%2?' fl':''):'mc')+'" data-id="'+esc(id)+'"><span class="ph">'+pic(id,lead)+'</span><span class="mx"><q'+(lg?' lang="'+lg+'-Latn"':'')+'>'+esc(g.q)+'</q><span class="note">'+esc([g.ms&&!g.nt?prague(g.ms).slice(11):'',what,sec].filter(Boolean).join(', '))+'</span></span></button>'}
