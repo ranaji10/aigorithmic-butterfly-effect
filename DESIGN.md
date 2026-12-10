@@ -2,7 +2,7 @@
 
 One page, no build step, no font files, no pictures of its own except the work's. Character comes from scale, from two colours that mean something, and from three drawn objects: the butterfly, the ruler and, where a recording is sound alone, its waveform.
 
-Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 21 November 2026 (Amendment 15); if you change a token, change its row here in the same commit.
+Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 10 December 2026 (Amendment 22); if you change a token, change its row here in the same commit.
 
 ## Colour (every colour has one job)
 
@@ -61,7 +61,7 @@ Motion: `--fast` 150 ms for a state and for the change of a view, `--slow` 700 m
 | Round icon | `.cb` (40 px, 44 on phones), `.ob` on a picture (32 px, 44 under a finger) | the stage's controls; each has a name for screen readers. A control that needs words is `.cb.txt` |
 | Text button | `.lk` | an action inside a sentence, underlined |
 | Who is speaking | `#byrow` buttons | a radio group; each with the square of its colour |
-| The actions of a drawing | `#dbar`, beside the pen `#bpen` | in the row of controls, never on the picture: the whole picture is there to be drawn on. The pen (`.cb`, lit while it draws) is the last thing in the row; Undo and the one filled pill, which sends and wears the speaker's colour, open beside it, and the controls of playing give them the row while the pen is up. There is no "Done". While it sends, the pill says so; a refusal is said in the row in yellow; "Heard." stands on the picture for six seconds. A drawing that was left stays on its picture in its maker's colour, for its maker, until the sweep brings the mark |
+| The actions of a drawing | `#dbar`, beside the pen `#bpen` | in the row of controls, never on the picture: the whole picture is there to be drawn on. The pen (`.cb`, lit while it draws) is the last thing in the row; Undo and the one filled pill, which sends and wears the speaker's colour, open beside it, and the controls of playing give them the row while the pen is up. There is no "Done". On a screen narrower than 900 points the pen up is the whole screen: the picture, and under it this row and nothing else, until the pen is down. While it sends, the pill says so; a refusal is said in the row in yellow; "Heard." stands on the picture for six seconds. A drawing that was left stays on its picture in its maker's colour, for its maker, until the sweep brings the mark |
 | A row | `.mcard`, `.ln` | something to be read that opens on the stage: a hairline above, no card ground. What Find finds is such rows; the word that was looked for is lifted (`--tint`, white, a hairline under it), never coloured |
 | A field to look for a word | `#fq` | one on the page, in Find: a pill like everything pressed, the border of anything typed into (`--edge`) |
 | A name in People | `.tcard`; `.here`, `.asked`, `.pin` | a name to open. A name a steward confirmed wears a human's yellow: an edge, the darkest yellow as its ground, and a filled label "✓ here". A name asked for and waiting has a dashed border and the label outlined |
@@ -77,7 +77,9 @@ In full screen, seen as it was, only the picture and the words stay: the control
 
 A picture of the work is shown whole (`object-fit:contain` on the stage) and never cropped to decorate, except as the small cover of a row or tile. Censored, a picture is its colours and nothing else. No icons except the stage's line icons (20 px, stroke 2). No illustration, no stock picture, no emoji.
 
-A long run of pictures is never one endless grid. It is told by day and hour and opened a piece at a time (`.phr`, a `<details>`, on one's own place in People): a closed piece shows six of its pictures and says how many it holds; the word that opens it is yellow, because it is the next step.
+A long run of pictures is never one endless grid. It is told by day and hour and opened a piece at a time (`.phr`, a `<details>`, on one's own place in People): a closed piece shows six of its pictures and says how many it holds; the word that opens it is yellow, because it is the next step. A row of tiles wraps; it does not scroll sideways (the two highlights of the Instagram stories did for half a day). The few rows that do are strips of one thing in time: the frames of a call, the pictures of one hour.
+
+What a part of Browse says about itself is one or two short sentences in plain words: what is here, and what to press.
 
 ## The work's own three objects
 
