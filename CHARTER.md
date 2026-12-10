@@ -286,3 +286,13 @@ Made by the author's direction, without the 30 days of section 9, and recorded f
 - **Browse's parts at hand.** Far down a long part of Browse, the way to another part was a long way back up. When the page is turned back up, the row of parts comes out under the top of the screen; it goes when the page goes down again, and when nothing in it is chosen for a few seconds.
 - **Days first.** In the camera roll and the screenshots the days come out first, led by the name of the part and with the day one is in marked; the other parts follow when the page goes on up, or at a press on that name. A phone shows one row at a time, never two.
 - Nothing was added to the work and nothing removed; these are ways of moving in it.
+
+## Amendment 24, 10 December 2026 (night)
+
+Made by the author's direction, without the 30 days of section 9, and recorded for the same reason as Amendments 1 to 23. The second steward may object under section 9. It changes nothing in section 2.
+
+- **What he posted besides the stories (section 5).** The author went through the posts, IGTV videos and reels of his Instagram account from those weeks, one by one, and decided. Most of their pictures were here already. Added by his word: seven screenshots of his letter to Facebook, with a surname, a mail address and the name of an account covered by his rule; one IGTV video of 18 December 2021, as he posted it, with the song that plays in it (his decision of this morning holds for it); and a reel of 28 November 2021, the first minute of a recording that is here, covered as that recording is. Seventy-five pictures and two videos he left out.
+- **His words.** The words he typed under his posts and the titles he gave his IGTV videos stand with them now, and the pictures of one post stand together in the order he set. Where those words are lines of a published song they are not written here: they are somebody else's work.
+- **A day for a recording.** The four-hour recording that had no day is the IGTV video he posted on 30 November 2021, by his word. It stands at the moment he posted it.
+- **Browse.** The part that held the Instagram stories is called "Instagram" and holds the posts and the longer videos too. The side of the stage says when a thing was posted to Instagram and under which words.
+- **People (section 5).** The reel shows what the recording it was cut from shows, and carries the same name, by the author's word about that recording.

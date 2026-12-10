@@ -435,6 +435,9 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 .vt.pic::after{display:none}.vlead{margin:0 0 4px;max-width:70ch}
 /* a highlight: its stories in their order, wrapped like every other row of tiles; closed it shows its first two rows and says how many it holds */
 .igmore{margin:10px 0 0}.igmore .btn{color:var(--wall)}
+.igpost{margin:14px 0 0}.igpost .jg{margin-top:4px}.igpost .igcap{margin:0 0 2px}
+.igv{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin:12px 0 0}.igv>div{flex:1 1 220px;min-width:0;max-width:70ch}.igv .igcap{margin:4px 0 0}.igv .igcap q{margin:0}
+#igbox{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}#igtext{margin:6px 0 0;font:var(--t-small)/1.45 var(--serif);color:var(--soft);overflow-wrap:anywhere}#igtext.dim{color:var(--dim);font-family:system-ui,sans-serif}
 .igcap{margin:2px 0 8px;max-width:80ch;color:var(--soft);font:var(--t-note)/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.igcap q{quotes:none;margin-right:14px}.igcap q::before,.igcap q::after{content:""}body:not(.raw) .igcap{display:none}
 .djump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}.djump em{font-style:normal;color:var(--dim)}
 /* Browse's parts at hand. Far down a long page the way to another part, or to another day, is a long way up. When the page is
@@ -833,6 +836,7 @@ body.mini .ov,body.exhibit .ov{display:none}
       <button type="button" class="lk" id="dmore" aria-expanded="false" aria-controls="dtext">Show all of it</button>
       <details class="fold" id="dcom"><summary></summary><ul id="dcomb"></ul></details>
     </div>
+    <div id="igbox" hidden><div class="meta" id="igmeta"></div><p id="igtext"></p></div>
     <form id="f" autocomplete="off">
       <label for="t" class="q">What's your interpretation?</label>
       <textarea id="t" maxlength="280" placeholder="What do you see or hear in it?"></textarea>
@@ -1159,6 +1163,16 @@ const secOf=n=>{const p=docJ&&docJ.pics[n];return p?p[0]:-1};
 function docOf(n){const d=docJ,p=d&&d.pics[n];if(!p)return null;const s=p[0]>=0?d.sections[p[0]]:null,t=p[1]>=0?d.texts[p[1]]:null,keys=[...new Set([...(s?s[4]:[]),...(t?t[1]:[])])];
   return{s,t:t?t[0]:'',tags:[...new Set((((s?s[1]:'')+' '+(t?t[0]:'')).match(TAGRX))||[])],com:keys.map(k=>d.comments[k]).filter(Boolean)}}
 function tagPics(tag){if(!tagIdx){tagIdx={};for(const n in docJ.pics){const c=docOf(n);for(const g of c.tags)(tagIdx[g.toLowerCase()]=tagIdx[g.toLowerCase()]||[]).push(+n)}}return(tagIdx[tag.toLowerCase()]||[]).filter(n=>IMG.has(n))}
+/* what he posted to Instagram besides the stories (i/posts.json of the archive): the posts, each with its pictures in the order he set and
+   the words he typed under it, and the IGTV videos and reels with their titles. The side of the stage says it for the thing that stands there. */
+let poJ=null,poBy={};async function needPosts(){if(!poJ){poJ=await jq(MEDIA+'i/posts.json',{posts:[],videos:[]});poBy={};
+  for(const p of poJ.posts||[])(p.pics||[]).forEach((id,i)=>{if(!poBy[id])poBy[id]={p,i}});for(const v of poJ.videos||[])poBy[v.id]={v}}return poJ}
+const SONGLINE='The words he set under it are lines of a song. They are not written here.';
+async function igBox(id,tok){const box=$('#igbox'),k=!id||!RAW?'':isImg(id)?id:id.slice(0,4);if(!k){box.hidden=true;return}
+  await needPosts();if(tok!=showing)return;const e=gone[k]||gone[k+'.0000']?null:poBy[k];if(!e){box.hidden=true;return}
+  const x=e.p||e.v,ms=Date.parse(x.t),n=e.p?e.p.pics.length+(e.p.left||0):0,t=x.cap||(x.song?SONGLINE:'');
+  $('#igmeta').textContent=(e.v?(x.as=='reel'?'Posted to Instagram as a reel':'Posted to Instagram as an IGTV video'):'Posted to Instagram'+(n>1?', one of '+n+' pictures':''))+' · '+niceDay(ms)+' · '+prague(ms).slice(11);
+  $('#igtext').textContent=t;$('#igtext').hidden=!t;$('#igtext').classList.toggle('dim',!x.cap);box.hidden=false}
 async function docBox(mid,tok){const box=$('#docbox'),n=mid?+mid.slice(1):0;if(!n||n>DOCN||!RAW){box.hidden=true;return}
   await needDoc();if(tok!=showing)return;const c=docOf(n);if(!c||(!c.s&&!c.t)){box.hidden=true;return}
   const title=c.s?c.s[1]:'',prose=c.t.replace(TAGRX,'').replace(/[^A-Za-z]/g,'').length>2,tags=c.tags.filter(g=>!title.includes(g));
@@ -1467,7 +1481,7 @@ async function show0(id,o){
   const mid=isImg(id)?id:(N[rootId]&&N[rootId].shot&&IMG.has(N[rootId].shot)?'m'+pad(N[rootId].shot,5):'');
   /* what a machine read in the picture: in the side panel, and in the ticker whenever the picture has no caption line of its own */
   if(mid&&RAW)tickP=needText().then(tx=>{if(tok!=showing)return;const t=tx[mid]||'';$('#ocrbox').hidden=!t;$('#ocrbox').open=ocrOpen;$('#ocr').textContent=t;if(t&&isImg(id)&&!txt&&!(playing&&playMode=='rec')){const w=t.split(' ').filter(Boolean);say(w.slice(0,40).join(' ')+(w.length>40?' …':''),true);const wh=$('#who');if(!/read by a machine$/.test(wh.textContent)&&((imgIdx&&imgIdx[+id.slice(1)])||[])[2]!='x')wh.textContent+=' · read by a machine'}}); /* the first forty words; all of it is in the side panel */else{$('#ocrbox').hidden=true;tickP=null}
-  docBox(mid,tok);
+  docBox(mid,tok);igBox(mid||(isMin(rootId)?rootId:''),tok);
   if(document.body.classList.contains('v-about'))drawFly();
   /* have the neighbours ready, so that moving on is instant */
   if(isImg(id)){const L=picIds(),i=L.indexOf(+id.slice(1));for(const d of[1,-1]){const n=L[i+d];if(n)loadImg(RAW?bigUrl('m'+pad(n,5)):thumbUrl('m'+pad(n,5)))}}
@@ -2020,12 +2034,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('#views [data-id]
 
 /* browse: the nine weeks day by day, and everything by what it is. Pictures first, words beside them. */
 const B={kind:'',grp:'',list:[],a:0,b:0,ready:false,secs:false,title:'',want:''};const BN=120;
-const KINDS=[['days','','Day by day'],['marks','','Marks since 2026'],['pics','d','The document'],['calls','','Calls'],['pics','p','Camera roll'],['stories','','Phone videos'],['igs','','Instagram stories'],['pics','s','Screenshots'],['pics','x','Made in 2026'],['lines','','Lines']]; /* the marks second: they are a place of their own, not the ninth way of browsing 2021 */
+const KINDS=[['days','','Day by day'],['marks','','Marks since 2026'],['pics','d','The document'],['calls','','Calls'],['pics','p','Camera roll'],['stories','','Phone videos'],['igs','','Instagram'],['pics','s','Screenshots'],['pics','x','Made in 2026'],['lines','','Lines']]; /* the marks second: they are a place of their own, not the ninth way of browsing 2021 */
 const KINFO={'pics/d':['The document','The shared document of November 2021. Every screenshot of the call was pasted into it, in order, under headings and hashtags.'],
   'calls/':['The calls','The call, recording by recording, with the phone calls and voice memos of those weeks. Pick any frame to start there. A machine wrote down the words in 2026, and it mishears.'],
   'pics/p':['Camera roll','What the camera saw away from the screen: the floor, the sky, the snow.'],
   'stories/':['Phone videos','Videos from the phone: first its own screen, recorded, then what the phone and the camera filmed.'],
-  'igs/':['Instagram stories','What he posted to Instagram in those weeks. First the two highlights he kept, each in its order, then every other story, day by day.'],
+  'igs/':['Instagram','What he posted to Instagram in those weeks. First the two highlights he kept, then every other story day by day, then his posts and longer videos.'],
   'pics/s':['Other screenshots','Screens saved outside the document: the phone, letters, forms, error messages.'],
   'pics/x':['Made in 2026','One recording broke while it was being made. A machine drew these pictures from what was left of it.'],
   'lines/':['The lines','The sentences the caption machine wrote under the call in 2021, day by day. Every mark answers one of them, or something else here.']};
@@ -2103,7 +2117,7 @@ async function bSet(kind,grp,list,title){
     else{body.innerHTML=(list?'<div class="khead"><p><button class="btn sm" data-kind="days" data-grp="">← Day by day</button></p><h2>'+esc(title||'Pictures')+'</h2></div>':khead(kind,grp))+(grp=='d'&&!list?'<div class="dsplit">'+bToc()+'<div><div class="grid" id="bgrid"></div></div></div>':'<div class="grid" id="bgrid"></div>');
       const at=cur&&isImg(cur)?B.list.indexOf(+cur.slice(1)):0;bWindow(Math.max(0,at))}}
   else if(kind=='marks'){B.list=[];await needRecs();if(tok!=bTok)return;body.innerHTML=marksHTML()}
-  else if(kind=='igs'){B.list=[];await needRecs();await needImgs();const S=await needIg();if(tok!=bTok)return;$('#bhead').textContent=fmt(S.stories.length)+' stories';body.innerHTML=khead('igs','')+bIg(S)}
+  else if(kind=='igs'){B.list=[];await needRecs();await needImgs();const S=await needIg(),PJ=await needPosts();if(tok!=bTok)return;$('#bhead').textContent=fmt(S.stories.length)+' stories';body.innerHTML=khead('igs','')+bIg(S)+bPosts(PJ)}
   else if(kind=='lines'){B.list=[];await needImgs();await needRecs();await needSound();if(tok!=bTok)return;$('#bhead').textContent=fmt(lineIds.length)+' lines';body.innerHTML=khead('lines','')+bLines()}
   else{await needRecs();await needImgs();if(tok!=bTok)return;B.list=[];const L=recOrder.filter(r=>kind=='calls'?r.kind!='story':r.kind=='story'&&!r.ig);
     $('#bhead').textContent=kind=='calls'?fmt(L.length)+' recordings':fmt(L.length)+' videos';
@@ -2131,7 +2145,7 @@ function bStories(L){const sd=k=>{if(!k)return'Day not known';const d=new Date(D
   /* a recording of the phone's screen begins on the home screen, every one of them: its tile is a picture from its middle */
   const tl=r=>{const id=r.id+'.0000',fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;return gone[r.id]||gone[id]?'':'<button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(id)+'" data-list="bvg" aria-label="'+(r.screen?'Screen recording':'Phone video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec)+'</span>'+(r.t0?'<span class="vh">'+prague(r.t0).slice(11,16)+(r.lines?' · '+fmt(r.lines)+' lines heard':r.audio===false?' · no sound':'')+'</span>':'')+'</button>'};
   const part=(R,h,p)=>R.length?'<div class="jhd"><h3>'+h+'</h3><span class="note">'+fmt(R.length)+(R.length==1?' video':' videos')+'</span></div><p class="note vlead">'+p+'</p><div class="vflow">'+byDay(R,r=>r.t0?dkey(r.t0):'').map(([k,D])=>'<div class="vday"><div class="note"><span>'+sd(k)+'</span>'+(k&&BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">the day</button>':'')+'</div><div class="vg">'+D.map(tl).join('')+'</div></div>').join('')+'</div>':'';
-  return'<div id="bvg">'+part(L.filter(r=>r.screen),'The phone’s screen, recorded','Each tile is a picture from the middle of a recording. The time is when it began, in Prague.')+part(L.filter(r=>!r.screen),'Filmed by the phone and the camera','Short videos of rooms, streets and screens.')+'<p class="note" style="margin-top:26px"><button class="lk" data-kind="igs" data-grp="">Instagram stories →</button></p></div>'}
+  return'<div id="bvg">'+part(L.filter(r=>r.screen),'The phone’s screen, recorded','Each tile is a picture from the middle of a recording. The time is when it began, in Prague.')+part(L.filter(r=>!r.screen),'Filmed by the phone and the camera','Short videos of rooms, streets and screens.')+'<p class="note" style="margin-top:26px"><button class="lk" data-kind="igs" data-grp="">Instagram →</button></p></div>'}
 /* the Instagram stories (i/stories.json of the archive): the two highlights, each in its order, wrapped and opened on demand (IGM keeps what waits), then every other story under its day */
 let igJ=null,IGM={};async function needIg(){if(!igJ)igJ=await jq(MEDIA+'i/stories.json',{highlights:[],stories:[]});return igJ}
 function bIg(S){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!recById[s.id]&&!gone[s.id]&&!gone[s.id+'.0000'],tid=s=>s.id[0]=='m'?s.id:s.id+'.0000';
@@ -2144,6 +2158,20 @@ function bIg(S){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!
   const R=S.stories.filter(s=>!s.hl&&ok(s));LISTS.igd=R.map(tid);
   h+='<div class="jhd"><h3>Every other story, day by day</h3><span class="note">'+fmt(R.length)+' stories</span></div><div id="igd">'+byDay(R,s=>dkey(Date.parse(s.t))).map(([k,D])=>{const caps=[...new Set(D.map(s=>s.cap).filter(Boolean))];
     return dayHead(k,D.length,'stor').replace(/stors?<\/span>/,D.length==1?'story</span>':'stories</span>')+(caps.length?'<p class="igcap">'+caps.map(c=>'<q>'+esc(c)+'</q>').join(' ')+'</p>':'')+'<div class="vg">'+D.map(s=>tl(s,'igd')).join('')+'</div>'}).join('')+'</div>';
+  return h}
+/* the posts: a post's pictures stand together in the order he set (LISTS.igp walks all of them so), under the words he typed; posts of one picture
+   and no words run on in one row. Then the IGTV videos and reels, each beside its title (LISTS.igv). */
+function bPosts(J){const okp=id=>IMG.has(+id.slice(1))&&!gone[id],okv=v=>!!recById[v.id]&&!gone[v.id]&&!gone[v.id+'.0000'];let h='';
+  const P=(J.posts||[]).map(p=>({t:p.t,cap:p.cap||'',song:p.song,pics:(p.pics||[]).filter(okp)})).filter(p=>p.pics.length);
+  if(P.length){LISTS.igp=P.flatMap(p=>p.pics);
+    h+='<div class="jhd"><h3>Posts</h3><span class="note">'+fmt(LISTS.igp.length)+' pictures in '+fmt(P.length)+' posts</span></div><p class="note vlead">The pictures of one post stand together, in his order, under the words he gave them.</p><div id="igp">'
+      +byDay(P,p=>dkey(Date.parse(p.t))).map(([k,D])=>{const G=[];for(const p of D){const alone=!p.cap&&p.pics.length==1,g=G[G.length-1];if(alone&&g&&g.run)g.pics.push(p.pics[0]);else G.push({cap:p.cap,pics:p.pics.slice(),run:alone})}
+        return dayHead(k,D.reduce((n,p)=>n+p.pics.length,0),'picture')+G.map(g=>'<div class="igpost">'+(g.cap?'<p class="igcap"><q>'+esc(g.cap)+'</q></p>':'')+'<div class="jg">'+g.pics.map(id=>jTile(+id.slice(1),'igp')).join('')+'</div></div>').join('')}).join('')+'</div>'}
+  const V=(J.videos||[]).filter(okv);
+  if(V.length){LISTS.igv=V.map(v=>v.id+'.0000');const sd=ms=>{const d=new Date(ms+36e5);return WDAY[d.getUTCDay()].slice(0,3)+' '+d.getUTCDate()+' '+MONTH[d.getUTCMonth()].slice(0,3)};
+    h+='<div class="jhd"><h3>IGTV videos and reels</h3><span class="note">'+fmt(V.length)+' videos</span></div><p class="note vlead">The longer videos he posted, each beside the title he gave it.</p><div id="igv">'
+      +V.map(v=>{const r=recById[v.id],ms=Date.parse(v.t),fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;
+        return'<div class="igv"><button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(v.id)+'.0000" data-list="igv" aria-label="'+(v.as=='reel'?'Reel':'IGTV video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec,r.sec>=3600)+'</span></button><div><span class="note">'+sd(ms)+' · '+prague(ms).slice(11)+' · '+(v.as=='reel'?'reel':'IGTV')+(r.audio===false?' · no sound':'')+'</span>'+(v.cap?'<p class="igcap"><q>'+esc(v.cap)+'</q></p>':'')+'</div></div>'}).join('')+'</div>'}
   return h}
 $('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-igplay]'),j=e.target.closest('[data-jday]'),m=e.target.closest('[data-jmore]'),g=e.target.closest('[data-igmore]');
   if(b){const t=$('#'+b.dataset.igplay+' [data-id]');if(t)t.click();return}
