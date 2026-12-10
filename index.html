@@ -56,7 +56,7 @@ try{if(localStorage.getItem('abe-in')||/[?&]exhibit\b/.test(location.search))doc
 --t-label:11px;--t-note:13px;--t-small:15px;--t-body:16px;--t-quote:19px;--t-head:22px;--t-line:clamp(19px,1.7vw,26px);--t-title:clamp(26px,3.4vw,40px);--t-display:clamp(30px,5vw,54px);
 --soft:#cfcbc2;--machine:#8a8f9c;--edge-2:#3a3a41;--wall-hi:#f3d869;--on-wall:#151204;--scrim:#0009;--scrim-2:#000c;
 --r-pic:4px;--r-card:8px;--r-sheet:14px;--r-pill:999px;--fast:150ms;--slow:700ms;
---z-on:2;--z-on-2:3;--z-dock:12;--z-lift:15;--z-ruler:16;--z-tip:17;--z-bar:20;--z-room:50;--z-full:60;--z-intro:100;--z-skip:200;
+--z-on:2;--z-on-2:3;--z-stick:11;--z-dock:12;--z-lift:15;--z-ruler:16;--z-tip:17;--z-bar:20;--z-room:50;--z-full:60;--z-intro:100;--z-skip:200;
 /* the rest of the colours, named (20 Nov 2026): the ground of the butterfly; a second hairline; the border of what is pressed and
    the quieter one of a hover; yellow at its darkest; white that is not there yet; a faint lift; what is written on a picture */
 --pit:#060607;--line-2:#2a2a30;--rim:#fff8;--rim-2:#fff5;--wall-dim:#1d1a0c;--clear:#fff0;--tint:#ffffff0d;--on-pic:#fffc}
@@ -390,7 +390,7 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 #bday{margin:20px 0 6px;padding:16px 0 4px;border-top:1px solid var(--line);scroll-margin-top:calc(var(--bar) + 84px);min-width:0}
 .bdh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .bdh h3{font:400 var(--t-title)/1.1 var(--serif);margin:0 6px;letter-spacing:0;text-transform:none;color:var(--ink)}
-@media(min-width:1100px){.bsplit{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:34px;align-items:start}.bleft{position:sticky;top:calc(var(--bar) + 84px)}.bsplit #bday{margin-top:8px;padding-top:0;border-top:0}}
+@media(min-width:1100px){.bsplit{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:34px;align-items:start}.bleft{position:sticky;top:calc(var(--bar) + 84px + var(--stk,0px));transition:top .16s ease-out}.bsplit #bday{margin-top:8px;padding-top:0;border-top:0}}
 /* a day as its twenty-four hours */
 #bband{position:relative;height:96px;border:1px solid var(--line);border-radius:var(--r-pic);background:var(--panel) repeating-linear-gradient(90deg,var(--line-2) 0 1px,transparent 1px calc(100%/24));overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #bband .seg{position:absolute;top:0;height:72px;display:flex;border-left:2px solid var(--wall);border-bottom:2px solid var(--wall);min-width:3px;background:var(--wall-dim)}
@@ -437,6 +437,21 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 .igmore{margin:10px 0 0}.igmore .btn{color:var(--wall)}
 .igcap{margin:2px 0 8px;max-width:80ch;color:var(--soft);font:var(--t-note)/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.igcap q{quotes:none;margin-right:14px}.igcap q::before,.igcap q::after{content:""}body:not(.raw) .igcap{display:none}
 .djump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}.djump em{font-style:normal;color:var(--dim)}
+/* Browse's parts at hand. Far down a long page the way to another part, or to another day, is a long way up. When the page is
+   turned back up, a layer comes out under the top bar (and under the small bar of the stage); it goes when the page goes down
+   again, when nothing in it is chosen for a few seconds, and when the rows it repeats are back in sight. Where a part has days
+   (#bsd), the days come first, led by the name of the part; the parts (#bsk) follow when the page goes on up, or at a press on
+   that name. A narrow screen shows one row at a time, never two. */
+#bstick{position:fixed;left:0;right:0;top:var(--stt,var(--bar));z-index:var(--z-stick);background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 10px 22px var(--scrim-2);transform:translateY(-100%);visibility:hidden;transition:transform .16s ease-out,visibility 0s .16s}
+#bstick.on{transform:none;visibility:visible;transition:transform .16s ease-out}
+@media (prefers-reduced-motion:reduce){#bstick,#bstick.on,.bleft,#dtoc{transition:none}}
+#bstick>div{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;padding:7px 16px;white-space:nowrap}#bstick>div::-webkit-scrollbar{display:none}
+#bstick>div:not(.end){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+#bstick .btn,#bstick .lk{flex:none}#bstick .lk{min-height:30px;padding:0 3px;margin-right:8px}#bstick .lk em{font-style:normal;color:var(--dim)}
+#bstick .lk.on{color:#fff;font-weight:600;text-decoration:none}#bstick [data-up],#bstick [data-dn]{position:sticky;left:0;z-index:1;background:var(--bg);box-shadow:-16px 0 0 var(--bg),10px 0 6px 4px var(--bg);margin-right:10px}#bstick i{font-style:normal;margin-left:5px}
+#bstick>#bsd{display:none}#bstick.hasd>#bsd{display:flex}#bstick.hasd:not(.l2) #bsk{display:none}
+#bstick.hasd.l2 #bsd [data-up]{display:none}#bstick [data-dn]{display:none}
+#bstick.hasd.l2 #bsd{padding-top:0}
 #bln .jhd{margin-top:26px}
 .vt{height:178px;aspect-ratio:9/16;border:0;padding:0;cursor:pointer;border-radius:var(--r-pic)}.vt.scr{aspect-ratio:16/10}
 .vt .vd{position:absolute;right:5px;bottom:5px;font:600 var(--t-label)/1 system-ui,sans-serif;color:#fff;background:var(--scrim-2);padding:3px 5px;border-radius:var(--r-pic)}
@@ -448,7 +463,7 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 .ln q{quotes:none;font:400 var(--t-quote)/1.3 var(--serif);color:var(--ink);overflow-wrap:anywhere}.ln:hover q,.ln.cur q{color:var(--wall)}
 /* the document: its headings beside its pictures */
 .dsplit{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr);gap:30px;align-items:start}
-#dtoc{position:sticky;top:calc(var(--bar) + 84px);max-height:calc(100vh - var(--bar) - 104px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent;padding-right:6px}
+#dtoc{position:sticky;top:calc(var(--bar) + 84px + var(--stk,0px));transition:top .16s ease-out;max-height:calc(100vh - var(--bar) - 104px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent;padding-right:6px}
 #dtocb{display:none}
 #dtocl button{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;background:none;border:0;padding:5px 0;text-align:left;cursor:pointer;color:var(--soft);font:var(--t-note)/1.3 system-ui,sans-serif}
 #dtocl button:hover{color:#fff}#dtocl button.cur{color:var(--wall)}
@@ -628,6 +643,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);bor
   .tgrid,.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))} /* minmax(0,…): a tile whose label is wider than half a small screen must not push the grid out of it */
   .doors{grid-template-columns:1fr}.bd{aspect-ratio:1;min-height:40px}.bd b{left:4px;top:4px;font-size:var(--t-note)}.bd em{right:3px;top:4px;font-size:var(--t-label)}#bcal{gap:3px}
   #bkinds{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px 4px;scrollbar-width:none}#bkinds .btn{flex:none}
+  #bstick>div{padding:6px 12px}#bstick .lk{min-height:36px}#bstick.hasd.l2>#bsd{display:none}#bstick.hasd.l2 [data-dn]{display:inline-block}
   /* the row of chips goes on past the edge: its last chip in sight fades, until the row has been scrolled to its end */
   #bkinds:not(.end){-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
   .hr{grid-template-columns:1fr;padding-top:12px}.hr>b{font-size:var(--t-head);margin-bottom:2px}.hrow .tile{flex-basis:124px}
@@ -864,6 +880,7 @@ body.mini .ov,body.exhibit .ov{display:none}
   <div id="views">
     <section id="v-browse">
       <div class="chips" id="bkinds"></div>
+      <nav id="bstick" aria-label="Browse, at hand" inert><div id="bsk"></div><div id="bsd"></div></nav>
       <div id="bhead" class="meta"></div>
       <div><button class="btn sm" id="bearlier" hidden style="margin-top:10px">↑ Earlier</button></div>
       <div id="bbody"></div>
@@ -2032,6 +2049,50 @@ function jTile(n,list){const id=mid5(n),m=(imgIdx&&imgIdx[n])||[],ar=clamp((m[0]
 $('#bkinds').innerHTML=KINDS.map(([k,g,l])=>'<button class="btn sm" aria-pressed="false" data-k="'+k+'" data-g="'+g+'">'+l+'</button>').join('');
 {const k=$('#bkinds'),kEnd=()=>k.classList.toggle('end',k.scrollLeft+k.clientWidth>=k.scrollWidth-2);k.addEventListener('scroll',kEnd,{passive:true});addEventListener('resize',kEnd);new ResizeObserver(kEnd).observe(k)}
 $('#bkinds').onclick=e=>{const b=e.target.closest('button');if(b){bSet(b.dataset.k,b.dataset.g);if(scrollY>dockTh())scrollTo(0,Math.max(0,$('#views').getBoundingClientRect().top+scrollY-90))}};
+/* Browse's parts at hand (the layer #bstick; what it is for stands beside its styles). Decided by the page's own movement:
+   24 points up brings it out, if the row it repeats has left the screen; 8 points down, or four seconds with nothing chosen
+   and no hand on it, send it away. A move the page made itself (a jump to a day, a step back in the history) brings nothing. */
+{const st=$('#bstick'),sk=$('#bsk'),sd=$('#bsd'),root=document.documentElement;let on=false,lvl=1,days=false,ly=Math.max(0,scrollY),up=0,dn=0,upOn=0,quiet=0,idle=0,held=false,sig='',day='',raf=0;
+  const head=()=>Math.max($('#bar').getBoundingClientRect().bottom,mini?pin.getBoundingClientRect().bottom:0);
+  const place=()=>{root.style.setProperty('--stt',Math.round(head())+'px')};
+  const src=()=>days&&lvl==1?$('#bbody .djump'):$('#bkinds'); /* the row in the page that the layer repeats just now */
+  const away=()=>{const el=src();return!!el&&el.getBoundingClientRect().bottom<head()}; /* gone under the bars; once its foot is out again, the layer in front of it goes and the row itself is there */
+  const can=()=>view=='browse'&&!EX&&!full&&!drawing&&!BC.contains('peek')&&B.kind;
+  const ends=()=>{for(const r of[sk,sd])r.classList.toggle('end',r.scrollLeft+r.clientWidth>=r.scrollWidth-2)};
+  const arm=()=>{clearTimeout(idle);if(on&&!held)idle=setTimeout(()=>{if(!held&&!st.contains(document.activeElement))hide()},4000)};
+  const set=()=>{st.classList.toggle('l2',lvl==2);st.classList.toggle('hasd',days);root.style.setProperty('--stk',st.offsetHeight+'px');ends()};
+  function build(){const d=$('#bbody .djump'),name=(KINDS.find(([k,g])=>k==B.kind&&g==B.grp)||[])[2]||'Browse';days=!!d&&B.kind=='pics';sig=B.kind+'/'+B.grp;day='';
+    sk.innerHTML='<button class="btn sm" data-dn aria-label="Back to the days of '+esc(name)+'">‹ Days</button>'+KINDS.map(([k,g,l])=>{const o=k==B.kind&&g==B.grp;return'<button class="btn sm'+(o?' on':'')+'" aria-pressed="'+o+'" data-k="'+k+'" data-g="'+g+'">'+l+'</button>'}).join('');
+    sd.innerHTML=days?'<button class="btn sm on" data-up aria-label="'+esc(name)+'. Show the other parts of Browse">'+esc(name)+'<i aria-hidden="true">▾</i></button>'+[...d.querySelectorAll('[data-jday]')].map(b=>'<button class="lk" data-jday="'+esc(b.dataset.jday)+'">'+b.innerHTML+'</button>').join(''):''}
+  /* the day the page stands in is marked, and brought into sight in its row */
+  function spy(){if(!on||!days)return;const y=head()+st.offsetHeight+60;let k='';for(const el of $$('#bjg .jdy')){if(el.getBoundingClientRect().top>y)break;k=el.id.slice(3)}
+    if(k==day)return;day=k;for(const b of sd.querySelectorAll('[data-jday]')){const o=b.dataset.jday==k;b.classList.toggle('on',o);if(o){b.setAttribute('aria-current','true');const lead=sd.firstElementChild;sd.scrollLeft=Math.max(0,b.offsetLeft-(lead&&lead.offsetWidth?lead.offsetWidth+44:24))}else b.removeAttribute('aria-current')}ends()}
+  function show(){build();lvl=1;place();set();on=true;upOn=up;st.inert=false;st.classList.add('on');for(const r of[sk,sd])r.scrollLeft=0;const o=sk.querySelector('.btn.on[data-k]');if(o)sk.scrollLeft=Math.max(0,o.offsetLeft-60);spy();ends();arm()}
+  function hide(){if(st.contains(document.activeElement))document.activeElement.blur();on=false;held=false;up=0;dn=0;clearTimeout(idle);st.classList.remove('on');st.inert=true;root.style.setProperty('--stk','0px')}
+  function level(n){lvl=n;set();if(n==2){const o=sk.querySelector('.btn.on[data-k]'),bk=sk.firstElementChild;sk.scrollLeft=o?Math.max(0,o.offsetLeft-(bk.offsetWidth?bk.offsetWidth+40:60)):0;ends()}arm()}
+  addEventListener('scroll',()=>{const y=Math.max(0,scrollY),d=y-ly;ly=y;
+    if(!can()||sig&&on&&sig!=B.kind+'/'+B.grp){if(on)hide();up=dn=0;return}
+    if(performance.now()<quiet||hBusy||hScr){up=dn=0;return}
+    if(d>0){up=0;dn+=d;if(on&&dn>8)hide();return}
+    if(d<0){dn=0;up-=d;
+      if(!on){if(up>24&&away())show();return}
+      if(!away()){hide();return}
+      place();if(lvl==1&&days&&up-upOn>Math.max(160,innerHeight*.3))level(2);arm();
+      if(!raf)raf=requestAnimationFrame(()=>{raf=0;spy()})}},{passive:true});
+  addEventListener('resize',()=>{if(on){place();set()}});
+  for(const r of[sk,sd]){r.addEventListener('scroll',()=>{ends();arm()},{passive:true});
+    /* a mouse has no sideways wheel: over a row that goes on past the edge, the wheel moves the row, until the row is at its end */
+    r.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=r.scrollWidth-r.clientWidth,to=clamp(r.scrollLeft+e.deltaY,0,max);if(max<2||to==r.scrollLeft)return;e.preventDefault();r.scrollLeft=to},{passive:false})}
+  st.addEventListener('pointerenter',e=>{if(e.pointerType=='mouse'){held=true;clearTimeout(idle)}});st.addEventListener('pointerleave',()=>{held=false;arm()});
+  st.addEventListener('pointerdown',arm);st.addEventListener('focusin',()=>clearTimeout(idle));st.addEventListener('focusout',arm);
+  st.addEventListener('keydown',e=>{if(e.key=='Escape')hide()});
+  document.addEventListener('click',e=>{if(on&&!st.contains(e.target))hide()},true); /* a press on the page itself (a tile opens the stage over it) is not a choice in the layer */
+  st.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.up!=null){level(2);const o=sk.querySelector('.btn.on[data-k]');if(o&&st.contains(document.activeElement))o.focus({preventScroll:true});return}
+    if(b.dataset.dn!=null){level(1);return}
+    quiet=performance.now()+600;hide();
+    if(b.dataset.jday){const el=document.getElementById('jd-'+b.dataset.jday);if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(wide.matches?150:130)));return}
+    bSet(b.dataset.k,b.dataset.g);scrollTo(0,Math.max(0,$('#views').getBoundingClientRect().top+scrollY-90))}}
 async function bInit(){if(B.want){const[k,g='']=B.want.split('/');B.want='';B.ready=true;return bSet(k,g)}if(B.ready){if(B.kind=='pics'&&B.grp!='#'&&cur&&isImg(cur))bJump(+cur.slice(1));bWin();return}B.ready=true;await bSet('days','')}
 let bTok=0;
 async function bSet(kind,grp,list,title){

@@ -2,7 +2,7 @@
 
 One page, no build step, no font files, no pictures of its own except the work's. Character comes from scale, from two colours that mean something, and from three drawn objects: the butterfly, the ruler and, where a recording is sound alone, its waveform.
 
-Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 10 December 2026 (Amendment 22); if you change a token, change its row here in the same commit.
+Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 10 December 2026 (Amendment 23); if you change a token, change its row here in the same commit.
 
 ## Colour (every colour has one job)
 
@@ -48,7 +48,7 @@ The caption on the stage is never cut without a sign: while something plays, its
 
 Space in steps of 4 (4, 8, 12, 16, 24, 32, 44). The content is at most 1,240 px wide, 16 px from the edge (12 on phones); the marks, which are read, keep to 820. Radii: `--r-pic` 4 (a picture), `--r-card` 8, `--r-sheet` 14, `--r-pill` 999 (anything pressed). No shadow lifts anything; the only shadows are the dark under a bar that lies over the page.
 
-Layers have names, never numbers: `--z-on` 2 and `--z-on-2` 3 (what lies on the picture), `--z-dock` 12 (the small bar), `--z-lift` 15 (the words and controls above the large ruler), `--z-ruler` 16, `--z-tip` 17, `--z-bar` 20, `--z-room` 50 (the butterfly in a room), `--z-full` 60, `--z-intro` 100, `--z-skip` 200.
+Layers have names, never numbers: `--z-on` 2 and `--z-on-2` 3 (what lies on the picture), `--z-stick` 11 (Browse's parts at hand, which come out from under the small bar), `--z-dock` 12 (the small bar), `--z-lift` 15 (the words and controls above the large ruler), `--z-ruler` 16, `--z-tip` 17, `--z-bar` 20, `--z-room` 50 (the butterfly in a room), `--z-full` 60, `--z-intro` 100, `--z-skip` 200.
 
 Motion: `--fast` 150 ms for a state and for the change of a view, `--slow` 700 ms for a picture; the introduction keeps .9 s. Words of a caption arrive one by one, as they did in 2021: that is the one animation that belongs to the work. Everything stops under `prefers-reduced-motion`.
 

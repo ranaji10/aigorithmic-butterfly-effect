@@ -278,3 +278,11 @@ Made by the author's direction, after he had looked at the morning's changes on 
 - **Drawing on a phone (Amendments 9 and 11; 9 December).** On a small screen the pen takes the whole screen for the picture, with only the row of the drawing's own actions under it, and gives the page back when it is put down. It still takes a press to send.
 - **Where the short videos lie (section 5).** The archive's site had grown past what its host will reliably put online: on this afternoon three attempts in a row failed. By the author's word the phone videos, the shorter recordings of the phone's screen and the older story clips, 153 small files, now lie beside the clips of the Instagram stories on a branch of the archive repository of their own, and the page fetches them from there. They are the same files; nothing was removed, and the full-length originals are at the Internet Archive as before.
 - **People (section 5).** The author said who is in the stories released this morning: Mario in one more picture, Tijana in a picture, Rajarshi and Gaurav each in a story that moves. Gaurav is a new first name in People, named by the author. Where he said that it is himself, or nobody, nothing was tagged.
+
+## Amendment 23, 10 December 2026 (evening)
+
+Made by the author's direction, without the 30 days of section 9, and recorded for the same reason as Amendments 1 to 22. The second steward may object under section 9. It changes nothing in section 2.
+
+- **Browse's parts at hand.** Far down a long part of Browse, the way to another part was a long way back up. When the page is turned back up, the row of parts comes out under the top of the screen; it goes when the page goes down again, and when nothing in it is chosen for a few seconds.
+- **Days first.** In the camera roll and the screenshots the days come out first, led by the name of the part and with the day one is in marked; the other parts follow when the page goes on up, or at a press on that name. A phone shows one row at a time, never two.
+- Nothing was added to the work and nothing removed; these are ways of moving in it.
