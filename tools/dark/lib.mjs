@@ -83,11 +83,12 @@ const INIT = dev => {
 };
 
 let browser = null;
-export async function open(profile, { hash = '', query = '', raw = true, sound = true, intro = false, clock = false, viewport = { width: 390, height: 844 } } = {}) {
+export async function open(profile, { hash = '', query = '', raw = true, sound = true, intro = false, clock = false, viewport = { width: 390, height: 844 }, routes = null } = {}) {
   if (!browser) browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--mute-audio', '--disable-background-networking', '--disable-component-update', '--no-first-run'] });
   const mobile = profile != 'desktop';
   const ctx = await browser.newContext(mobile ? { viewport, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
   await ctx.route(u => !/^http:\/\/localhost[:/]/.test(u.href) && !/^(data|blob):/.test(u.href), r => r.abort());
+  if (routes) await routes(ctx); /* a scenario's own answers for some addresses (a late or missing file); set after the rule above, so they are asked first */
   await ctx.addInitScript(INIT, PROFILES[profile]);
   await ctx.addInitScript(([raw, sound, intro]) => { try { if (!intro) { localStorage.setItem('abe-in', '1'); localStorage.setItem('abe-hint', '1'); localStorage.setItem('abe-rkey', '1') } localStorage.setItem('abe-raw', JSON.stringify(raw)); localStorage.setItem('abe-sound', JSON.stringify(sound)) } catch (e) { } }, [raw, sound, intro]);
   const page = await ctx.newPage(); const errors = [];

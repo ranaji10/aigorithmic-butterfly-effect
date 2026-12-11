@@ -1442,8 +1442,9 @@ clip.addEventListener('loadedmetadata',()=>{const r=ownClip();if(r&&clip.duratio
    inside a request for removal that the visitor sends, and then only for the one recording asked about. */
 const SEEN={};try{const o=JSON.parse(sessionStorage.getItem('abe-seen')||'{}');for(const k in o)if(/^r\d{3}$/.test(k)&&Array.isArray(o[k]))SEEN[k]=new Set(o[k].filter(Number.isInteger))}catch(e){}
 let seenT=0;
-function seenArm(id){clearTimeout(seenT);if(!isMin(id)||EX)return;seenT=setTimeout(()=>{if(cur!=id)return;const r=id.slice(0,4),m=+id.slice(5),S=SEEN[r]||(SEEN[r]=new Set());if(S.has(m))return;S.add(m);
-  try{const o={};for(const k in SEEN)o[k]=[...SEEN[k]];sessionStorage.setItem('abe-seen',JSON.stringify(o))}catch(e){}},1500)}
+const seenPut=(r,m)=>{if(EX)return;const S=SEEN[r]||(SEEN[r]=new Set());if(S.has(m))return;S.add(m);
+  try{const o={};for(const k in SEEN)o[k]=[...SEEN[k]];sessionStorage.setItem('abe-seen',JSON.stringify(o))}catch(e){}};
+function seenArm(id){clearTimeout(seenT);if(!isMin(id)||EX)return;seenT=setTimeout(()=>{if(cur==id)seenPut(id.slice(0,4),+id.slice(5))},1500)}
 /* what is on the stage, and the list it belongs to */
 let showing=0,ctx={kind:'lines'};
 const lineIds=Object.keys(N).filter(k=>!N[k].removed&&(N[k].at=='2021'||N[k].text)).sort((a,b)=>(N[a].shot||1e9)-(N[b].shot||1e9)||(a<b?-1:1));
@@ -1519,7 +1520,9 @@ async function pickLanding(){
   const r=Math.random();
   try{
     if(r<.3){await soon(needRecs());const c=any((recs||[]).filter(x=>x.kind=='call'&&x.lines));
-      if(c){const v=await soon(voice(c.id)),S=v&&v.segs||[];for(let k=0;k<12&&S.length;k++){const s=any(S),m=Math.floor(s[0]/60),id=c.id+'.'+pad(m,4);if((s[2]||'').trim()&&m<c.min&&!gone[id])return id}}}
+      if(c){const v=await soon(voice(c.id)),S=v&&v.segs||[];for(let k=0;k<12&&S.length;k++){const s=any(S),m=Math.floor(s[0]/60),id=c.id+'.'+pad(m,4);if((s[2]||'').trim()&&m<c.min&&!gone[id]){
+          const j=S.findIndex(g=>g[0]>=m*60);let q=j;while(q>0&&q<S.length&&S[q][0]<(m+1)*60&&!sentOver(S,q-1))q++; /* play begins at the first sentence that begins in this minute, not in the middle of one */
+          seekAt={id,sec:(q<S.length&&S[q][0]<(m+1)*60?S[q]:S[j])[0]};return id}}}}
     else if(r<.75){const snd=await soon(needSound()),L=snd&&snd.at?IMGS.filter(n=>snd.at[n]&&!dark(n)):[];if(L.length)return'm'+pad(any(L),5)}
   }catch(e){}
   return line()}
@@ -1533,6 +1536,25 @@ async function pickLanding(){
    and a reload begins again. The first thing the visitor chooses (a tile, Previous or Next, the ruler, the scrubber, a link)
    ends it, and play follows that list as before; "Somewhere else" and the way in from About begin it again. */
 let drift=false;const DR={seen:new Set(),days:[],recs:[],last:'',pool:null},DRIFT_REC=60,DRIFT_CLIP=180;
+/* A sentence that is being said is heard to its end (Amendment 16; made to hold on 11 December 2026). What was heard of a recording
+   (r/<id>/voice.json) comes in pieces of a few seconds, and a piece is not a sentence: one in three ends without a full stop and is
+   carried on by the next, and the words on a screenshot stop where the caption stood when it was taken. So a sentence ends where a
+   piece ends in . ? or !, or where nothing is said for HUSH seconds after it. Whatever plays a stretch of a recording asks sentEnd()
+   when the stretch is over: a minute of the wander, of a theme or of a list (SENT_REC seconds more at most), a screenshot or a line
+   of 2021 with its moment of sound (SENT_SHOT). Their sound also begins where the sentence began, if that was no more than SENT_LEAD
+   seconds before the first word of the caption (sentStart). The machine mishears and sets its stops by ear: this is as near as it gets. */
+const SENT=/[.?!\u2026\u0964]["'\u201d\u2019)\]]*\s*$/,HUSH=.8,SENT_REC=20,SENT_SHOT=12,SENT_LEAD=6;
+const sentOver=(S,i)=>{const g=S[i],n=S[i+1];return!n||n[0]-g[1]>=HUSH||SENT.test(g[2]||'')};
+/* the second at which what is being said at second t is over: the end of its sentence if that comes within `cap` seconds, else the
+   last end of a piece before then, else t+cap. 0: nothing is being said at t (nobody speaks, or a sentence has just ended). */
+function sentEnd(S,t,cap){
+  let i=S.findIndex(g=>g[1]>t);if(i<0)return 0;
+  if(S[i][0]>t&&(S[i][0]-t>=HUSH||!i||sentOver(S,i-1)))return 0;
+  let last=0;
+  for(;i<S.length&&S[i][1]<=t+cap;i++){last=S[i][1];if(sentOver(S,i))return last+.3}
+  return last?last+.3:t+cap}
+/* the second at which the sentence that piece i belongs to began, looking back no further than second `floor` */
+function sentStart(S,i,floor){while(i>0&&S[i-1][0]>=floor&&!sentOver(S,i-1))i--;return S[i][0]}
 const isDark=n=>{const c=n<=DOCN&&atlasCols&&atlasCols[n-1];return!!c&&(c[0]+c[1]+c[2])/3<24};
 async function wander(){
   const soon=p=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),1500))]),any=L=>L[Math.floor(Math.random()*L.length)];
@@ -1547,8 +1569,8 @@ async function wander(){
   const fresh=(L,idOf,dayOf)=>{const U=L.filter(x=>unseen(idOf(x)));if(!U.length)return null;const D=U.filter(x=>newDay(dayOf(x)));return any(D.length?D:U)};
   /* of a recording: a sentence somebody said, and where it stands */
   const said=async r=>{const v=await soon(voice(r.id)),S=v&&v.segs||[];let got=null;
-    for(let k=0;k<24&&S.length;k++){const g=any(S),m=Math.floor(g[0]/60),id=r.id+'.'+pad(m,4);if((g[2]||'').trim().length<12||m>=r.min||!unseen(id))continue;
-      const d=r.t0?dkey(r.t0+g[0]*1e3):'';if(newDay(d)||k>11){got={id,day:d,sec:g[0]};break}}
+    for(let k=0;k<24&&S.length;k++){const j=Math.floor(Math.random()*S.length),g=S[j],m=Math.floor(g[0]/60),id=r.id+'.'+pad(m,4);if((g[2]||'').trim().length<12||m>=r.min||!unseen(id))continue;
+      const d=r.t0?dkey(r.t0+g[0]*1e3):'';if(newDay(d)||k>11){got={id,day:d,sec:sentStart(S,j,Math.max(m*60,g[0]-10))};break}} /* from where its sentence began, within the same minute */
     return got};
   const kinds={
     shot:async()=>{const n=fresh(pl.shot,mid5,n=>dkey(shotMs(n)));return n?{id:mid5(n),day:dkey(shotMs(n))}:null},
@@ -1669,11 +1691,21 @@ function slideOne(my){
 async function playShot(my,e,done,timed){
   const live=()=>my==slideTok&&playing&&playMode=='slide';
   const[rid,t0,t1,an]=e;await needRecs();if(!live())return;
-  const r=recById[rid],from=Math.max(0,t0-.6),until=t1+.6;if(!r||gone[rid]||gone[rid+'.'+pad(Math.floor(t0/60),4)]||!hasAudio(r,from))return timed();
-  let chunk=Math.floor(from/600);
-  if(!(await loadChunk(rid,chunk)))return live()&&timed();if(!live())return;
+  const r=recById[rid];let from=Math.max(0,t0-.6),until=t1+.6;if(!r||gone[rid]||gone[rid+'.'+pad(Math.floor(t0/60),4)]||!hasAudio(r,from))return timed();
+  let chunk=Math.floor(from/600),shown=0,over=false,turning=false;
+  /* the words on the picture begin and end where the caption stood, mostly inside a sentence: the sound begins where that sentence
+     began and goes on to its end (see sentEnd). What was heard of the recording gets a second and a half to come; if it comes
+     later, the end is still set by it. Never into a minute that is not shown. */
+  const fit=(v,lead)=>{const S=v&&v.segs;if(over||!S||!S.length)return;
+    if(lead){const i=S.findIndex(g=>g[0]<=t0&&g[1]>t0);if(i>=0&&t0-S[i][0]<=SENT_LEAD){const a=Math.max(0,sentStart(S,i,t0-SENT_LEAD)-.3);if(a<from&&hasAudio(r,a))from=a}}
+    let z=sentEnd(S,t1+.3,SENT_SHOT);if(!z)return;const mb=(Math.floor(t1/60)+1)*60;if(z>mb&&gone[rid+'.'+pad(mb/60,4)])z=mb;until=Math.max(until,Math.min(z,r.sec))};
+  const vp=voice(rid).catch(()=>null),cp=loadChunk(rid,chunk),v=await Promise.race([vp,wait(1500).then(()=>null)]);
+  let ok=await cp;if(!live())return;
+  if(v)fit(v,true);else vp.then(v=>{if(live())fit(v,false)});
+  if(Math.floor(from/600)!=chunk){chunk=Math.floor(from/600);ok=await loadChunk(rid,chunk);if(!live())return}
+  if(!ok)return timed();
   const sync=!!(an&&tick.ws.length);if(sync)say(tick.text,tick.small,true); /* the words wait, and come as they are said */
-  const ws=tick.ws;let shown=0,over=false,turning=false;
+  const ws=tick.ws;
   const reveal=k=>{k=Math.min(k,ws.length);const was=shown;while(shown<k)ws[shown++].classList.add('on');if(shown>was)lineSee(ws[shown-1])};
   const reached=t=>{ /* how many words the caption has got to at second t of the recording */
     if(t<=an[0][1])return 0;
@@ -1692,7 +1724,7 @@ async function playShot(my,e,done,timed){
     const pos=chunk*600+audio.currentTime;
     if(sync)reveal(Math.ceil(reached(pos+.2)));
     if(pos>=until)return end();
-    if(until-pos<.4)audio.volume=Math.max(.05,(until-pos)/.4); /* out softly, not cut */
+    audio.volume=until-pos<.4?Math.max(.05,(until-pos)/.4):1; /* out softly, not cut (and up again if the end was set later meanwhile) */
     if(audio.ended){ /* the words run over the end of a ten-minute piece: the next piece carries on */
       if((chunk+1)*600>=until||!hasAudio(r,(chunk+1)*600))return end();
       turning=true;chunk++;loadChunk(rid,chunk).then(ok=>{if(!live())return;if(!ok)return end();try{audio.currentTime=0}catch(x){}audio.play().then(()=>{turning=false}).catch(end)})}
@@ -1773,11 +1805,13 @@ async function startRec(sec,bound){
     loading=false;silentAt=Date.now();silentFrom=playPos;paintSound()};
   const nextRec=()=>{const i=recOrder.findIndex(x=>x.id==rid),nx=recOrder[i+1];halt();vidPaused=false;if(nx)show(nx.id+'.0000',{keep:1}).then(()=>{if(playing)playCur()});else stopPlay()};
   const finish=()=>{if(bound){vidPaused=false;advance()}else nextRec()};
-  let letEnd=false;
-  const over=()=>{ /* the minute asked for is over. If the list carries straight on into the next minute, so do we. */
-    if(drift&&!letEnd){letEnd=true;const g=v.segs.find(g=>g[0]<=end&&g[1]>end);if(g&&g[1]-end<12&&g[1]<r.sec-1){end=g[1]+.3;return false}} /* left to itself, a sentence that is being said is heard to its end */
+  let letEnd=false,hold=!!bound&&sec>=bound; /* hold: the last sentence is being heard, and the stage stays on the thing it belongs to (a list goes on from there) */
+  const over=()=>{ /* the stretch asked for is over. If the list carries straight on into the next minute, so do we. */
     const L=ctxList()||[],i=listAt(L,cur),nx=i>=0?L[i+1]:null;
-    if(nx&&nx==rid+'.'+pad(Math.floor(end/60),4)&&end<r.sec-1){end=Math.min(r.sec,end+60);return false}
+    if(!hold&&nx&&nx==rid+'.'+pad(Math.floor(end/60),4)&&end<r.sec-1){end=Math.min(r.sec,end+60);return false}
+    if(!letEnd&&(audioLive||vidLive)){letEnd=true; /* a sentence that is being said is heard to its end (sentEnd): left to itself, and in a theme or a list; never into a minute that is not shown */
+      let z=sentEnd(v.segs,end,SENT_REC);const mb=(Math.floor((end-.01)/60)+1)*60;if(z>mb&&gone[rid+'.'+pad(mb/60,4)])z=mb;
+      if(z>playPos+.1){end=Math.min(z,r.sec);hold=true;return false}}
     finish();return true};
   audio.onended=()=>{if(tok!=recTok||!playing||vidLive===true)return;playPos=(Math.floor(playPos/600)+1)*600;if(playPos>=r.sec)return finish();go()};
   recFallback=()=>{if(tok==recTok&&playing)go()};recEnd=()=>{if(tok==recTok&&playing)finish()};
@@ -1803,7 +1837,8 @@ async function startRec(sec,bound){
     let m=Math.floor(playPos/60);
     if(m!=lastMin&&gone[rid+'.'+pad(m,4)]){while(m<r.min&&gone[rid+'.'+pad(m,4)])m++;if(m>=r.min)return finish();playPos=m*60;if(end)end=Math.max(end,playPos+60);
       if(vidLive===true){try{clip.currentTime=playPos}catch(e){}}else{clearInterval(recT);audioLive=false;quiet();audio.pause();const b=end;show(rid+'.'+pad(m,4),{keep:1,fromPlay:1}).then(()=>{if(tok==recTok&&playing)startRec(m*60,b)});return}}
-    if(m!=lastMin){lastMin=m;const id=rid+'.'+pad(m,4);if(id!=cur)show(id,{keep:1,fromPlay:1})}
+    if(m!=lastMin){lastMin=m;const id=rid+'.'+pad(m,4);if(id!=cur&&!hold)show(id,{keep:1,fromPlay:1})}
+    if(hold&&playPos-m*60>=1.5&&rid+'.'+pad(m,4)!=cur)seenPut(rid,m); /* the end of a sentence heard from the minute after the one on the stage: that minute was before the visitor too (Amendment 13) */
     if(!scrubbing){$('#scrub').value=Math.floor(playPos);$('#stime').textContent=stime(playPos,r)}
     if(calmMotion.matches&&waveOf(cur))render();
     if(audioLive||vidLive){let s=null;for(let i=v._i||0;i<v.segs.length;i++){const g=v.segs[i];if(g[0]>playPos)break;if(g[1]>=playPos-1.5){s=g;v._i=i;break}}

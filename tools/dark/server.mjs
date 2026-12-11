@@ -3,6 +3,7 @@
 //   node tools/dark/server.mjs <siteDir> <archiveDir> 8123 &   (archiveDir: a clone of the archive; its i/*.json and r/index.json are enough)
 //   node tools/dark/scenarios.mjs [part of a name]             (every kind of thing, on every stand-in device, locked and unlocked)
 //   node tools/dark/clock.mjs                                  (the thirty minutes and the two hours, with the page's clock moved by hand)
+//   node tools/dark/sentence.mjs <archiveDir>                  (a sentence that is being said is heard to its end: the rule, and the page keeping it)
 // Serves the site, the archive with stand-ins for whatever is not in the clone (pictures, sound, video), and the page with a
 // small window into its state (window.__t) that the live page does not have. The door is switched off: no mark can be left.
 import http from 'node:http';
@@ -16,7 +17,11 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json'
 const HOOK = `
 window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaused,vidRec,audioLive,shotLive,playPos,drift,RAW,soundOn,audKey,touched,wake:!!wakeL,clipHidden:clip.hidden,drawing:!!drawing,
   aPaused:audio.paused,aT:audio.currentTime,aEnded:audio.ended,cPaused:clip.paused,cT:clip.currentTime,cMuted:clip.muted,cEnded:clip.ended,cSrc:(clip.dataset.u||'').slice(-24),say:($('#who')||{}).textContent||'',line:($('#line')||{}).textContent||''};return o},audio,clip,
-  go:(id,o)=>go(id,o),startPlay:()=>startPlay(),stopPlay:()=>stopPlay(),setRaw:v=>setRaw(v),seek:s=>seek(s)};
+  go:(id,o)=>go(id,o),startPlay:()=>startPlay(),stopPlay:()=>stopPlay(),setRaw:v=>setRaw(v),seek:s=>seek(s),
+  /* for sentence.mjs: the sentence rule's own parts, and the ways to put a chosen stretch on the stage */
+  sentEnd,sentStart,sentOver,K:{HUSH,SENT_REC,SENT_SHOT,SENT_LEAD,DRIFT_REC},voice:id=>voice(id),needSound:()=>needSound(),shotSound:id=>shotSound(id),
+  pickLanding:()=>pickLanding(),wander:()=>wander(),get seekAt(){return seekAt},set seekAt(v){seekAt=v},get ctx(){return ctx},set ctx(c){ctx=c},gone,
+  get lit(){return tick.ws.filter(w=>w.classList.contains('on')).length},get words(){return tick.ws.length}};
 `;
 const send = (req, res, file, type) => {
   const size = fs.statSync(file).size, rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
