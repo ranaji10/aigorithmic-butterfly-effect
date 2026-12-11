@@ -2,7 +2,7 @@
 
 One page, no build step, no font files, no pictures of its own except the work's. Character comes from scale, from two colours that mean something, and from three drawn objects: the butterfly, the ruler and, where a recording is sound alone, its waveform.
 
-Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 10 December 2026 (Amendment 23); if you change a token, change its row here in the same commit.
+Every value below is a token at the top of the stylesheet in `index.html` (`:root`). Use a token, not a new value. This file is true to the page as of 11 December 2026 (Amendment 25); if you change a token, change its row here in the same commit.
 
 ## Colour (every colour has one job)
 
@@ -80,6 +80,8 @@ A picture of the work is shown whole (`object-fit:contain` on the stage) and nev
 A long run of pictures is never one endless grid. It is told by day and hour and opened a piece at a time (`.phr`, a `<details>`, on one's own place in People): a closed piece shows six of its pictures and says how many it holds; the word that opens it is yellow, because it is the next step. A row of tiles wraps; it does not scroll sideways (the two highlights of the Instagram stories did for half a day). The few rows that do are strips of one thing in time: the frames of a call, the pictures of one hour.
 
 What a part of Browse says about itself is one or two short sentences in plain words: what is here, and what to press.
+
+**Kinds of thing in one line of days (Instagram, since 11 December 2026).** What he posted stands under its day in the order it went out, in runs of one kind. A run is led by a label in the mono voice: a sign (12 px, `--soft`, drawn like the signs of the marks: a ring for stories, a square for posts, a triangle for a video), the word, and the hours; beside the run on a wide screen (a column of 118 px), above it on a phone. A day begins with a hairline, its name in the serif and the three counts with their signs. The kinds are told apart by sign, word and the shape of their tiles (a story upright, a post's pictures as wide as they are and lower, a video beside its title), never by colour. A run that would be longer than two rows shows its beginning and "Show all N"; his own words are in the serif, three lines at most, with "Read all". The days to jump to are a calendar: the month once as a label, then its days.
 
 ## The work's own three objects
 

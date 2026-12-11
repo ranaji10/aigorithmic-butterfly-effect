@@ -296,3 +296,12 @@ Made by the author's direction, without the 30 days of section 9, and recorded f
 - **A day for a recording.** The four-hour recording that had no day is the IGTV video he posted on 30 November 2021, by his word. It stands at the moment he posted it.
 - **Browse.** The part that held the Instagram stories is called "Instagram" and holds the posts and the longer videos too. The side of the stage says when a thing was posted to Instagram and under which words.
 - **People (section 5).** The reel shows what the recording it was cut from shows, and carries the same name, by the author's word about that recording.
+
+## Amendment 25, 11 December 2026
+
+Made by the author's direction, without the 30 days of section 9, and recorded for the same reason as Amendments 1 to 24. The second steward may object under section 9. It changes nothing in section 2.
+
+- **Instagram, in the order he posted it.** The author asked for it: what he posted shows a frame of mind when it stands by its date. The two highlights stay as they were. After them, everything he posted to Instagram in those weeks stands in one line of days: under each day the stories, the posts and the longer videos in the order they went out, no longer in three lists one after another.
+- **Told apart.** Each kind is led by a small sign and a word, with its hours beside it: a ring for stories, a square for posts, a triangle for an IGTV video or a reel. A story he kept in a highlight is not shown a second time; its place in the day says so and leads to the highlight.
+- **Less on the screen.** A long run of stories, and a post of many pictures, show their beginning and open at a press. His words under a thing are three lines at most until "Read all" is pressed. The days to jump to are a small calendar, and they come out when the page is turned back up, as in the camera roll.
+- Nothing was added to the work and nothing removed; this is a way of seeing it.

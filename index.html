@@ -435,11 +435,25 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 .vt.pic::after{display:none}.vlead{margin:0 0 4px;max-width:70ch}
 /* a highlight: its stories in their order, wrapped like every other row of tiles; closed it shows its first two rows and says how many it holds */
 .igmore{margin:10px 0 0}.igmore .btn{color:var(--wall)}
-.igpost{margin:14px 0 0}.igpost .jg{margin-top:4px}.igpost .igcap{margin:0 0 2px}
-.igv{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin:12px 0 0}.igv>div{flex:1 1 220px;min-width:0;max-width:70ch}.igv .igcap{margin:4px 0 0}.igv .igcap q{margin:0}
+/* the posts of a run: a post of several pictures takes the row; posts of one picture stand side by side, each under its own words */
+.igposts{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;margin:6px 0 0}.igpost{flex:1 1 100%;min-width:0}.igpost .jg{margin:0}
+.igpost.one{flex:0 1 auto;max-width:100%}
+/* Instagram, day by day: a hairline and the day; under it runs of one kind, each led by its sign, its word and its hours (beside it on a wide screen, above it on a phone) */
+.igday{border-top:1px solid var(--line);margin-top:28px}.igday>.jhd{margin:16px 0 2px}#igdh{margin-bottom:8px}
+.igsum .igc{white-space:nowrap;margin-right:14px}.igsum .sg{margin-right:5px}
+.igrun{margin:14px 0 0}.igrun>div:last-child{min-width:0}
+.igl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;margin:0 0 2px;font:var(--t-label)/1.6 var(--mono);letter-spacing:.06em;color:var(--dim);font-variant-numeric:tabular-nums}
+.igl b{font-weight:400;text-transform:uppercase;color:var(--soft);white-space:nowrap}
+.ighl{margin:0;max-width:70ch}.ighl .lk{font-family:var(--serif);font-size:var(--t-small)}
+.igrun .igcap{margin:2px 0 4px}.igall{display:block;margin:0 0 4px}.igw{min-width:0}
+@media(min-width:900px){.igrun{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 18px}.igl{flex-direction:column;align-items:flex-start;padding-top:7px;margin:0}.ighl{padding-top:5px}
+  .igside{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:flex-start;gap:6px 14px}.igside>.igw{flex:0 1 70ch;padding-top:6px}.igside>.vg{flex:none}}
+.igv{display:flex;gap:6px 14px;align-items:flex-start;flex-wrap:wrap;margin:6px 0 0}.igv>div{flex:1 1 220px;min-width:0;max-width:70ch}.igv .igcap{margin:4px 0 0}.igcap q:last-child{margin:0}
 #igbox{margin:0 0 18px;padding:0 0 14px;border-bottom:1px solid var(--line)}#igtext{margin:6px 0 0;font:var(--t-small)/1.45 var(--serif);color:var(--soft);overflow-wrap:anywhere}#igtext.dim{color:var(--dim);font-family:system-ui,sans-serif}
-.igcap{margin:2px 0 8px;max-width:80ch;color:var(--soft);font:var(--t-note)/1.5 system-ui,sans-serif;overflow-wrap:anywhere}.igcap q{quotes:none;margin-right:14px}.igcap q::before,.igcap q::after{content:""}body:not(.raw) .igcap{display:none}
+.igcap{margin:2px 0 8px;max-width:70ch;color:var(--soft);font:var(--t-small)/1.45 var(--serif);overflow-wrap:anywhere}.igcap q{quotes:none;margin-right:14px}.igcap q::before,.igcap q::after{content:""}body:not(.raw) .igcap,body:not(.raw) .igall{display:none}
+.igcap.cl{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .djump{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 6px}.djump em{font-style:normal;color:var(--dim)}
+.djump.cal{align-items:baseline;gap:2px 12px}.djump.cal .dmo{display:none}.djump.cal em{font:var(--t-label)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}.djump.cal em:not(:first-child){margin-left:10px}.djump.cal .lk{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
 /* Browse's parts at hand. Far down a long page the way to another part, or to another day, is a long way up. When the page is
    turned back up, a layer comes out under the top bar (and under the small bar of the stage); it goes when the page goes down
    again, when nothing in it is chosen for a few seconds, and when the rows it repeats are back in sight. Where a part has days
@@ -1147,7 +1161,7 @@ if(DOOR){$('#doorurl').innerHTML='<code>POST '+esc(DOOR)+'/api/say</code>';$('#m
 /* one press: show uncensored, and it stays */
 let RAW=store.get('abe-raw',false)===true;
 function paintRaw(){document.body.classList.toggle('raw',RAW);$('#gate').hidden=RAW||EX;$('#bcens').hidden=!RAW;if(!RAW)$('#bsound').hidden=true}
-function setRaw(v){RAW=v;store.set('abe-raw',v);paintRaw();if(!v)stopPlay();try{if(view=='themes'&&openTheme)openT(openTheme);if(view=='find')fPaint()}catch(e){}return cur?show(cur,{quiet:1}):Promise.resolve()}
+function setRaw(v){RAW=v;store.set('abe-raw',v);paintRaw();if(!v)stopPlay();try{if(view=='themes'&&openTheme)openT(openTheme);if(view=='find')fPaint();if(v&&view=='browse'&&B.kind=='igs')igFit()}catch(e){}return cur?show(cur,{quiet:1}):Promise.resolve()}
 paintRaw();
 $('#unc').onclick=async()=>{await setRaw(true);startPlay()};$('#bcens').onclick=e=>{e.stopPropagation();setRaw(false)};
 
@@ -2039,7 +2053,7 @@ const KINFO={'pics/d':['The document','The shared document of November 2021. Eve
   'calls/':['The calls','The call, recording by recording, with the phone calls and voice memos of those weeks. Pick any frame to start there. A machine wrote down the words in 2026, and it mishears.'],
   'pics/p':['Camera roll','What the camera saw away from the screen: the floor, the sky, the snow.'],
   'stories/':['Phone videos','Videos from the phone: first its own screen, recorded, then what the phone and the camera filmed.'],
-  'igs/':['Instagram','What he posted to Instagram in those weeks. First the two highlights he kept, then every other story day by day, then his posts and longer videos.'],
+  'igs/':['Instagram','What he posted to Instagram in those weeks. First the two highlights he kept, then everything in the order he posted it, day by day.'],
   'pics/s':['Other screenshots','Screens saved outside the document: the phone, letters, forms, error messages.'],
   'pics/x':['Made in 2026','One recording broke while it was being made. A machine drew these pictures from what was left of it.'],
   'lines/':['The lines','The sentences the caption machine wrote under the call in 2021, day by day. Every mark answers one of them, or something else here.']};
@@ -2075,11 +2089,11 @@ $('#bkinds').onclick=e=>{const b=e.target.closest('button');if(b){bSet(b.dataset
   const ends=()=>{for(const r of[sk,sd])r.classList.toggle('end',r.scrollLeft+r.clientWidth>=r.scrollWidth-2)};
   const arm=()=>{clearTimeout(idle);if(on&&!held)idle=setTimeout(()=>{if(!held&&!st.contains(document.activeElement))hide()},4000)};
   const set=()=>{st.classList.toggle('l2',lvl==2);st.classList.toggle('hasd',days);root.style.setProperty('--stk',st.offsetHeight+'px');ends()};
-  function build(){const d=$('#bbody .djump'),name=(KINDS.find(([k,g])=>k==B.kind&&g==B.grp)||[])[2]||'Browse';days=!!d&&B.kind=='pics';sig=B.kind+'/'+B.grp;day='';
+  function build(){const d=$('#bbody .djump'),name=(KINDS.find(([k,g])=>k==B.kind&&g==B.grp)||[])[2]||'Browse';days=!!d&&(B.kind=='pics'||B.kind=='igs');sig=B.kind+'/'+B.grp;day='';
     sk.innerHTML='<button class="btn sm" data-dn aria-label="Back to the days of '+esc(name)+'">‹ Days</button>'+KINDS.map(([k,g,l])=>{const o=k==B.kind&&g==B.grp;return'<button class="btn sm'+(o?' on':'')+'" aria-pressed="'+o+'" data-k="'+k+'" data-g="'+g+'">'+l+'</button>'}).join('');
     sd.innerHTML=days?'<button class="btn sm on" data-up aria-label="'+esc(name)+'. Show the other parts of Browse">'+esc(name)+'<i aria-hidden="true">▾</i></button>'+[...d.querySelectorAll('[data-jday]')].map(b=>'<button class="lk" data-jday="'+esc(b.dataset.jday)+'">'+b.innerHTML+'</button>').join(''):''}
   /* the day the page stands in is marked, and brought into sight in its row */
-  function spy(){if(!on||!days)return;const y=head()+st.offsetHeight+60;let k='';for(const el of $$('#bjg .jdy')){if(el.getBoundingClientRect().top>y)break;k=el.id.slice(3)}
+  function spy(){if(!on||!days)return;const y=head()+st.offsetHeight+60;let k='';for(const el of $$('#bbody .jdy')){if(el.getBoundingClientRect().top>y)break;k=el.id.slice(3)}
     if(k==day)return;day=k;for(const b of sd.querySelectorAll('[data-jday]')){const o=b.dataset.jday==k;b.classList.toggle('on',o);if(o){b.setAttribute('aria-current','true');const lead=sd.firstElementChild;sd.scrollLeft=Math.max(0,b.offsetLeft-(lead&&lead.offsetWidth?lead.offsetWidth+44:24))}else b.removeAttribute('aria-current')}ends()}
   function show(){build();lvl=1;place();set();on=true;upOn=up;st.inert=false;st.classList.add('on');for(const r of[sk,sd])r.scrollLeft=0;const o=sk.querySelector('.btn.on[data-k]');if(o)sk.scrollLeft=Math.max(0,o.offsetLeft-60);spy();ends();arm()}
   function hide(){if(st.contains(document.activeElement))document.activeElement.blur();on=false;held=false;up=0;dn=0;clearTimeout(idle);st.classList.remove('on');st.inert=true;root.style.setProperty('--stk','0px')}
@@ -2117,7 +2131,7 @@ async function bSet(kind,grp,list,title){
     else{body.innerHTML=(list?'<div class="khead"><p><button class="btn sm" data-kind="days" data-grp="">← Day by day</button></p><h2>'+esc(title||'Pictures')+'</h2></div>':khead(kind,grp))+(grp=='d'&&!list?'<div class="dsplit">'+bToc()+'<div><div class="grid" id="bgrid"></div></div></div>':'<div class="grid" id="bgrid"></div>');
       const at=cur&&isImg(cur)?B.list.indexOf(+cur.slice(1)):0;bWindow(Math.max(0,at))}}
   else if(kind=='marks'){B.list=[];await needRecs();if(tok!=bTok)return;body.innerHTML=marksHTML()}
-  else if(kind=='igs'){B.list=[];await needRecs();await needImgs();const S=await needIg(),PJ=await needPosts();if(tok!=bTok)return;$('#bhead').textContent=fmt(S.stories.length)+' stories';body.innerHTML=khead('igs','')+bIg(S)+bPosts(PJ)}
+  else if(kind=='igs'){B.list=[];await needRecs();await needImgs();const S=await needIg(),PJ=await needPosts();if(tok!=bTok)return;$('#bhead').textContent=fmt(S.stories.length)+' stories';body.innerHTML=khead('igs','')+bIg(S,PJ);igFit()}
   else if(kind=='lines'){B.list=[];await needImgs();await needRecs();await needSound();if(tok!=bTok)return;$('#bhead').textContent=fmt(lineIds.length)+' lines';body.innerHTML=khead('lines','')+bLines()}
   else{await needRecs();await needImgs();if(tok!=bTok)return;B.list=[];const L=recOrder.filter(r=>kind=='calls'?r.kind!='story':r.kind=='story'&&!r.ig);
     $('#bhead').textContent=kind=='calls'?fmt(L.length)+' recordings':fmt(L.length)+' videos';
@@ -2146,34 +2160,56 @@ function bStories(L){const sd=k=>{if(!k)return'Day not known';const d=new Date(D
   const tl=r=>{const id=r.id+'.0000',fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;return gone[r.id]||gone[id]?'':'<button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(id)+'" data-list="bvg" aria-label="'+(r.screen?'Screen recording':'Phone video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec)+'</span>'+(r.t0?'<span class="vh">'+prague(r.t0).slice(11,16)+(r.lines?' · '+fmt(r.lines)+' lines heard':r.audio===false?' · no sound':'')+'</span>':'')+'</button>'};
   const part=(R,h,p)=>R.length?'<div class="jhd"><h3>'+h+'</h3><span class="note">'+fmt(R.length)+(R.length==1?' video':' videos')+'</span></div><p class="note vlead">'+p+'</p><div class="vflow">'+byDay(R,r=>r.t0?dkey(r.t0):'').map(([k,D])=>'<div class="vday"><div class="note"><span>'+sd(k)+'</span>'+(k&&BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">the day</button>':'')+'</div><div class="vg">'+D.map(tl).join('')+'</div></div>').join('')+'</div>':'';
   return'<div id="bvg">'+part(L.filter(r=>r.screen),'The phone’s screen, recorded','Each tile is a picture from the middle of a recording. The time is when it began, in Prague.')+part(L.filter(r=>!r.screen),'Filmed by the phone and the camera','Short videos of rooms, streets and screens.')+'<p class="note" style="margin-top:26px"><button class="lk" data-kind="igs" data-grp="">Instagram →</button></p></div>'}
-/* the Instagram stories (i/stories.json of the archive): the two highlights, each in its order, wrapped and opened on demand (IGM keeps what waits), then every other story under its day */
+/* Instagram (i/stories.json and i/posts.json of the archive). First the two highlights, each in its order, wrapped and opened on demand
+   (IGM keeps what waits). Then everything he posted in one line of days (since 11 December 2026): under each day what went out, in the
+   order it went out, gathered into runs of one kind (stories, posts, a video), each led by its sign and a word. A story kept in a highlight
+   is not shown twice: its run says how many stand above. LISTS.igt walks every tile of the days in that order, so Previous and Next keep
+   a post together and go on into what he posted next. A run longer than two rows opens on demand, like a highlight. */
 let igJ=null,IGM={};async function needIg(){if(!igJ)igJ=await jq(MEDIA+'i/stories.json',{highlights:[],stories:[]});return igJ}
-function bIg(S){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!recById[s.id]&&!gone[s.id]&&!gone[s.id+'.0000'],tid=s=>s.id[0]=='m'?s.id:s.id+'.0000';
+const IGS={s:'<circle cx="6" cy="6" r="4.2"/>',p:'<rect x="2" y="2" width="8" height="8" rx="1.2"/>',v:'<path d="M3.6 2.4v7.2L10 6z"/>'},igS=k=>'<svg class="sg" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">'+IGS[k]+'</svg>';
+function bIg(S,J){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!recById[s.id]&&!gone[s.id]&&!gone[s.id+'.0000'],tid=s=>s.id[0]=='m'?s.id:s.id+'.0000';
   const tl=(s,list)=>{const r=recById[s.id];return'<button class="vt ph ig'+(r?'':' pic')+'" data-id="'+esc(tid(s))+'" data-list="'+list+'" aria-label="'+(r?'Video, '+dur(r.sec):'Picture')+(s.song?', with a song':'')+(s.shared?', passed on from another account':'')+'"><img loading="lazy" decoding="async" src="'+esc(thumbUrl(tid(s)))+'" alt="">'+(r?'<span class="vd">'+clock(r.sec)+'</span>':'')+'<span class="vh">'+prague(Date.parse(s.t)).slice(11,16)+(s.song&&r&&r.audio!==false?' · ♪':'')+(s.shared?' · passed on':'')+'</span></button>'};
   const span=(a,b)=>{const x=new Date(Date.parse(a)+36e5),y=new Date(Date.parse(b)+36e5),f=d=>d.getUTCDate()+' '+MONTH[d.getUTCMonth()]+' '+d.getUTCFullYear();return x.getUTCMonth()==y.getUTCMonth()&&x.getUTCFullYear()==y.getUTCFullYear()?x.getUTCDate()+' to '+f(y):f(x)+' to '+f(y)};
-  let h='';IGM={};const per=Math.max(3,Math.floor((($('#bbody').clientWidth||360)+6)/((wide.matches?178:150)*9/16+6))),first=per*2;
-  for(const H of S.highlights||[]){const L=S.stories.filter(s=>s.hl==H.k&&ok(s)).sort((a,b)=>a.pos-b.pos);if(!L.length)continue;LISTS['ig'+H.k]=L.map(tid);
+  let h='';IGM={};const wd=wide.matches,bw=$('#bbody').clientWidth||360,tw=(wd?178:150)*9/16+6,per=Math.max(3,Math.floor((bw+6)/tw)),first=per*2,HT={};
+  for(const H of S.highlights||[]){const L=S.stories.filter(s=>s.hl==H.k&&ok(s)).sort((a,b)=>a.pos-b.pos);if(!L.length)continue;LISTS['ig'+H.k]=L.map(tid);HT[H.k]=H.title;
     const k='ig'+H.k,more=L.length>first+per;if(more)IGM[k]=L.slice(first).map(s=>tl(s,k)).join('');
-    h+='<div class="jhd"><h3>'+esc(H.title)+'</h3><span class="note">'+fmt(L.length)+' stories, '+span(H.from,H.to)+'</span><button class="btn sm" data-igplay="'+esc(k)+'">Play from the first</button></div><div class="vg" id="'+esc(k)+'" role="group" aria-label="'+esc(H.title)+', in order">'+(more?L.slice(0,first):L).map(s=>tl(s,k)).join('')+'</div>'+(more?'<p class="igmore"><button class="btn sm" data-igmore="'+esc(k)+'">Show all '+fmt(L.length)+'</button></p>':'')}
-  const R=S.stories.filter(s=>!s.hl&&ok(s));LISTS.igd=R.map(tid);
-  h+='<div class="jhd"><h3>Every other story, day by day</h3><span class="note">'+fmt(R.length)+' stories</span></div><div id="igd">'+byDay(R,s=>dkey(Date.parse(s.t))).map(([k,D])=>{const caps=[...new Set(D.map(s=>s.cap).filter(Boolean))];
-    return dayHead(k,D.length,'stor').replace(/stors?<\/span>/,D.length==1?'story</span>':'stories</span>')+(caps.length?'<p class="igcap">'+caps.map(c=>'<q>'+esc(c)+'</q>').join(' ')+'</p>':'')+'<div class="vg">'+D.map(s=>tl(s,'igd')).join('')+'</div>'}).join('')+'</div>';
-  return h}
-/* the posts: a post's pictures stand together in the order he set (LISTS.igp walks all of them so), under the words he typed; posts of one picture
-   and no words run on in one row. Then the IGTV videos and reels, each beside its title (LISTS.igv). */
-function bPosts(J){const okp=id=>IMG.has(+id.slice(1))&&!gone[id],okv=v=>!!recById[v.id]&&!gone[v.id]&&!gone[v.id+'.0000'];let h='';
-  const P=(J.posts||[]).map(p=>({t:p.t,cap:p.cap||'',song:p.song,pics:(p.pics||[]).filter(okp)})).filter(p=>p.pics.length);
-  if(P.length){LISTS.igp=P.flatMap(p=>p.pics);
-    h+='<div class="jhd"><h3>Posts</h3><span class="note">'+fmt(LISTS.igp.length)+' pictures in '+fmt(P.length)+' posts</span></div><p class="note vlead">The pictures of one post stand together, in his order, under the words he gave them.</p><div id="igp">'
-      +byDay(P,p=>dkey(Date.parse(p.t))).map(([k,D])=>{const G=[];for(const p of D){const alone=!p.cap&&p.pics.length==1,g=G[G.length-1];if(alone&&g&&g.run)g.pics.push(p.pics[0]);else G.push({cap:p.cap,pics:p.pics.slice(),run:alone})}
-        return dayHead(k,D.reduce((n,p)=>n+p.pics.length,0),'picture')+G.map(g=>'<div class="igpost">'+(g.cap?'<p class="igcap"><q>'+esc(g.cap)+'</q></p>':'')+'<div class="jg">'+g.pics.map(id=>jTile(+id.slice(1),'igp')).join('')+'</div></div>').join('')}).join('')+'</div>'}
-  const V=(J.videos||[]).filter(okv);
-  if(V.length){LISTS.igv=V.map(v=>v.id+'.0000');const sd=ms=>{const d=new Date(ms+36e5);return WDAY[d.getUTCDay()].slice(0,3)+' '+d.getUTCDate()+' '+MONTH[d.getUTCMonth()].slice(0,3)};
-    h+='<div class="jhd"><h3>IGTV videos and reels</h3><span class="note">'+fmt(V.length)+' videos</span></div><p class="note vlead">The longer videos he posted, each beside the title he gave it.</p><div id="igv">'
-      +V.map(v=>{const r=recById[v.id],ms=Date.parse(v.t),fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;
-        return'<div class="igv"><button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(v.id)+'.0000" data-list="igv" aria-label="'+(v.as=='reel'?'Reel':'IGTV video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec,r.sec>=3600)+'</span></button><div><span class="note">'+sd(ms)+' · '+prague(ms).slice(11)+' · '+(v.as=='reel'?'reel':'IGTV')+(r.audio===false?' · no sound':'')+'</span>'+(v.cap?'<p class="igcap"><q>'+esc(v.cap)+'</q></p>':'')+'</div></div>'}).join('')+'</div>'}
-  return h}
-$('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-igplay]'),j=e.target.closest('[data-jday]'),m=e.target.closest('[data-jmore]'),g=e.target.closest('[data-igmore]');
+    h+='<div class="jhd" id="h-'+esc(k)+'"><h3>'+esc(H.title)+'</h3><span class="note">'+fmt(L.length)+' stories, '+span(H.from,H.to)+'</span><button class="btn sm" data-igplay="'+esc(k)+'">Play from the first</button></div><div class="vg" id="'+esc(k)+'" role="group" aria-label="'+esc(H.title)+', in order">'+(more?L.slice(0,first):L).map(s=>tl(s,k)).join('')+'</div>'+(more?'<p class="igmore"><button class="btn sm" data-igmore="'+esc(k)+'">Show all '+fmt(L.length)+'</button></p>':'')}
+  /* the days: everything that went out, by its moment */
+  const okp=id=>IMG.has(+id.slice(1))&&!gone[id],okv=v=>!!recById[v.id]&&!gone[v.id]&&!gone[v.id+'.0000'],E=[];
+  for(const s of S.stories||[])if(ok(s)){const hl=s.hl&&HT[s.hl]?s.hl:'';E.push({ms:Date.parse(s.t),k:hl?'h':'s',hl,s})}
+  for(const p of J.posts||[]){const pics=(p.pics||[]).filter(okp);if(pics.length)E.push({ms:Date.parse(p.t),k:'p',hl:'',cap:p.cap||'',pics})}
+  for(const v of J.videos||[])if(okv(v))E.push({ms:Date.parse(v.t),k:'v',hl:'',v});
+  E.sort((a,b)=>a.ms-b.ms);if(!E.length)return h;
+  const T=[],gw=wd?136:0,rper=Math.max(3,Math.floor((bw-gw+6)/tw)),rfirst=rper*2,pb=wd?132:Math.min(110,Math.floor((bw-8)/3.56)),pfirst=wd?8:6;let ri=0;
+  const hm=ms=>prague(ms).slice(11,16),pl=(n,one,many)=>fmt(n)+' '+(n==1?one:many),sum=(ns,np,nv)=>[[ns,'s','story','stories'],[np,'p','post','posts'],[nv,'v','video','videos']].filter(x=>x[0]).map(([n,k,o,m])=>'<span class="igc">'+igS(k)+pl(n,o,m)+'</span>').join('');
+  const lab=(k,n,one,many,a,b,x)=>'<div class="igl"><b>'+igS(k)+(n>1?fmt(n)+' '+many:one)+'</b><span>'+(hm(a)==hm(b)?hm(a):hm(a)+' to '+hm(b))+'</span>'+(x?'<span>'+x+'</span>':'')+'</div>';
+  /* a post's picture: in rows of one height like every picture here, but lower, so that a post of ten screenshots is a few rows and not a page */
+  const pA=id=>{const m=(imgIdx&&imgIdx[+id.slice(1)])||[];return clamp((m[0]||4)/(m[1]||3),.5,2.4)},pT=id=>{const ar=pA(id);T.push(id);return'<button class="jt ph" data-id="'+id+'" data-list="igt" style="flex-grow:'+Math.round(ar*100)+';flex-basis:'+Math.round(ar*pb)+'px;aspect-ratio:'+ar.toFixed(3)+'">'+pic(id,false)+'<span class="tag">'+id+'</span></button>'};
+  const fold=(tiles,n0,cls,what)=>{const key='igr'+(ri++),more=tiles.length>n0+2;if(more)IGM[key]=tiles.slice(n0).join('');
+    return'<div class="'+cls+'" id="'+key+'">'+(more?tiles.slice(0,n0):tiles).join('')+'</div>'+(more?'<p class="igmore"><button class="btn sm" data-igmore="'+key+'">Show all '+fmt(tiles.length)+(what?' '+what:'')+'</button></p>':'')};
+  const run=g=>{const a=g.L[0].ms,b=g.L[g.L.length-1].ms,n=g.L.length;
+    if(g.k=='h')return'<div class="igrun">'+lab('s',n,'Story','Stories',a,b,'')+'<div><p class="note ighl">Kept above, in the highlight <button class="lk" data-ighl="ig'+esc(g.hl)+'">'+esc(HT[g.hl])+'</button></p></div></div>';
+    if(g.k=='s'){const caps=[...new Set(g.L.map(e=>e.s.cap).filter(Boolean))],tiles=g.L.map(e=>{T.push(tid(e.s));return tl(e.s,'igt')});
+      return'<div class="igrun">'+lab('s',n,'Story','Stories',a,b,'')+'<div'+(caps.length&&n<4?' class="igside"':'')+'>'+(caps.length?'<div class="igw"><p class="igcap cl">'+caps.map(c=>'<q>'+esc(c)+'</q>').join(' ')+'</p></div>':'')+fold(tiles,rfirst,'vg','')+'</div></div>'}
+    if(g.k=='p'){const G=[];let np=0;for(const p of g.L){np+=p.pics.length;const alone=!p.cap&&p.pics.length==1,x=G[G.length-1];if(alone&&x&&x.run)x.pics.push(p.pics[0]);else G.push({cap:p.cap,pics:p.pics.slice(),run:alone})}
+      return'<div class="igrun">'+lab('p',n,'Post','Posts',a,b,np>n?fmt(np)+' pictures':'')+'<div class="igposts">'+G.map(x=>'<div class="igpost'+(x.pics.length==1?' one" style="width:'+Math.round(pA(x.pics[0])*pb)+'px':'')+'">'+(x.cap?'<div class="igw"><p class="igcap cl"><q>'+esc(x.cap)+'</q></p></div>':'')+fold(x.pics.map(pT),pfirst,'jg','pictures')+'</div>').join('')+'</div></div>'}
+    const v=g.L[0].v,r=recById[v.id],fm=r.screen?Math.floor(Math.max(0,r.min-1)/2):0;T.push(v.id+'.0000');
+    return'<div class="igrun">'+lab('v',1,v.as=='reel'?'Reel':'IGTV video','',a,a,'')+'<div><div class="igv"><button class="vt ph'+(r.screen?' scr':'')+'" data-id="'+esc(v.id)+'.0000" data-list="igt" aria-label="'+(v.as=='reel'?'Reel':'IGTV video')+', '+dur(r.sec)+'"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,fm,1))+'" alt=""><span class="vd">'+clock(r.sec,r.sec>=3600)+'</span></button><div class="igw">'+(v.cap?'<p class="igcap cl"><q>'+esc(v.cap)+'</q></p>':'')+(r.audio===false?'<span class="note">no sound</span>':'')+'</div></div></div></div>'};
+  const D=byDay(E,e=>dkey(e.ms)),all={s:0,p:0,v:0};
+  const days=D.map(([k,L])=>{const R=[],tot={s:0,p:0,v:0};for(const e of L){tot[e.k=='h'?'s':e.k]++;const g=R[R.length-1];if(g&&g.k==e.k&&g.hl==e.hl&&e.k!='v')g.L.push(e);else R.push({k:e.k,hl:e.hl,L:[e]})}
+    for(const x in tot)all[x]+=tot[x];
+    return'<div class="jdy igday" id="jd-'+esc(k)+'"><div class="jhd"><h3>'+esc(longDay(Date.parse(k+'T12:00:00Z')))+'</h3><span class="note igsum">'+sum(tot.s,tot.p,tot.v)+'</span>'+(BD&&BD[k]?'<button class="lk" data-goday="'+esc(k)+'">all of this day</button>':'')+'</div>'+R.map(run).join('')+'</div>'}).join('');
+  LISTS.igt=[...new Set(T)]; /* a thing he posted twice stands twice in the days and once in the list, or Next would go round between the two */
+  /* the days to jump to, as a calendar: the name of a month once, then its days (the layer #bstick repeats them, each with its month) */
+  const nav=D.length>3?'<nav class="djump cal" aria-label="Days">'+D.map(([k],i)=>{const d=new Date(Date.parse(k+'T12:00:00Z')),mo=MONTH[d.getUTCMonth()].slice(0,3)+(d.getUTCFullYear()==2022?' 2022':'');
+    return(!i||D[i-1][0].slice(0,7)!=k.slice(0,7)?'<em>'+mo+'</em>':'')+'<button class="lk" data-jday="'+esc(k)+'" aria-label="'+esc(longDay(Date.parse(k+'T12:00:00Z')))+'">'+d.getUTCDate()+'<span class="dmo"> '+mo+'</span></button>'}).join('')+'</nav>':'';
+  return h+'<div class="jhd" id="igdh"><h3>Day by day</h3><span class="note igsum">'+sum(all.s,all.p,all.v)+'</span></div>'+nav+'<div id="igt">'+days+'</div>'}
+/* a caption in the days is three lines at most; where it is longer, "Read all" opens it (never cut without a sign). Measured when the part is built and when the words come into sight */
+function igFit(){for(const p of $$('#bbody .igcap.cl')){const x=p.nextElementSibling,has=!!x&&x.classList.contains('igall');if(!p.clientHeight)continue;
+  if(p.scrollHeight>p.clientHeight+2){if(!has)p.insertAdjacentHTML('afterend','<button class="lk igall">Read all</button>')}else if(has)x.remove()}}
+$('#bbody').addEventListener('click',e=>{const b=e.target.closest('[data-igplay]'),j=e.target.closest('[data-jday]'),m=e.target.closest('[data-jmore]'),g=e.target.closest('[data-igmore]'),hl=e.target.closest('[data-ighl]'),ra=e.target.closest('.igall');
+  if(ra){const p=ra.previousElementSibling;if(p)p.classList.remove('cl');ra.remove();return}
+  if(hl){const el=document.getElementById('h-'+hl.dataset.ighl);if(el){hScr++;setTimeout(()=>{hScr--},300);scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(wide.matches?150:130)))}return} /* a jump the page makes itself: the layer of parts stays away */
   if(b){const t=$('#'+b.dataset.igplay+' [data-id]');if(t)t.click();return}
   if(g){const k=g.dataset.igmore,el=document.getElementById(k);if(el&&IGM[k]){el.insertAdjacentHTML('beforeend',IGM[k]);delete IGM[k];g.parentNode.remove();markTiles()}return}
   if(j){const el=document.getElementById('jd-'+j.dataset.jday);if(el)scrollTo(0,Math.max(0,el.getBoundingClientRect().top+scrollY-(wide.matches?150:130)));return}
