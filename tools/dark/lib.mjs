@@ -1,0 +1,126 @@
+// Shared parts of the dark-screen rehearsal: the browser, the stand-in for a phone, and the checks.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+// PLAYWRIGHT: the folder that holds the playwright package, if it is not installed beside this file. CHROME: a Chrome with H.264
+// (the Chromium that Playwright downloads cannot play the stand-in videos).
+const require = createRequire(process.env.PLAYWRIGHT ? path.join(process.env.PLAYWRIGHT, 'x') : import.meta.url);
+export const { chromium } = require('playwright');
+export const PORT = Number(process.env.PORT || 8123), BASE = `http://localhost:${PORT}/`;
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* What a device does to a page whose screen goes dark. None of this is a real phone: each line stands for a behaviour
+   that browsers' makers describe, so that every order of events can be put to the page on purpose.
+   pauseVideo   the browser stops a playing <video> when the page is hidden (phones do; a desktop does not)
+   order        'after': the page is told it is hidden, then the video stops; 'first': the video stops, then the page is told
+   late         the stop reaches the page only when it is seen again: 'before' or 'after' it is told so (a suspended script)
+   resumeVideo  the browser starts the video it stopped again by itself when the page is seen (Chrome on Android)
+   hiddenPlay   a <video> started while hidden: 'ok', 'pause' (starts and is stopped at once), 'reject', 'pending'
+   pauseAudio   the system stops the sound too
+   hiddenAudio  an <audio> started while hidden: 'ok' or 'reject' */
+export const PROFILES = {
+  'desktop':        { pauseVideo: false, hiddenPlay: 'ok' },
+  'android':        { pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause' },
+  'android-first':  { pauseVideo: true, order: 'first', resumeVideo: true, hiddenPlay: 'pause' },
+  'android-pend':   { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'pending' },
+  'iphone':         { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject' },
+  'iphone-first':   { pauseVideo: true, order: 'first', resumeVideo: false, hiddenPlay: 'reject' },
+  'iphone-late-a':  { pauseVideo: true, late: 'before', resumeVideo: false, hiddenPlay: 'reject' },
+  'iphone-late-b':  { pauseVideo: true, late: 'after', resumeVideo: false, hiddenPlay: 'reject' },
+  'iphone-strict':  { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject', pauseAudio: true, hiddenAudio: 'reject' },
+};
+
+const INIT = dev => {
+  const D = window.__dev = Object.assign({ sysV: new Set(), sysA: new Set(), held: [], swallow: false }, dev);
+  let hid = false;
+  Object.defineProperty(document, 'hidden', { get: () => hid, configurable: true });
+  Object.defineProperty(document, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true });
+  const audios = window.__audios = [];
+  const guard = el => el.addEventListener('pause', e => { if (D.swallow) { e.stopImmediatePropagation(); D.held.push(el) } }, true);
+  const A = window.Audio; window.Audio = function (...a) { const x = new A(...a); audios.push(x); guard(x); return x }; window.Audio.prototype = A.prototype;
+  new MutationObserver((_, o) => { const c = document.getElementById('clip'); if (c) { guard(c); o.disconnect() } }).observe(document, { childList: true, subtree: true });
+  const ms = navigator.mediaSession; window.__ms = {};
+  if (ms) { const set = ms.setActionHandler.bind(ms); ms.setActionHandler = (a, f) => { window.__ms[a] = f; try { set(a, f) } catch (e) { } } }
+  /* a wake lock that counts */
+  const W = window.__wake = { held: 0, asked: 0, released: 0, refuse: false };
+  Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { W.asked++; if (W.refuse || hid) throw new DOMException('no', 'NotAllowedError'); W.held++; const l = new EventTarget(); l.released = false; l.release = async () => { if (l.released) return; l.released = true; W.held--; W.released++; l.dispatchEvent(new Event('release')) }; (W.all = W.all || []).push(l); return l } } });
+  const play = HTMLMediaElement.prototype.play, pause = HTMLMediaElement.prototype.pause;
+  window.__calls = [];
+  HTMLMediaElement.prototype.play = function () {
+    const v = this.tagName == 'VIDEO'; window.__calls.push([Date.now(), v ? 'v.play' : 'a.play', hid]);
+    if (hid && v) {
+      if (D.hiddenPlay == 'reject') return Promise.reject(new DOMException('not while hidden', 'NotAllowedError'));
+      if (D.hiddenPlay == 'pending') return new Promise(() => { });
+      if (D.hiddenPlay == 'pause') { const p = play.call(this); setTimeout(() => { if (hid && !this.paused) { D.sysV.add(this); pause.call(this) } }, 60); return p }
+    }
+    if (hid && !v && D.hiddenAudio == 'reject') return Promise.reject(new DOMException('not while hidden', 'NotAllowedError'));
+    return play.call(this)
+  };
+  const tell = () => document.dispatchEvent(new Event('visibilitychange'));
+  const sysPause = () => {
+    if (D.pauseVideo) for (const v of document.querySelectorAll('video')) if (!v.paused) { D.sysV.add(v); pause.call(v) }
+    if (D.pauseAudio) for (const a of audios) if (!a.paused) { D.sysA.add(a); pause.call(a) }
+  };
+  window.__hide = () => {
+    if (hid) return;
+    if (D.late) { hid = true; tell(); D.swallow = true; setTimeout(sysPause, 30); return }
+    if (D.order == 'first') { sysPause(); setTimeout(() => { hid = true; tell() }, 40); return }
+    hid = true; tell(); setTimeout(sysPause, 30)
+  };
+  window.__show = () => {
+    if (!hid) return;
+    const deliver = () => { D.swallow = false; for (const el of D.held.splice(0)) el.dispatchEvent(new Event('pause')) };
+    if (D.late == 'before') deliver();
+    hid = false; tell();
+    if (D.late == 'after') setTimeout(deliver, 40);
+    if (D.resumeVideo) setTimeout(() => { for (const v of D.sysV) if (v.paused) play.call(v).catch(() => { }); D.sysV.clear() }, 20); else D.sysV.clear();
+    D.sysA.clear()
+  };
+  /* what another app does when it takes the sound: the element stops, nobody on the page pressed anything */
+  window.__outside = which => { const el = which == 'video' ? document.getElementById('clip') : audios[0]; if (el && !el.paused) pause.call(el) };
+  /* a log of the state, four times a second */
+  window.__log = [];
+  window.__rec = () => { if (window.__recT) return; window.__recT = setInterval(() => { if (!window.__t) return; const s = window.__t.s; window.__log.push({ t: Date.now(), hid, p: s.playing, m: s.playMode, cur: s.cur, pos: s.playPos, vl: s.vidLive, al: s.audioLive, sl: s.shotLive, aP: s.aPaused, aT: s.aT, cP: s.cPaused, cT: s.cT, cM: s.cMuted, vr: s.vidRec, rest: s.resting, say: s.say.slice(0, 60) }) }, 250) };
+};
+
+let browser = null;
+export async function open(profile, { hash = '', query = '', raw = true, sound = true, intro = false, clock = false, viewport = { width: 390, height: 844 } } = {}) {
+  if (!browser) browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--mute-audio', '--disable-background-networking', '--disable-component-update', '--no-first-run'] });
+  const mobile = profile != 'desktop';
+  const ctx = await browser.newContext(mobile ? { viewport, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
+  await ctx.route(u => !/^http:\/\/localhost[:/]/.test(u.href) && !/^(data|blob):/.test(u.href), r => r.abort());
+  await ctx.addInitScript(INIT, PROFILES[profile]);
+  await ctx.addInitScript(([raw, sound, intro]) => { try { if (!intro) { localStorage.setItem('abe-in', '1'); localStorage.setItem('abe-hint', '1'); localStorage.setItem('abe-rkey', '1') } localStorage.setItem('abe-raw', JSON.stringify(raw)); localStorage.setItem('abe-sound', JSON.stringify(sound)) } catch (e) { } }, [raw, sound, intro]);
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  if (clock) await page.clock.install();
+  const q = new URLSearchParams(query); if (!q.has('ia')) q.set('ia', BASE + 'ia/');
+  await page.goto(BASE + '?' + q + (hash ? '#' + hash : ''));
+  await page.waitForFunction(() => window.__t && window.__t.s.cur, null, { timeout: 20000 });
+  await page.evaluate(() => window.__rec());
+  const T = {
+    page, ctx, errors, profile,
+    s: () => page.evaluate(() => window.__t.s),
+    hide: () => page.evaluate(() => window.__hide()),
+    show: () => page.evaluate(() => window.__show()),
+    play: async () => { if (mobile) await page.locator('#bplay').tap(); else await page.locator('#bplay').click() },
+    until: async (fn, ms = 15000) => { const end = Date.now() + ms; for (;;) { let s = null; try { s = await page.evaluate(() => window.__t.s) } catch (e) { } if (s && fn(s)) return true; if (Date.now() > end) return false; await sleep(120) } },
+    log: () => page.evaluate(() => window.__log),
+    mark: () => page.evaluate(() => window.__log.length),
+    close: () => ctx.close(),
+  };
+  return T;
+}
+export async function done() { if (browser) await browser.close(); browser = null }
+
+/* from the log between two marks: was something heard, did the place move, how long did two sounds run at once */
+export function read(log, a, b) {
+  const L = log.slice(a, b); let heard = 0, moved = 0, both = 0, playing = 0;
+  for (let i = 1; i < L.length; i++) {
+    const x = L[i - 1], y = L[i];
+    const au = !y.aP && y.aT > x.aT + .05, vi = !y.cP && !y.cM && y.cT > x.cT + .05;
+    if (au || vi) heard++; if (au && vi && y.vr) both++;
+    if (y.pos != x.pos || y.cT > x.cT + .05 || y.cur != x.cur) moved++; if (y.p) playing++;
+  }
+  const n = Math.max(1, L.length - 1);
+  return { n, heard: heard / n, moved: moved / n, both: both * .25, playing: playing / n, first: L[0], last: L[L.length - 1] };
+}

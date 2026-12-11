@@ -1396,18 +1396,19 @@ async function iaUrl(r){
     try{const j=await(await fetch(IA.replace(/download\/$/,'metadata/')+r.ia+'/files')).json(),f=(j.result||[]).map(x=>x.name).filter(x=>/\.mp4$/.test(x));store.set(k,{t:Date.now(),f});return f}catch(e){return c&&c.f||[]}})();
   const f=await iaSeen[r.ia],d=r.file.replace(/\.mp4$/,'.ia.mp4');
   return f.includes(d)?IA+r.ia+'/'+d:f.includes(r.file)?IA+r.ia+'/'+r.file:''}
-let vwT=0,vwS=0;
+let vwT=0,vwS=0,armN=0,clipOwn=false;
 function vidArm(u,r,tok){ /* load it and, as soon as it can play from where we are, let it take over from the frames */
+  const my=++armN; /* armed again when the page is seen again: the arming before it gives way */
   if(clip.dataset.u!=u){clip.dataset.u=u;clip.controls=false;clip.removeAttribute('poster');clip.src=u;clip.load()}
   vidRec=r.id;clip.muted=!soundOn;
-  const live=()=>tok==recTok&&playing&&playMode=='rec'&&clip.dataset.u==u&&RAW&&!drawing;
+  const live=()=>my==armN&&tok==recTok&&playing&&playMode=='rec'&&clip.dataset.u==u&&RAW&&!drawing&&!document.hidden; /* never out of sight: a phone stops a video there, and the sound would go with it */
   /* a full-length original is gigabytes at the Internet Archive and can take half a minute to begin: say so, instead of leaving
      the visitor to wonder why the picture only moves once a minute */
   {const vw=$('#vwait');clearInterval(vwT);clearTimeout(vwS);vwS=setTimeout(()=>{if(live()&&!vidLive)vw.hidden=false},1200);vwT=setInterval(()=>{if(!live()||vidLive){vw.hidden=true;clearTimeout(vwS);clearInterval(vwT)}},300)}
   const take=()=>{if(!live())return;const at=Math.min(playPos+.4,Math.max(0,(clip.duration||r.sec)-2));
     const on=follow=>{if(!live()){clip.pause();return}vidPaused=false;clip.hidden=false;if(follow)vidLive='follow';else{vidLive=true;audio.pause();audioLive=false}paintSound()};
-    const go=()=>{if(!live())return;clip.play().then(()=>on(false)).catch(()=>{ /* no sound without a tap here: run it silent under the sound we already have */
-      if(!live())return;clip.muted=true;clip.play().then(()=>on(audioLive)).catch(()=>{})})};
+    const go=()=>{if(!live())return;clipOwn=clip.paused;clip.play().then(()=>on(false)).catch(()=>{ /* no sound without a tap here: run it silent under the sound we already have */
+      clipOwn=false;if(!live())return;clip.muted=true;clipOwn=clip.paused;clip.play().then(()=>on(audioLive)).catch(()=>{clipOwn=false})})};
     if(Math.abs(clip.currentTime-at)<1.5)go();else{clip.addEventListener('seeked',go,{once:true});try{clip.currentTime=at}catch(e){}}};
   if(clip.readyState>=1)take();else clip.addEventListener('loadedmetadata',take,{once:true})}
 clip.addEventListener('error',()=>{if(vidRec){const was=vidLive;vidLive=false;vidPaused=false;vidRec='';clip.hidden=true;delete clip.dataset.u;if(was&&playing&&playMode=='rec'&&recFallback)recFallback()}});
@@ -1602,6 +1603,16 @@ let playing=false,playMode='',slideT=0,slideTok=0,recT=0,recTok=0,audioLive=fals
    3. After REST_MS without any of those, play stops where it is and says so in one sentence: rest('long'). Not in the exhibition.
    `touched` is the moment of the last sign of somebody. It is never stored, sent or counted (promise 2). */
 const WAKE_MS=30*60e3,REST_MS=2*3600e3;let touched=Date.now(),resting='',restAt='',restLine=null,wakeL=null,darkN=0;
+/* The same decisions, made to hold on a phone (11 December 2026). A phone whose screen goes dark lets a sound play on and stops
+   a video, and the full-length original of a call is a video that carries the call's sound. So:
+   - out of sight a call is heard from its pieces of sound, never from its video: recDark() hands it over, recSeen() brings
+     the video back when the page is seen, and a video is never taken up while the page is hidden (vidArm);
+   - a stop that nobody here asked for (the device stopped the video or the sound) is a press on pause only while the page is in
+     sight. Out of sight, or in the moment of its going or coming, the work waits and goes on when it is seen: outStop();
+   - what cannot be started in the dark waits in the same way, and so does what should be heard and is not (mutN, stuck()).
+   A press on pause, on the page or on a lock screen, stays a pause. */
+const PHONE=matchMedia('(hover:none) and (pointer:coarse)').matches,NEAR=1500,dim=()=>document.hidden&&!EX;
+let recDark=null,recSeen=null,mutN=0,seenAt=0,outAt=0,outId='';
 let ocrOpen=store.get('abe-ocr',false)===true,dcomOpen=store.get('abe-dcom',false)===true,dtextOpen=store.get('abe-dtext',false)===true;
 const audio=new Audio();audio.preload='auto';let audKey='',audURL='',audUnlocked=false,playPos=0;
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -1628,7 +1639,7 @@ if(!EX&&!store.get('abe-rkey',0)){$('#rkey').hidden=false;if(!introOpenNow())sto
 const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',hintOff);
 if(!EX&&!store.get('abe-hint',0)){$('#hint').hidden=false;if(!introOpenNow())store.set('abe-hint',1)}
 function startPlay(){
-  if(!cur)return;resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt&&l.text)say(l.text,l.small)} /* the words the sentence of the long rest stood in for */
+  if(!cur)return;resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt)say(l.text,l.small)} /* the words the sentence of the long rest stood in for; a picture without words gets its empty line back */
   playing=true;paintPlay();paintSound();
   if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later */
   return playCur()}
@@ -1639,7 +1650,8 @@ async function playCur(){
     if(r&&r.kind=='story'&&r.clip&&RAW&&!clip.hidden&&!vidRec){playMode='clip';clip.muted=!soundOn;
       if(clipP){const vw=$('#vwait'),was=vw.textContent,ws=setTimeout(()=>{if(my==slideTok&&playing){vw.textContent='The video is loading.';vw.hidden=false}},1200); /* a clip from the branch is fetched first (see clipGet) */
         await clipP;clearTimeout(ws);if(vw.textContent!=was){vw.textContent=was;vw.hidden=true}if(my!=slideTok||!playing)return}
-      try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing)stopPlay()}}return}
+      try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;if(dim())return rest('dark'); /* a phone starts no video in the dark */
+        try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing){if(dim())rest('dark');else stopPlay()}}}return}
     if(r){const L=ctx.kind=='theme'||ctx.kind=='list'?ctxList():null,whole=L&&L.includes(rid)&&!L.includes(cur);
       const from=pausePos&&pausePos.id==cur?pausePos.sec:vidPaused&&vidRec==rid&&!clip.hidden?clip.currentTime:seekAt&&seekAt.id==cur?seekAt.sec:(+cur.slice(5))*60;pausePos=null;
       return startRec(from,L?(whole?r.sec:Math.min(r.sec,(+cur.slice(5)+1)*60)):drift?Math.min(r.sec,from+DRIFT_REC):0)}}
@@ -1690,7 +1702,7 @@ $('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);
   if(playing){if(playMode=='clip'||(playMode=='rec'&&vidLive===true))clip.muted=!soundOn;else if(playMode=='rec'){const id=cur,p=playPos;halt();vidPaused=false;pausePos={id,sec:p};playCur()}else{halt();playCur()}}
   paintSound()};paintSound();
 /* the browser's own media controls and keys (the tab's media button, a keyboard's play key) drive the same state */
-if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{if(playing)stopPlay()}],['stop',()=>stopPlay()],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
+if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(playing)stopPlay()}],['stop',()=>{resting='';stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
 /* is what plays now heard? By what it is, not by this instant: between two pieces of sound there is a moment of none */
 function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMin(cur)?recById[cur.slice(0,4)]:null;
   if(playMode=='rec')return vidLive===true?!clip.muted:hasAudio(r,playPos);
@@ -1698,43 +1710,66 @@ function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMi
   return shotLive||!!shotSound(cur)}
 function rest(why){if(!playing)return;const id=cur;stopPlay();resting=why;restAt=id;
   if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
-function back(){touched=Date.now();const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)startPlay();else wakeSync()}
+function back(){touched=Date.now();const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();
+  wakeSync();if(!playing)return;if(recSeen)recSeen();
+  const a=audio.currentTime,c=clip.currentTime,id=cur,at=seenAt;setTimeout(()=>stuck(a,c,id,at),2500)}
+/* Seen again and still "playing", but a device may have stopped the sound or the video without telling a script that was asleep.
+   If the place has not moved since the page was seen, start it again where it is. */
+function stuck(a,c,id,at){if(document.hidden||!playing||drawing||cur!=id||seenAt!=at||Date.now()<=quietT)return;
+  const still=playMode=='rec'?(vidLive===true?clip.currentTime==c&&!clip.seeking:audioLive&&audio.currentTime==a&&!audio.ended)
+    :playMode=='clip'?clip.currentTime==c&&!clip.ended&&!clip.seeking&&clip.readyState>1:shotLive&&audio.currentTime==a&&!audio.ended;
+  if(!still)return;const p=playPos;halt();if(playMode=='rec'){vidPaused=false;pausePos={id,sec:p}}playCur()}
+/* the sound or the video stopped, and nobody here asked for it */
+function outStop(vid){const now=Date.now();
+  if(dim()){if(vid&&recDark&&recDark())return;return rest('dark')} /* out of sight: the device, not a person */
+  if(now-seenAt<NEAR&&!EX){rest('dark');return back()} /* it reaches the page only now that it is seen again */
+  outAt=now;outId=cur;stopPlay()} /* in sight: taken as a press on pause (another app took the sound, a headset was pulled) */
+/* what is really coming out of the device at this instant */
+const sounding=()=>(!audio.paused&&!audio.ended)||(!clip.paused&&!clip.muted&&!clip.ended);
 async function wakeSync(){const wants=()=>!document.hidden&&(EX||playing&&Date.now()-touched<WAKE_MS);
   if(!navigator.wakeLock)return;
   if(wants()&&!wakeL){let l=null;try{l=await navigator.wakeLock.request('screen')}catch(e){return} /* refused (a battery saver, a frame): the device's own timeout holds */
     if(wakeL||!wants()){try{l.release()}catch(e){}return}
     wakeL=l;l.addEventListener('release',()=>{if(wakeL==l)wakeL=null})}
   else if(!wants()&&wakeL){const l=wakeL;wakeL=null;try{await l.release()}catch(e){}}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)return back();darkN=0;if(playing&&!EX&&!withSound())rest('dark');wakeSync()});
+document.addEventListener('visibilitychange',()=>{const now=Date.now();if(!document.hidden){seenAt=now;return back()}darkN=mutN=0;
+  if(!playing&&!EX&&now-outAt<500&&cur==outId&&!drawing){outAt=0;resting='dark';restAt=cur; /* the stop a moment ago was the screen going dark, not a press on pause */
+    const r=cur&&isMin(cur)?recById[cur.slice(0,4)]:null;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,pausePos&&pausePos.id==cur?pausePos.sec:(+cur.slice(5))*60))startPlay()} /* and what has sound without its video goes on at once */
+  else if(playing&&!(PHONE&&recDark&&recDark())&&!EX&&!withSound())rest('dark');
+  wakeSync()});
 for(const ev of['pointerdown','keydown','wheel','touchstart','pointermove'])addEventListener(ev,()=>{const t=Date.now(),gap=t-touched;touched=t;if(gap>3e4&&playing&&!wakeL)wakeSync()},{passive:true,capture:true});
 setInterval(()=>{if(EX){if(!wakeL)wakeSync();return}if(!playing)return;const idle=Date.now()-touched;
   if(idle>REST_MS)return rest('long');
-  if(document.hidden){if(withSound())darkN=0;else if(++darkN>=3)rest('dark')} /* three seconds: what follows a piece of sound may be silent */
+  if(document.hidden){if(!withSound()){mutN=0;if(++darkN>=3)rest('dark')} /* three seconds: what follows a piece of sound may be silent */
+    else{darkN=0;if(sounding())mutN=0;else if(++mutN>=10)rest('dark')}} /* it should be heard and for ten seconds nothing has come: it waits, and does not walk on unheard */
   else if(wakeL&&idle>=WAKE_MS)wakeSync()},1000);
-audio.addEventListener('pause',()=>{if(audioLive&&playing&&playMode=='rec'&&Date.now()>quietT&&!audio.ended)stopPlay()});
+audio.addEventListener('pause',()=>{if(playing&&Date.now()>quietT&&!audio.ended&&(audioLive&&playMode=='rec'||shotLive&&playMode=='slide'))outStop()});
 audio.addEventListener('play',()=>{if(!playing&&audKey){quiet();audio.pause();if(cur&&isMin(cur))startPlay()}}); /* started from outside the page: start properly, or not at all */
-clip.addEventListener('play',()=>{if(vidRec){if(!playing){quiet();clip.pause();if(cur&&isMin(cur))startPlay()}return}
+clip.addEventListener('play',()=>{if(vidRec){const own=clipOwn;clipOwn=false;
+    if(!playing){quiet();clip.pause();if(cur&&isMin(cur)&&!document.hidden)startPlay()}
+    else if(!own&&playMode=='rec'&&vidLive!==true){quiet();clip.pause();if(recSeen)recSeen()} /* the browser started again by itself the video it had stopped in the dark; the sound is with the pieces by now, so the video comes back the proper way */
+    return}
   if(!playing||playMode!='clip'){clearTimeout(slideT);clearInterval(recT);clearInterval(shotT);shotLive=false;slideTok++;recTok++;audioLive=false;audio.pause();playing=true;playMode='clip';paintPlay();paintSound()}});
 clip.addEventListener('pause',()=>{if(clip.ended||clip.seeking||Date.now()<=quietT)return;
-  if(vidRec){if(vidLive===true&&playing&&playMode=='rec')stopPlay()}else if(playMode=='clip'&&playing){playing=false;paintPlay();paintSound()}});
+  if(vidRec){if(vidLive===true&&playing&&playMode=='rec')outStop(true)}else if(playMode=='clip'&&playing)outStop()});
 clip.addEventListener('ended',()=>{if(vidRec){if(vidLive&&playing&&playMode=='rec'&&recEnd)recEnd()}else if(playMode=='clip'&&playing)advance()});
-async function loadChunk(rid,c){const key=rid+'/'+c;if(key==audKey)return true;
-  try{const r=await fetch(AUD+rid+'/'+pad(c,3)+'.webm');if(!r.ok)return false;const b=await r.blob();if(audURL)URL.revokeObjectURL(audURL);audURL=URL.createObjectURL(new Blob([b],{type:'audio/webm'}));audio.src=audURL;audKey=key;return true}catch(e){return false}}
+async function loadChunk(rid,c,still){const key=rid+'/'+c;if(key==audKey)return true; /* `still`: asked ahead of need; if it no longer holds when the piece has come, the piece is left */
+  try{const r=await fetch(AUD+rid+'/'+pad(c,3)+'.webm');if(!r.ok)return false;const b=await r.blob();if(still&&!still())return false;if(audURL)URL.revokeObjectURL(audURL);audURL=URL.createObjectURL(new Blob([b],{type:'audio/webm'}));quiet();audio.src=audURL;audKey=key;return true}catch(e){return false}}
 const hasAudio=(r,sec)=>!!(AUD&&RAW&&soundOn&&r&&(r.aud||[]).includes(Math.floor(sec/3600)));
 /* a recording from `sec` on. With `bound` (a second in it) it stops there and the list it came from goes on: one minute of a theme, say. */
 async function startRec(sec,bound){
   await needRecs();const rid=cur.slice(0,4),r=recById[rid];if(!r)return;const tok=++recTok;let end=bound||0;
   clearInterval(recT);audioLive=false;quiet();audio.pause();playing=true;playMode='rec';playPos=sec;if(vidLive)vidLive=false;paintPlay();paintSound();
   const v=await voice(rid);if(tok!=recTok||!playing)return;
-  let lastMin=-1,lastSeg=null,silentAt=Date.now(),silentFrom=sec,loading=false;
+  let lastMin=-1,lastSeg=null,silentAt=Date.now(),silentFrom=sec,loading=false,preP=null,preAt=0;
   const go=async()=>{ /* (re)load the ten-minute piece of sound that holds playPos, or run silently where there is none */
-    audioLive=false;loading=true;
+    audioLive=false;loading=true;if(preP){await preP;if(tok!=recTok||!playing)return}
     if(vidLive!==true&&hasAudio(r,playPos)){const c=Math.floor(playPos/600);let ok=await loadChunk(rid,c);if(tok!=recTok||!playing)return;
       if(!ok){await wait(1500);if(tok!=recTok||!playing)return;ok=await loadChunk(rid,c);if(tok!=recTok||!playing)return}
-      if(!ok&&vidLive!==true&&!vidLive){stopPlay();sayNow('The sound of this stretch could not be loaded just now. Press play to try again.');return} /* better said than skipped through in silence */
+      if(!ok&&vidLive!==true&&!vidLive){if(dim())return rest('dark');stopPlay();sayNow('The sound of this stretch could not be loaded just now. Press play to try again.');return} /* better said than skipped through in silence; out of sight it waits and tries again when seen */
       if(ok&&vidLive!==true){try{audio.currentTime=Math.max(0,playPos-c*600)}catch(e){}
         try{await audio.play();if(tok!=recTok||!playing||vidLive===true){quiet();audio.pause()}else audioLive=true}
-        catch(e){audioLive=false;if(e&&e.name=='NotAllowedError'&&tok==recTok&&playing){stopPlay();sayNow('Press play once more: the browser held the sound back.');return}}}}
+        catch(e){audioLive=false;if(e&&e.name=='NotAllowedError'&&tok==recTok&&playing){if(dim())return rest('dark');stopPlay();sayNow('Press play once more: the browser held the sound back.');return}}}}
     loading=false;silentAt=Date.now();silentFrom=playPos;paintSound()};
   const nextRec=()=>{const i=recOrder.findIndex(x=>x.id==rid),nx=recOrder[i+1];halt();vidPaused=false;if(nx)show(nx.id+'.0000',{keep:1}).then(()=>{if(playing)playCur()});else stopPlay()};
   const finish=()=>{if(bound){vidPaused=false;advance()}else nextRec()};
@@ -1746,13 +1781,20 @@ async function startRec(sec,bound){
     finish();return true};
   audio.onended=()=>{if(tok!=recTok||!playing||vidLive===true)return;playPos=(Math.floor(playPos/600)+1)*600;if(playPos>=r.sec)return finish();go()};
   recFallback=()=>{if(tok==recTok&&playing)go()};recEnd=()=>{if(tok==recTok&&playing)finish()};
-  if(RAW&&!drawing)iaUrl(r).then(u=>{if(u&&tok==recTok&&playing)vidArm(u,r,tok)});
+  /* out of sight: the pieces of sound take the call from where its video is (a video that only follows the sound is let go) */
+  recDark=()=>{if(tok!=recTok||!playing||playMode!='rec'||!vidLive)return false;
+    if(vidLive===true){const at=clip.currentTime||playPos;if(!hasAudio(r,at))return false;playPos=at}
+    vidLive=false;vidPaused=false;quiet();clip.pause();clip.hidden=true;if(!audioLive&&!loading)go();return true};
+  /* in sight: the video, if it is not there (the first time, and each time the page is seen again) */
+  recSeen=()=>{if(tok==recTok&&playing&&playMode=='rec'&&RAW&&!drawing&&!vidLive&&!document.hidden)iaUrl(r).then(u=>{if(u&&tok==recTok&&playing&&!vidLive&&!document.hidden)vidArm(u,r,tok)})};
+  recSeen();
   await go();if(tok!=recTok||!playing)return;waveRun();let beat=Date.now();
   recT=setInterval(()=>{
     if(tok!=recTok||!playing){clearInterval(recT);return}
     {const t=Date.now(),lost=t-beat-250;beat=t;if(lost>2000)silentAt+=lost} /* the page slept or was held back: a soundless recording does not run on meanwhile */
     if(vidLive=='follow'&&!audioLive&&!loading){vidLive=true}
-    if(vidLive===true)playPos=clip.currentTime;
+    if(vidLive===true){playPos=clip.currentTime; /* the piece of sound under the video is kept at hand, so that the sound can go on at once when the screen goes dark */
+      const c=Math.floor(playPos/600);if(!preP&&audio.paused&&audKey!=rid+'/'+c&&Date.now()>preAt&&hasAudio(r,playPos))preP=loadChunk(rid,c,()=>tok==recTok&&playing&&audio.paused).then(ok=>{preP=null;if(!ok)preAt=Date.now()+3e4})} /* not fetched: asked again in half a minute, not four times a second */
     else if(audioLive){const c=+audKey.split('/')[1];playPos=c*600+audio.currentTime;if(vidLive=='follow'&&Math.abs(clip.currentTime-playPos)>1.5){try{clip.currentTime=playPos}catch(e){}}}
     else if(!loading){ /* no sound for this hour (or sound is off): a minute passes every five seconds */
       playPos=silentFrom+(Date.now()-silentAt)/1000*12;if(hasAudio(r,playPos)&&Math.floor(playPos/3600)!=Math.floor(silentFrom/3600)){go();return}}
