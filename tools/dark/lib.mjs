@@ -17,13 +17,17 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
    hiddenPlay   a <video> started while hidden: 'ok', 'pause' (starts and is stopped at once), 'reject', 'pending'
    pauseAudio   the system stops the sound too
    hiddenAudio  an <audio> started while hidden: 'ok' or 'reject'
+   ua           the browser says it is Chrome on Android (the page keeps a soundless sound running there: `keep` in index.html)
+   focus        Android 15 and later: an app that is not in front may begin a sound only while it is still playing one. While
+                hidden, once no <audio> or <video> of the page has been playing for `grace` ms, an <audio> that is started is
+                stopped again by the system at once; a playing one, also a soundless one, keeps the right. T.refused counts.
    sleep        while hidden and nothing sounds, the page is frozen (really: the browser's lifecycle switch) after `ended` ms if
                 a sound ran to its end, after `paused` ms otherwise; it wakes when it is seen. T.slept counts. */
 export const PROFILES = {
   'desktop':        { pauseVideo: false, hiddenPlay: 'ok' },
-  'android':        { pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause' },
-  'android-first':  { pauseVideo: true, order: 'first', resumeVideo: true, hiddenPlay: 'pause' },
-  'android-pend':   { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'pending' },
+  'android':        { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause' },
+  'android-first':  { ua: true, pauseVideo: true, order: 'first', resumeVideo: true, hiddenPlay: 'pause' },
+  'android-pend':   { ua: true, pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'pending' },
   'iphone':         { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject' },
   'iphone-first':   { pauseVideo: true, order: 'first', resumeVideo: false, hiddenPlay: 'reject' },
   'iphone-late-a':  { pauseVideo: true, late: 'before', resumeVideo: false, hiddenPlay: 'reject' },
@@ -31,9 +35,16 @@ export const PROFILES = {
   'iphone-strict':  { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject', pauseAudio: true, hiddenAudio: 'reject' },
   /* a phone that lets a page sleep in the dark once nothing sounds: soon after a sound has run to its own end, later after the
      page itself stopped one (11 December 2026: play stopped at the join of two ten-minute pieces of sound, m00565 and m00567) */
-  'android-sleepy': { pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', sleep: { ended: 250, paused: 3500 } },
+  'android-sleepy': { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', sleep: { ended: 250, paused: 3500 } },
   'iphone-sleepy':  { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject', sleep: { ended: 250, paused: 3500 } },
+  /* the author's phone (a Nothing Phone 1, Android 15, Chrome 152; 11 December 2026, 21:53): in the dark play stopped where one
+     sound had ended and the next had not yet begun, at the landing and in the document. What Android 15 says of itself: an app
+     that is not in front and runs no foreground service is refused the sound it asks for; and Chrome runs that service only
+     while something of the page plays. `grace`: how long after the last sound the right is kept (not known; two guesses). */
+  'android-15':     { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', focus: { grace: 400 } },
+  'android-15-now': { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', focus: { grace: 0 } },
 };
+export const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36';
 
 const INIT = dev => {
   const D = window.__dev = Object.assign({ sysV: new Set(), sysA: new Set(), held: [], swallow: false }, dev);
@@ -59,8 +70,14 @@ const INIT = dev => {
       if (D.hiddenPlay == 'pause') { const p = play.call(this); setTimeout(() => { if (hid && !this.paused) { D.sysV.add(this); pause.call(this) } }, 60); return p }
     }
     if (hid && !v && D.hiddenAudio == 'reject') return Promise.reject(new DOMException('not while hidden', 'NotAllowedError'));
+    if (hid && !v && D.focus && this.paused && !anyOn() && Date.now() - lastOn > D.focus.grace) { /* nothing of the page plays any more: the system gives it no sound */
+      window.__refused.push([Date.now(), audios.indexOf(this), Date.now() - lastOn]);
+      const p = play.call(this); setTimeout(() => { if (!this.paused) { D.sysA.add(this); pause.call(this) } }, 60); return p }
     return play.call(this)
   };
+  /* is anything of the page playing (also without a sound in it), and when was that last so */
+  const anyOn = () => [...audios, ...document.querySelectorAll('video')].some(e => !e.paused && !e.ended && e.readyState > 0);
+  let lastOn = Date.now(); window.__refused = []; if (D.focus) setInterval(() => { if (!hid || anyOn()) lastOn = Date.now() }, 20);
   const tell = () => document.dispatchEvent(new Event('visibilitychange'));
   const sysPause = () => {
     if (D.pauseVideo) for (const v of document.querySelectorAll('video')) if (!v.paused) { D.sysV.add(v); pause.call(v) }
@@ -96,7 +113,7 @@ let browser = null;
 export async function open(profile, { hash = '', query = '', raw = true, sound = true, intro = false, clock = false, viewport = { width: 390, height: 844 }, routes = null } = {}) {
   if (!browser) browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--mute-audio', '--disable-background-networking', '--disable-component-update', '--no-first-run'] });
   const mobile = profile != 'desktop';
-  const ctx = await browser.newContext(mobile ? { viewport, hasTouch: true, isMobile: true } : { viewport: { width: 1280, height: 800 } });
+  const ctx = await browser.newContext(mobile ? { viewport, hasTouch: true, isMobile: true, ...(PROFILES[profile].ua ? { userAgent: UA_ANDROID } : {}) } : { viewport: { width: 1280, height: 800 } });
   await ctx.route(u => !/^http:\/\/localhost[:/]/.test(u.href) && !/^(data|blob):/.test(u.href), r => r.abort());
   if (routes) await routes(ctx); /* a scenario's own answers for some addresses (a late or missing file); set after the rule above, so they are asked first */
   await ctx.addInitScript(INIT, PROFILES[profile]);
@@ -115,7 +132,7 @@ export async function open(profile, { hash = '', query = '', raw = true, sound =
     s: () => page.evaluate(() => window.__t.s),
     hide: () => page.evaluate(() => window.__hide()),
     show: async () => { await wake(); return page.evaluate(() => window.__show()) },
-    get slept() { return sleeps.length }, get asleep() { return asleep }, wake,
+    get slept() { return sleeps.length }, get asleep() { return asleep }, wake, refused: () => page.evaluate(() => window.__refused),
     play: async () => { if (mobile) await page.locator('#bplay').tap(); else await page.locator('#bplay').click() },
     until: async (fn, ms = 15000) => { const end = Date.now() + ms; for (;;) { let s = null; try { s = await page.evaluate(() => window.__t.s) } catch (e) { } if (s && fn(s)) return true; if (Date.now() > end) return false; await sleep(120) } },
     log: () => page.evaluate(() => window.__log),

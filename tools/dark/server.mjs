@@ -5,6 +5,7 @@
 //   node tools/dark/clock.mjs                                  (the thirty minutes and the two hours, with the page's clock moved by hand)
 //   node tools/dark/sentence.mjs <archiveDir>                  (a sentence that is being said is heard to its end: the rule, and the page keeping it)
 //   node tools/dark/radio.mjs <archiveDir>                     (Amendment 26: left to itself in the dark only what is heard; nothing said twice; the join of two pieces of sound)
+//   node tools/dark/keep.mjs                                   (Amendment 27: the soundless sound under the work on a phone, and the notebook at #log)
 // With ABE_AUD=<folder> the server plays the real piece of sound where that folder holds it (files named r038_012.webm), a tone otherwise.
 // Serves the site, the archive with stand-ins for whatever is not in the clone (pictures, sound, video), and the page with a
 // small window into its state (window.__t) that the live page does not have. The door is switched off: no mark can be left.
@@ -25,7 +26,9 @@ window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaus
   pickLanding:()=>pickLanding(),wander:()=>wander(),get seekAt(){return seekAt},set seekAt(v){seekAt=v},get ctx(){return ctx},set ctx(c){ctx=c},gone,
   get lit(){return tick.ws.filter(w=>w.classList.contains('on')).length},get words(){return tick.ws.length},
   /* for radio.mjs: the wander in the dark, what was just heard, and the pieces of sound at hand */
-  DR,draw:d=>draw(d),HEARD,get heard(){return heard},shotAfter,CH,recById:()=>recById,hasAudio:(id,sec)=>hasAudio(recById[id],sec),nextUp:()=>nextUp(),SAID_MS};
+  DR,draw:d=>draw(d),HEARD,get heard(){return heard},shotAfter,CH,recById:()=>recById,hasAudio:(id,sec)=>hasAudio(recById[id],sec),nextUp:()=>nextUp(),SAID_MS,
+  /* for keep.mjs: the soundless sound's bytes, and the notebook */
+  keepWav:()=>keepWav(),lg:s=>lg(s),lgSave:()=>lgSave(),LG,quiet:()=>quiet()};
 `;
 const send = (req, res, file, type) => {
   const size = fs.statSync(file).size, rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');

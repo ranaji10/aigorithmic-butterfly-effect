@@ -1057,6 +1057,12 @@ body.mini .ov,body.exhibit .ov{display:none}
   <p id="sdlegacy" hidden>A previous version saved a key in this browser. Once you have a separate copy, <button class="lk" id="sdforget">forget the saved key</button>.</p>
   <p style="margin-top:16px"><button class="btn" id="sdx">Close</button></p>
 </dialog>
+<dialog id="lgd" aria-labelledby="lgh">
+  <h2 style="font-size:var(--t-head)" id="lgh">A notebook for play that stops</h2>
+  <p id="lgtxt"></p>
+  <textarea id="lgv" readonly rows="9" aria-label="The notebook" hidden style="width:100%;margin-top:12px;font:11px/1.4 var(--mono);white-space:pre;background:none;border:1px solid var(--edge);border-radius:8px;padding:8px"></textarea>
+  <p style="margin-top:16px"><button class="btn go" id="lgon">Start the notebook</button> <button class="btn go" id="lgcopy" hidden>Copy it</button> <button class="btn" id="lgoff" hidden>Stop and forget</button> <button class="btn" id="lgx">Close</button> <span class="meta" id="lgmsg" aria-live="polite"></span></p>
+</dialog>
 <dialog id="rmd" aria-labelledby="rmh">
   <h2 style="font-size:var(--t-head)" id="rmh">Ask for removal</h2>
   <p id="rmsay" aria-live="polite"></p>
@@ -1081,6 +1087,20 @@ if(EX)document.body.classList.add('exhibit');
 const j=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
 const jq=(u,d)=>j(u).catch(()=>d);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* The notebook (11 December 2026, Amendment 27). Play that stops while a phone's screen is dark has no witness: the author
+   heard it stop three times, and each time the cause was guessed from where it had stopped. So a device can be asked to write
+   down what its sound does. It is off for everybody. Whoever opens the address #log and starts it has, from then on and in that
+   browser only, the last LOGN lines of: which thing was on the stage, when the page went dark and was seen, when a sound began,
+   ended, was stopped (and whether the page asked for that), when a piece of sound was fetched, and when the page itself was
+   held back. Nothing about the person: no touch, no key, nothing typed. It is kept in that browser's storage (a page that was
+   put to sleep and thrown away has no memory), it is sent nowhere and read by nothing; the person copies it out by hand, or
+   forgets it with one press, which also switches it off. */
+const LOGN=700,BUILD='11 Dec 2026, 23:59',LG={on:store.get('abe-log',0)===1,L:[],dirty:false};
+if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string').slice(-LOGN)}
+function lg(what){if(!LG.on)return;const d=new Date(),p=(n,w)=>String(n).padStart(w||2,'0');
+  LG.L.push(p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+p(d.getMilliseconds(),3)+(document.hidden?' dark ':' seen ')+what);
+  if(LG.L.length>LOGN)LG.L.splice(0,LG.L.length-LOGN);LG.dirty=true}
+function lgSave(){if(LG.on&&LG.dirty){LG.dirty=false;store.set('abe-logv',LG.L)}}
 const IC={prev:'<path d="M6 5h2.4v14H6zM20 5v14L9.5 12z"/>',next:'<path d="M15.6 5H18v14h-2.4zM4 5l10.5 7L4 19z"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M6 4h4.2v16H6zM13.8 4H18v16h-4.2z"/>',
  shuffle:'<path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 7h3.5l9 10H21M18 14l3 3-3 3M3 17h3.5l2.6-2.9M13 9.6L15.5 7H21M18 4l3 3-3 3"/>',
  sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/>',
@@ -1657,6 +1677,49 @@ let recDark=null,recSeen=null,mutN=0,seenAt=0,outAt=0,outId='';
 let ocrOpen=store.get('abe-ocr',false)===true,dcomOpen=store.get('abe-dcom',false)===true,dtextOpen=store.get('abe-dtext',false)===true;
 const audio=new Audio();audio.preload='auto';let audKey='',audURL='',audUnlocked=false,playPos=0;
 const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+/* A phone gives a page that is not in front a sound only while the page is still playing one (11 December 2026, Amendment 27).
+   Android 15 refuses the sound an app asks for unless the app is in front or runs a service for playing, and Chrome runs that
+   service only while something of the page plays. The work is made of stretches of sound with a moment of none between them:
+   one ends, the next thing is shown, its sound is fetched and begins. In sight that moment costs nothing. In the dark, on the
+   author's phone, the next sound was refused or never begun, and play stood still until the screen was back, at the landing as
+   in the document.
+   So on such a phone, for as long as play is on and can be heard, a second sound runs under the work with nothing in it: a
+   minute of silence, made here, repeated. Nobody hears it and no file is fetched for it. To the phone the page never stops
+   playing, and the sounds of the work may come and go as they do. It stops with play (a press on pause, a rest, the sound
+   switched off, the work censored). A stop of it that nobody here asked for: see keepMake().
+   Not on an iPhone or a desktop: nothing was heard to stop there, and nothing could be tried. */
+const KEEP=/Android/i.test(navigator.userAgent)||(LOCAL&&QS.has('keep'));let keep=null,keepQ=0,keepR={t:0,n:0};
+function keepWav(){const n=8000*60,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)}; /* a WAV file: its 44 bytes of heading, and a minute of the value that means no sound */
+  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);return b}
+function keepMake(){const a=new Audio();a.loop=true;a.preload='auto';a.src=URL.createObjectURL(new Blob([keepWav()],{type:'audio/wav'}));
+  /* stopped, and the page did not ask: a quarter of a second later it is plain which it was. Out of sight with nothing of the
+     work sounding, the device has taken the sound away, and the work waits as it does for any sound taken there (outStop). In
+     sight, or while the work itself still sounds, the device has taken nothing: it is started again, three times in ten seconds
+     at most, and the work is never stopped for it. (A browser stops a sound that begins in the instant another one ends: seen in
+     the rehearsal, 11 December 2026, with the empty sound that used to unlock the first one.) */
+  a.addEventListener('pause',()=>{const ours=Date.now()<=keepQ;LG.on&&lg('keep pause'+(ours?'':' NOT ASKED')+' | '+lgS());if(ours||!playing)return;
+    setTimeout(()=>{if(!a.paused||!keepWant())return;const t=Date.now();
+      if(dim()&&!sounding()){LG.on&&lg('keep: taken by the device | '+lgS());return outStop()}
+      if(t-keepR.t>1e4)keepR={t,n:0};if(keepR.n++<3){LG.on&&lg('keep: started again');a.play().catch(()=>{})}},250)});
+  a.addEventListener('play',()=>{LG.on&&lg('keep play');if(!keepWant()){keepQ=Date.now()+700;a.pause()}}); /* started from outside the page while play is off: not at all */
+  a.addEventListener('error',()=>{LG.on&&lg('keep error '+(a.error&&a.error.code))});
+  try{if(MS&&MS.setPositionState)MS.setPositionState({duration:Infinity,position:0,playbackRate:1})}catch(e){} /* a lock screen shows no minute of silence running */
+  return a}
+const keepWant=()=>playing&&RAW&&soundOn&&!!AUD&&!!MEDIA;
+function keepSync(){if(!KEEP)return;
+  if(keepWant()){if(!keep)keep=keepMake();if(keep.paused)keep.play().catch(e=>{LG.on&&lg('keep refused: '+(e&&e.name))})}
+  else if(keep&&!keep.paused){keepQ=Date.now()+700;keep.pause()}}
+/* what the notebook hears: the state in one line, and every event of the sound and the video */
+const lgS=()=>(cur||'-')+' '+(playing?'play':'stop')+'/'+(playMode||'-')+' a:'+(audio.paused?'p':'on')+(audio.ended?'E':'')+'@'+(audio.currentTime||0).toFixed(1)+'r'+audio.readyState+' '+(audKey||'-')+(keep?' k:'+(keep.paused?'p':'on'):'')+(resting?' rest:'+resting:'');
+for(const ev of['play','playing','pause','ended','waiting','stalled','error','emptied'])audio.addEventListener(ev,()=>{LG.on&&lg('a '+ev+(ev=='pause'?(audio.ended?' at its end':Date.now()>quietT?' NOT ASKED':''):ev=='error'&&audio.error?' '+audio.error.code:'')+' | '+lgS())});
+{const pl=audio.play.bind(audio);audio.play=()=>{const t=Date.now(),p=pl();if(LG.on)p.then(()=>{const d=Date.now()-t;if(d>400)lg('a play() took '+d+' ms')},e=>{lg(e&&e.name=='AbortError'?'a play() given up for the next sound':'a play() REFUSED: '+(e&&e.name)+' | '+lgS())});return p}}
+document.addEventListener('freeze',()=>{lg('PAGE FROZEN | '+lgS());lgSave()});document.addEventListener('resume',()=>{lg('page resumed | '+lgS())});
+addEventListener('pagehide',()=>{lg('page hidden away');lgSave()});addEventListener('pageshow',e=>{if(e.persisted)lg('page brought back')});
+addEventListener('offline',()=>lg('network gone'));addEventListener('online',()=>lg('network back'));
+{let beat=Date.now(),n=0;setInterval(()=>{if(!LG.on)return;const t=Date.now(),late=t-beat-1000;beat=t;
+  if(late>1500)lg('THE PAGE WAS HELD for '+(late/1000).toFixed(1)+' s | '+lgS());
+  if(playing&&document.hidden&&++n%15==0)lg('still | '+lgS());lgSave()},1000)}
+LG.on&&lg('PAGE OPENED | page of '+BUILD);
 const quiet=()=>{quietT=Date.now()+700}; /* for a moment, pauses are our own and not the browser's */
 /* the sound of the moment a screenshot was taken at. No machine reads anything aloud: what is heard is the recording itself.
    i/sound.json (made by tools/sound_build.py) says, per picture and per line of 2021, which recording, from which second to which,
@@ -1673,22 +1736,22 @@ function shotSound(id){ /* [recording, start, end, [[word, second], ...], words 
   const n=N[id];return n&&n.at=='2021'&&sndJ.lines[id]||null}
 const MS=navigator.mediaSession||null;
 function msSync(){if(!MS)return;try{MS.playbackState=playing?'playing':'paused';if(window.MediaMetadata)MS.metadata=new MediaMetadata({title:($('#who').textContent||'').slice(0,90)||'AIgorithmic Butterfly Effect',artist:'AIgorithmic Butterfly Effect',album:cur||''})}catch(e){}}
-function paintPlay(){$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay').setAttribute('aria-label',playing?'Pause':'Play');msSync();lineFit();wakeSync()}
+function paintPlay(){keepSync();$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay').setAttribute('aria-label',playing?'Pause':'Play');msSync();lineFit();wakeSync()}
 function paintSound(){const rec=!!(cur&&(isMin(cur)||shotSound(cur))),bs=$('#bsound');
   bs.hidden=!RAW||!rec;bs.innerHTML=ic(soundOn?'sound':'mute');bs.classList.toggle('on',soundOn&&playing);bs.setAttribute('aria-label',soundOn?'The recorded sound is on':'The recorded sound is off');}
 /* stop whatever is sounding or moving, without deciding whether we are still "playing" */
 function halt(){quiet();clearTimeout(slideT);clearInterval(recT);slideTok++;recTok++;clearInterval(shotT);audio.ontimeupdate=null;heard=null;shotLive=false;audio.volume=1;audioLive=false;audio.pause();if(vidLive){vidLive=false;vidPaused=true}if(!clip.hidden||vidRec)clip.pause()}
-function stopPlay(){if(playing&&playMode=='rec'&&cur&&isMin(cur))pausePos={id:cur,sec:waveOf(cur)?wavePos():playPos};halt();playing=false;paintPlay();paintSound();if(cur&&waveOf(cur))render()}
+function stopPlay(){LG.on&&playing&&lg('stopPlay | '+lgS());if(playing&&playMode=='rec'&&cur&&isMin(cur))pausePos={id:cur,sec:waveOf(cur)?wavePos():playPos};halt();playing=false;paintPlay();paintSound();if(cur&&waveOf(cur))render()}
 if(!EX&&!store.get('abe-rkey',0)){$('#rkey').hidden=false;if(!introOpenNow())store.set('abe-rkey',1)}
 const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',hintOff);
 if(!EX&&!store.get('abe-hint',0)){$('#hint').hidden=false;if(!introOpenNow())store.set('abe-hint',1)}
 function startPlay(){
-  if(!cur)return;resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt)say(l.text,l.small)} /* the words the sentence of the long rest stood in for; a picture without words gets its empty line back */
+  if(!cur)return;LG.on&&lg('startPlay | '+lgS());resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt)say(l.text,l.small)} /* the words the sentence of the long rest stood in for; a picture without words gets its empty line back */
   playing=true;paintPlay();paintSound();
-  if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later */
+  if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey&&!KEEP){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later (where the soundless sound runs, that one is begun inside the tap, and an empty sound ending beside it gets it stopped) */
   return playCur()}
 async function playCur(h){
-  const my=++slideTok;quiet();clearTimeout(slideT);
+  const my=++slideTok;quiet();clearTimeout(slideT);LG.on&&lg('to '+cur+(drift?' (left to itself)':'')+(h?' following '+h.rid+' '+h.a.toFixed(1)+'-'+h.b.toFixed(1):''));
   if(lastShow)await lastShow;if(my!=slideTok||!playing||!cur)return;
   if(isMin(cur)){await needRecs();if(my!=slideTok||!playing)return;const rid=cur.slice(0,4),r=recById[rid];
     if(r&&r.kind=='story'&&r.clip&&RAW&&!clip.hidden&&!vidRec){playMode='clip';clip.muted=!soundOn;
@@ -1770,11 +1833,11 @@ async function playShot(my,e,done,timed,h){
     if(atEnd())turn()};
   shotT=setInterval(beat,60);audio.ontimeupdate=beat} /* by the sound's own clock as well: a hidden page's timers come late */
 $('#bplay').onclick=()=>playing?stopPlay():startPlay();
-$('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);
+$('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);keepSync();
   if(playing){if(playMode=='clip'||(playMode=='rec'&&vidLive===true))clip.muted=!soundOn;else if(playMode=='rec'){const id=cur,p=playPos;halt();vidPaused=false;pausePos={id,sec:p};playCur()}else{halt();playCur()}}
   paintSound()};paintSound();
 /* the browser's own media controls and keys (the tab's media button, a keyboard's play key) drive the same state */
-if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(playing)stopPlay()}],['stop',()=>{resting='';stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
+if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(playing)stopPlay()}],['stop',()=>{resting='';stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{LG.on&&lg('lock screen or key: '+a+' | '+lgS());touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
 /* is what plays now heard? By what it is, not by this instant: between two pieces of sound there is a moment of none */
 function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMin(cur)?recById[cur.slice(0,4)]:null;
   if(playMode=='rec'&&r)return vidLive===true?!clip.muted:hasAudio(r,playPos);
@@ -1785,8 +1848,8 @@ function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMi
    (Amendment 20). Left to itself the work goes on to something that can be heard (Amendment 26: the author listens with the screen
    off, as to a radio): three times at most without a sound in between, so that a device without a network does not go round.
    A device that refuses a sound in the dark, or stops one, is not argued with: that waits, as before (rest('dark')). */
-function darkWait(){if(playing&&drift&&!EX&&canHear()&&DR.miss<3){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
-function rest(why){if(!playing)return;const id=cur;stopPlay();resting=why;restAt=id;
+function darkWait(){LG.on&&lg('darkWait (try '+DR.miss+') | '+lgS());if(playing&&drift&&!EX&&canHear()&&DR.miss<3){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
+function rest(why){if(!playing)return;LG.on&&lg('REST '+why+' | '+lgS());const id=cur;stopPlay();resting=why;restAt=id;
   if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
 function back(){touched=Date.now();DR.miss=0;const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();
   wakeSync();if(!playing)return;if(recSeen)recSeen();
@@ -1796,9 +1859,9 @@ function back(){touched=Date.now();DR.miss=0;const go=resting=='dark'&&!playing&
 function stuck(a,c,id,at){if(document.hidden||!playing||drawing||cur!=id||seenAt!=at||Date.now()<=quietT)return;
   const still=playMode=='rec'?(vidLive===true?clip.currentTime==c&&!clip.seeking:audioLive&&audio.currentTime==a&&!audio.ended)
     :playMode=='clip'?clip.currentTime==c&&!clip.ended&&!clip.seeking&&clip.readyState>1:shotLive&&audio.currentTime==a&&!audio.ended;
-  if(!still)return;const p=playPos;halt();if(playMode=='rec'){vidPaused=false;pausePos={id,sec:p}}playCur()}
+  if(!still)return;LG.on&&lg('seen again and standing still: started again | '+lgS());const p=playPos;halt();if(playMode=='rec'){vidPaused=false;pausePos={id,sec:p}}playCur()}
 /* the sound or the video stopped, and nobody here asked for it */
-function outStop(vid){const now=Date.now();
+function outStop(vid){const now=Date.now();LG.on&&lg('outStop'+(vid?' (video)':'')+' | '+lgS());
   if(dim()){if(vid&&recDark&&recDark())return;return playMode=='clip'?darkWait():rest('dark')} /* out of sight: the device, not a person (a phone stops a video there: left to itself, the work goes on to something heard) */
   if(now-seenAt<NEAR&&!EX){rest('dark');return back()} /* it reaches the page only now that it is seen again */
   outAt=now;outId=cur;stopPlay()} /* in sight: taken as a press on pause (another app took the sound, a headset was pulled) */
@@ -1810,7 +1873,7 @@ async function wakeSync(){const wants=()=>!document.hidden&&(EX||playing&&Date.n
     if(wakeL||!wants()){try{l.release()}catch(e){}return}
     wakeL=l;l.addEventListener('release',()=>{if(wakeL==l)wakeL=null})}
   else if(!wants()&&wakeL){const l=wakeL;wakeL=null;try{await l.release()}catch(e){}}}
-document.addEventListener('visibilitychange',()=>{const now=Date.now();if(!document.hidden){seenAt=now;return back()}darkN=mutN=0;
+document.addEventListener('visibilitychange',()=>{const now=Date.now();LG.on&&(lg((document.hidden?'SCREEN DARK':'SEEN AGAIN')+' | '+lgS()),lgSave());if(!document.hidden){seenAt=now;return back()}darkN=mutN=0;
   if(!playing&&!EX&&now-outAt<500&&cur==outId&&!drawing){outAt=0;resting='dark';restAt=cur; /* the stop a moment ago was the screen going dark, not a press on pause */
     const r=cur&&isMin(cur)?recById[cur.slice(0,4)]:null;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,pausePos&&pausePos.id==cur?pausePos.sec:(+cur.slice(5))*60))startPlay()} /* and what has sound without its video goes on at once */
   else if(playing&&!(PHONE&&recDark&&recDark())&&!EX&&!withSound())darkWait();
@@ -1831,13 +1894,14 @@ clip.addEventListener('play',()=>{if(vidRec){const own=clipOwn;clipOwn=false;
 clip.addEventListener('pause',()=>{if(clip.ended||clip.seeking||Date.now()<=quietT)return;
   if(vidRec){if(vidLive===true&&playing&&playMode=='rec')outStop(true)}else if(playMode=='clip'&&playing)outStop()});
 clip.addEventListener('ended',()=>{if(vidRec){if(vidLive&&playing&&playMode=='rec'&&recEnd)recEnd()}else if(playMode=='clip'&&playing)advance()});
+for(const ev of['play','pause','ended','error'])clip.addEventListener(ev,()=>{LG.on&&lg('v '+ev+(ev=='pause'&&!clip.ended&&Date.now()>quietT?' NOT ASKED':'')+' @'+(clip.currentTime||0).toFixed(1)+(clip.muted?' muted':'')+' | '+lgS())});
 /* The pieces of sound fetched lately, or asked for ahead of their turn, are kept at hand (four of them, in this page's memory), so
    that the next one can be there before this one ends: chunkWarm(). A piece that ends while the next is still on its way leaves a
    silence, and a phone whose screen is dark lets a page sleep once its sound has run out (11 December 2026: play stopped at m00565
    and m00567, the pictures taken where two ten-minute pieces of a call meet). */
 const CH=new Map(),CHX=new Map();
 function chunkGet(rid,c){const key=rid+'/'+c;let p=CH.get(key);if(p){CH.delete(key);CH.set(key,p);return p}
-  p=fetch(AUD+rid+'/'+pad(c,3)+'.webm').then(r=>r.ok?r.blob():null).catch(()=>null).then(b=>{if(!b&&CH.get(key)===p)CH.delete(key);return b});
+  const t=Date.now();p=fetch(AUD+rid+'/'+pad(c,3)+'.webm').then(r=>r.ok?r.blob():null).catch(()=>null).then(b=>{LG.on&&lg('piece '+key+(b?' '+Math.round(b.size/1024)+' KB':' NOT FETCHED')+' in '+(Date.now()-t)+' ms');if(!b&&CH.get(key)===p)CH.delete(key);return b});
   CH.set(key,p);if(CH.size>4)CH.delete(CH.keys().next().value);return p}
 function chunkWarm(rid,c){const key=rid+'/'+c;if(!AUD||key==audKey||CH.has(key)||Date.now()<(CHX.get(key)||0))return;chunkGet(rid,c).then(b=>{if(!b)CHX.set(key,Date.now()+3e4)})} /* not fetched: asked again in half a minute, not at every beat */
 async function loadChunk(rid,c,still){const key=rid+'/'+c;if(key==audKey)return true; /* `still`: asked ahead of need; if it no longer holds when the piece has come, the piece is left */
@@ -3030,6 +3094,7 @@ addEventListener('keydown',e=>{if(introOpen()||e.target.closest('input,textarea,
 /* addresses: #m00123 (the stage), #browse, #themes/t-suicide, #people/p-name, #find/a word, #about */
 async function route(first){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){} /* a mangled address opens the work somewhere, like any other visit */
+  if(h=='log'){h='';if(!EX){hRep(location.pathname+location.search);if(introOpen()){document.documentElement.classList.add('in');introInert()}lgOpen()}} /* the notebook (Amendment 27): the address opens it and is gone from the bar */
   const sm=/^seal=(p-[a-z0-9-]{1,40})$/.exec(h);if(sm){h='people/'+sm[1];if(!EX){hRep('#'+h);if(introOpen()){document.documentElement.classList.add('in');introInert()}openSeal(sm[1])}}
   const sayRaw=/^say=/.test(location.hash.slice(1)),say=sayRaw&&!EX?sayRead(location.hash.slice(1)):null;if(sayRaw)h=say?say.id:'';
   const[a,b,c]=h.split('/');let v='stage',id='';
@@ -3045,6 +3110,17 @@ async function route(first){
   setView(v,{quiet:1});if(v=='themes'&&openTheme)tP=openT(openTheme);if(v=='people'&&openPerson)pInit();if(v=='find'&&fWant){fWant=false;fRun()}
   if(sayRaw&&!EX){hRep(say&&cur==say.id?'#'+cur:location.pathname+location.search);if(say&&cur==say.id)sayFill(say)} /* the words leave the address at once: a reload or a copied address carries none */
   if(a=='marks'&&!EX)hRep('#marks')}
+function lgPaint(){const on=LG.on,v=$('#lgv');
+  $('#lgtxt').textContent=on?'The notebook is on in this browser ('+LG.L.length+' lines, the last '+LOGN+' are kept). It writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you, and it is sent nowhere. When play has stopped where it should not, come back to this address and copy it out for whoever mends the page.'
+    :'When play stops while a screen is dark, nobody sees why. If you start it, this browser writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you. It stays in this browser, is sent nowhere, and you can forget it with one press.';
+  v.hidden=!on;v.value=LG.L.join('\n');$('#lgon').hidden=on;$('#lgcopy').hidden=$('#lgoff').hidden=!on;$('#lgmsg').textContent='';if(on)setTimeout(()=>{v.scrollTop=v.scrollHeight;v.scrollLeft=0},0)}
+function lgOpen(){lgSave();lgPaint();const d=$('#lgd');if(!d.open)d.showModal();(LG.on?$('#lgcopy'):$('#lgon')).focus();if(LG.on){const v=$('#lgv');v.scrollTop=v.scrollHeight;v.scrollLeft=0}}
+$('#lgon').onclick=()=>{LG.on=true;store.set('abe-log',1);lg('notebook started | page of '+BUILD+' | '+navigator.userAgent);lgSave();lgPaint()};
+$('#lgoff').onclick=()=>{LG.on=false;LG.L=[];LG.dirty=false;try{localStorage.removeItem('abe-log');localStorage.removeItem('abe-logv')}catch(e){}lgPaint();$('#lgmsg').textContent='Forgotten.'};
+$('#lgcopy').onclick=async()=>{const t='AIgorithmic Butterfly Effect, notebook | page of '+BUILD+' | '+navigator.userAgent+'\n'+LG.L.join('\n');let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const v=$('#lgv');v.focus();v.select();ok=document.execCommand('copy')}catch(x){}}
+  $('#lgmsg').textContent=ok?'Copied.':'Could not copy: select the text and copy it by hand.'};
+$('#lgx').onclick=()=>$('#lgd').close();
 addEventListener('hashchange',hNav);addEventListener('popstate',hNav);
 paintPlay();
 
