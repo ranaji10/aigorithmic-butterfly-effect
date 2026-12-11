@@ -16,7 +16,9 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
    resumeVideo  the browser starts the video it stopped again by itself when the page is seen (Chrome on Android)
    hiddenPlay   a <video> started while hidden: 'ok', 'pause' (starts and is stopped at once), 'reject', 'pending'
    pauseAudio   the system stops the sound too
-   hiddenAudio  an <audio> started while hidden: 'ok' or 'reject' */
+   hiddenAudio  an <audio> started while hidden: 'ok' or 'reject'
+   sleep        while hidden and nothing sounds, the page is frozen (really: the browser's lifecycle switch) after `ended` ms if
+                a sound ran to its end, after `paused` ms otherwise; it wakes when it is seen. T.slept counts. */
 export const PROFILES = {
   'desktop':        { pauseVideo: false, hiddenPlay: 'ok' },
   'android':        { pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause' },
@@ -27,6 +29,10 @@ export const PROFILES = {
   'iphone-late-a':  { pauseVideo: true, late: 'before', resumeVideo: false, hiddenPlay: 'reject' },
   'iphone-late-b':  { pauseVideo: true, late: 'after', resumeVideo: false, hiddenPlay: 'reject' },
   'iphone-strict':  { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject', pauseAudio: true, hiddenAudio: 'reject' },
+  /* a phone that lets a page sleep in the dark once nothing sounds: soon after a sound has run to its own end, later after the
+     page itself stopped one (11 December 2026: play stopped at the join of two ten-minute pieces of sound, m00565 and m00567) */
+  'android-sleepy': { pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', sleep: { ended: 250, paused: 3500 } },
+  'iphone-sleepy':  { pauseVideo: true, order: 'after', resumeVideo: false, hiddenPlay: 'reject', sleep: { ended: 250, paused: 3500 } },
 };
 
 const INIT = dev => {
@@ -75,6 +81,10 @@ const INIT = dev => {
     if (D.resumeVideo) setTimeout(() => { for (const v of D.sysV) if (v.paused) play.call(v).catch(() => { }); D.sysV.clear() }, 20); else D.sysV.clear();
     D.sysA.clear()
   };
+  /* a phone that sleeps: while hidden and silent, count; past the device's patience the page is frozen from outside (__sleepNow) */
+  if (D.sleep) { let since = 0; window.__quiet = 0; setInterval(() => { const els = [...audios, ...document.querySelectorAll('video')], on = els.some(e => !e.paused && !e.ended && !(e.muted && e.tagName == 'VIDEO'));
+    if (!hid || on) { since = 0; return } const now = Date.now(); if (!since) since = now; window.__quiet = Math.max(window.__quiet, now - since);
+    if (now - since > (audios.some(a => a.ended) ? D.sleep.ended : D.sleep.paused) && window.__sleepNow) { since = 0; window.__sleepNow() } }, 40) }
   /* what another app does when it takes the sound: the element stops, nobody on the page pressed anything */
   window.__outside = which => { const el = which == 'video' ? document.getElementById('clip') : audios[0]; if (el && !el.paused) pause.call(el) };
   /* a log of the state, four times a second */
@@ -91,7 +101,9 @@ export async function open(profile, { hash = '', query = '', raw = true, sound =
   if (routes) await routes(ctx); /* a scenario's own answers for some addresses (a late or missing file); set after the rule above, so they are asked first */
   await ctx.addInitScript(INIT, PROFILES[profile]);
   await ctx.addInitScript(([raw, sound, intro]) => { try { if (!intro) { localStorage.setItem('abe-in', '1'); localStorage.setItem('abe-hint', '1'); localStorage.setItem('abe-rkey', '1') } localStorage.setItem('abe-raw', JSON.stringify(raw)); localStorage.setItem('abe-sound', JSON.stringify(sound)) } catch (e) { } }, [raw, sound, intro]);
-  const page = await ctx.newPage(); const errors = [];
+  const page = await ctx.newPage(); const errors = []; let cdp = null, asleep = false; const sleeps = [];
+  if (PROFILES[profile].sleep) { cdp = await ctx.newCDPSession(page); await page.exposeFunction('__sleepNow', async () => { if (asleep) return; asleep = true; sleeps.push(Date.now()); try { await cdp.send('Page.setWebLifecycleState', { state: 'frozen' }) } catch (e) { } }) }
+  const wake = async () => { if (asleep) { asleep = false; try { await cdp.send('Page.setWebLifecycleState', { state: 'active' }) } catch (e) { } } };
   page.on('pageerror', e => errors.push(String(e)));
   if (clock) await page.clock.install();
   const q = new URLSearchParams(query); if (!q.has('ia')) q.set('ia', BASE + 'ia/');
@@ -102,7 +114,8 @@ export async function open(profile, { hash = '', query = '', raw = true, sound =
     page, ctx, errors, profile,
     s: () => page.evaluate(() => window.__t.s),
     hide: () => page.evaluate(() => window.__hide()),
-    show: () => page.evaluate(() => window.__show()),
+    show: async () => { await wake(); return page.evaluate(() => window.__show()) },
+    get slept() { return sleeps.length }, get asleep() { return asleep }, wake,
     play: async () => { if (mobile) await page.locator('#bplay').tap(); else await page.locator('#bplay').click() },
     until: async (fn, ms = 15000) => { const end = Date.now() + ms; for (;;) { let s = null; try { s = await page.evaluate(() => window.__t.s) } catch (e) { } if (s && fn(s)) return true; if (Date.now() > end) return false; await sleep(120) } },
     log: () => page.evaluate(() => window.__log),

@@ -4,6 +4,8 @@
 //   node tools/dark/scenarios.mjs [part of a name]             (every kind of thing, on every stand-in device, locked and unlocked)
 //   node tools/dark/clock.mjs                                  (the thirty minutes and the two hours, with the page's clock moved by hand)
 //   node tools/dark/sentence.mjs <archiveDir>                  (a sentence that is being said is heard to its end: the rule, and the page keeping it)
+//   node tools/dark/radio.mjs <archiveDir>                     (Amendment 26: left to itself in the dark only what is heard; nothing said twice; the join of two pieces of sound)
+// With ABE_AUD=<folder> the server plays the real piece of sound where that folder holds it (files named r038_012.webm), a tone otherwise.
 // Serves the site, the archive with stand-ins for whatever is not in the clone (pictures, sound, video), and the page with a
 // small window into its state (window.__t) that the live page does not have. The door is switched off: no mark can be left.
 import http from 'node:http';
@@ -21,7 +23,9 @@ window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaus
   /* for sentence.mjs: the sentence rule's own parts, and the ways to put a chosen stretch on the stage */
   sentEnd,sentStart,sentOver,K:{HUSH,SENT_REC,SENT_SHOT,SENT_LEAD,DRIFT_REC},voice:id=>voice(id),needSound:()=>needSound(),shotSound:id=>shotSound(id),
   pickLanding:()=>pickLanding(),wander:()=>wander(),get seekAt(){return seekAt},set seekAt(v){seekAt=v},get ctx(){return ctx},set ctx(c){ctx=c},gone,
-  get lit(){return tick.ws.filter(w=>w.classList.contains('on')).length},get words(){return tick.ws.length}};
+  get lit(){return tick.ws.filter(w=>w.classList.contains('on')).length},get words(){return tick.ws.length},
+  /* for radio.mjs: the wander in the dark, what was just heard, and the pieces of sound at hand */
+  DR,draw:d=>draw(d),HEARD,get heard(){return heard},shotAfter,CH,recById:()=>recById,hasAudio:(id,sec)=>hasAudio(recById[id],sec),nextUp:()=>nextUp(),SAID_MS};
 `;
 const send = (req, res, file, type) => {
   const size = fs.statSync(file).size, rg = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
@@ -48,7 +52,9 @@ http.createServer(async (req, res) => {
   if (p === '/data/config.json') { const c = JSON.parse(fs.readFileSync(path.join(site, p), 'utf8')); c.door = ''; res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(c)); }
   if (p === '/data/archive.json') { const a = JSON.parse(fs.readFileSync(path.join(site, p), 'utf8')); a.media = base + 'media/'; a.audio = base + 'aud/'; a.ia = base + 'ia/'; a.clips = base + 'clips/'; res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(a)); }
   let m;
-  if ((m = /^\/aud(-fail|-slow(\d+))?\/(r\d{3})\/\d{3}\.webm$/.exec(p))) { if (m[1] === '-fail') return nf(); if (m[2]) await wait(+m[2] * 1000); return send(req, res, path.join(fx, 'tone.webm')); }
+  if ((m = /^\/aud(-fail|-slow(\d+))?\/(r\d{3})\/(\d{3})\.webm$/.exec(p))) { if (m[1] === '-fail') return nf(); if (m[2]) await wait(+m[2] * 1000);
+    const real = process.env.ABE_AUD && path.join(process.env.ABE_AUD, m[3] + '_' + m[4] + '.webm'); /* the real piece of sound, where a folder holds it (ABE_AUD=<folder>, files named r038_012.webm) */
+    return send(req, res, real && fs.existsSync(real) ? real : path.join(fx, 'tone.webm')); }
   if ((m = /^\/ia(-slow(\d+))?\/.+\.mp4$/.exec(p))) { if (m[2] && !req.headers.range?.match(/^bytes=[1-9]/)) await wait(+m[2] * 1000); return send(req, res, path.join(fx, 'call.mp4')); }
   if (p.startsWith('/ia')) return nf();
   if ((m = /^\/(clips|media)\/v\/(r\d{3})\.mp4$/.exec(p))) { const r = recs[m[2]]; return send(req, res, path.join(fx, r && r.audio === false ? 'clipmute.mp4' : 'clip.mp4')); }

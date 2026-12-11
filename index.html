@@ -1463,7 +1463,7 @@ async function step(d){
   if(ctx.kind=='pics'&&isImg(cur)){const L=picIds(),n=+cur.slice(1);let i=L.indexOf(n);if(i<0)i=L.findIndex(x=>x>n)-(d>0?1:0);i=(i+d+L.length)%L.length;return show('m'+pad(L[i],5),{keep:1})}
   const L0=ctxList(),L=L0&&L0.length?L0:lineIds;let i=listAt(L,cur);if(i<0)i=d>0?-1:0;i=(i+d+L.length)%L.length;return show(L[i],{keep:1})}
 /* moving by hand: what was playing stops, the new thing appears, and it plays if something was playing (or if asked to) */
-async function go(id,o){o=o||{};drift=!!o.drift;const was=playing||!!o.play;halt();await show(id,o);if(was&&!drawing&&cur){playing=true;paintPlay();paintSound();playCur()}else if(playing){playing=false;paintPlay();paintSound()}}
+async function go(id,o){o=o||{};drift=!!o.drift;if(!drift)DR.nextP=null;const was=playing||!!o.play;halt();await show(id,o);if(was&&!drawing&&cur){playing=true;paintPlay();paintSound();playCur()}else if(playing){playing=false;paintPlay();paintSound()}}
 async function nav(d){hintOff();drift=false;const was=playing;halt();await step(d);if(was&&!drawing)playCur()}
 function show(id,o){return lastShow=show0(id,o)}
 async function show0(id,o){
@@ -1535,7 +1535,17 @@ async function pickLanding(){
    twice in a visit. What has been shown is kept in this page's memory and nowhere else: it is not stored, sent or counted,
    and a reload begins again. The first thing the visitor chooses (a tile, Previous or Next, the ruler, the scrubber, a link)
    ends it, and play follows that list as before; "Somewhere else" and the way in from About begin it again. */
-let drift=false;const DR={seen:new Set(),days:[],recs:[],last:'',pool:null},DRIFT_REC=60,DRIFT_CLIP=180;
+let drift=false;const DR={seen:new Set(),days:[],recs:[],last:'',pool:null,nextP:null,q:null,miss:0},DRIFT_REC=60,DRIFT_CLIP=180;
+/* In the dark (Amendment 26, 11 December 2026). The author listens with the screen off, as to a radio, and play stopped at the
+   first thing that makes no sound there: a photograph, a mark, a phone video (a phone starts no video in the dark). So while the
+   page cannot be seen, each step goes only to what can be heard from the pieces of sound: a screenshot or a line of 2021 with its
+   moment of sound, a sentence of a call and the minute after it, a phone call or voice memo (HEARD). Everything else about the
+   wander holds as in sight: another kind than the last, a day none of the last twelve steps was on, nothing twice, a minute of a
+   call and not the whole call. And because a phone lets a page sleep soon after its sound has stopped, the next thing is drawn
+   and its sound fetched while this one is still heard (ahead, DR.nextP), so that only a breath lies between two sounds. In sight
+   nothing of this applies. If the sound is switched off, or the work is censored, nothing can be heard and the old rule holds:
+   what is silent waits. */
+const HEARD={shot:1,call:1,line:1,snd:1};
 /* A sentence that is being said is heard to its end (Amendment 16; made to hold on 11 December 2026). What was heard of a recording
    (r/<id>/voice.json) comes in pieces of a few seconds, and a piece is not a sentence: one in three ends without a full stop and is
    carried on by the next, and the words on a screenshot stop where the caption stood when it was taken. So a sentence ends where a
@@ -1556,40 +1566,49 @@ function sentEnd(S,t,cap){
 /* the second at which the sentence that piece i belongs to began, looking back no further than second `floor` */
 function sentStart(S,i,floor){while(i>0&&S[i-1][0]>=floor&&!sentOver(S,i-1))i--;return S[i][0]}
 const isDark=n=>{const c=n<=DOCN&&atlasCols&&atlasCols[n-1];return!!c&&(c[0]+c[1]+c[2])/3<24};
-async function wander(){
+async function draw(dark){ /* the next step of the wander: {id, day, sec}; `dark`: only what can be heard out of sight */
   const soon=p=>Promise.race([Promise.resolve(p).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),1500))]),any=L=>L[Math.floor(Math.random()*L.length)];
   await soon(needRecs());const snd=await soon(needSound()),ix=await soon(needImgs());
   if(!DR.pool&&recs&&recs.length&&snd&&snd.at){const pl=DR.pool={shot:[],photo:[],line:[],call:[],story:[],snd:[]};
     for(const n of IMGS){if(snd.at[n]&&shotMs(n)&&!isDark(n))pl.shot.push(n);else if(ix&&(ix[n]||[])[2]=='p')pl.photo.push(n)}
     pl.line=lineIds.filter(k=>{const sh=+N[k].shot;return sh&&IMG.has(sh)&&!isDark(sh)});
     for(const r of recs){if(r.kind=='call'&&r.lines)pl.call.push(r);else if(isSnd(r)&&r.audio!==false&&r.lines)pl.snd.push(r);else if(r.kind=='story'&&r.clip&&r.sec<=DRIFT_CLIP)pl.story.push(r)}}
-  const pl=DR.pool;if(!pl)return'';
+  const pl=DR.pool;if(!pl)return null;
   const newDay=k=>!k||!DR.days.includes(k),unseen=id=>!DR.seen.has(id)&&okItem(id)&&id!=cur;
+  const hears=a=>{const r=a&&recById[a[0]];return!!r&&!gone[a[0]]&&!gone[a[0]+'.'+pad(Math.floor(a[1]/60),4)]&&hasAudio(r,Math.max(0,a[1]-.6))}; /* its moment of sound can be played */
   /* of a list: something not yet shown, on a day not lately shown if there is one */
   const fresh=(L,idOf,dayOf)=>{const U=L.filter(x=>unseen(idOf(x)));if(!U.length)return null;const D=U.filter(x=>newDay(dayOf(x)));return any(D.length?D:U)};
   /* of a recording: a sentence somebody said, and where it stands */
   const said=async r=>{const v=await soon(voice(r.id)),S=v&&v.segs||[];let got=null;
-    for(let k=0;k<24&&S.length;k++){const j=Math.floor(Math.random()*S.length),g=S[j],m=Math.floor(g[0]/60),id=r.id+'.'+pad(m,4);if((g[2]||'').trim().length<12||m>=r.min||!unseen(id))continue;
+    for(let k=0;k<24&&S.length;k++){const j=Math.floor(Math.random()*S.length),g=S[j],m=Math.floor(g[0]/60),id=r.id+'.'+pad(m,4);if((g[2]||'').trim().length<12||m>=r.min||!unseen(id)||(dark&&!hasAudio(r,g[0])))continue;
       const d=r.t0?dkey(r.t0+g[0]*1e3):'';if(newDay(d)||k>11){got={id,day:d,sec:sentStart(S,j,Math.max(m*60,g[0]-10))};break}} /* from where its sentence began, within the same minute */
     return got};
   const kinds={
-    shot:async()=>{const n=fresh(pl.shot,mid5,n=>dkey(shotMs(n)));return n?{id:mid5(n),day:dkey(shotMs(n))}:null},
+    shot:async()=>{const n=fresh(dark?pl.shot.filter(n=>hears(snd.at[n])):pl.shot,mid5,n=>dkey(shotMs(n)));return n?{id:mid5(n),day:dkey(shotMs(n))}:null},
     photo:async()=>{const n=fresh(pl.photo,mid5,n=>(ix[n]||[])[4]||'');return n?{id:mid5(n),day:(ix[n]||[])[4]||''}:null},
-    line:async()=>{const dy=k=>{const a=snd.lines[k],r=a&&recById[a[0]];return r&&r.t0?dkey(r.t0+a[1]*1e3):''},k=fresh(pl.line,k=>k,dy);return k?{id:k,day:dy(k)}:null},
+    line:async()=>{const dy=k=>{const a=snd.lines[k],r=a&&recById[a[0]];return r&&r.t0?dkey(r.t0+a[1]*1e3):''},k=fresh(dark?pl.line.filter(k=>hears(snd.lines[k])):pl.line,k=>k,dy);return k?{id:k,day:dy(k)}:null},
     call:async()=>{const L=pl.call.filter(r=>!DR.recs.includes(r.id)),r=any(L.length?L:pl.call);if(!r)return null;const g=await said(r);if(g){DR.recs.push(r.id);if(DR.recs.length>8)DR.recs.shift()}return g},
     snd:async()=>{const L=pl.snd.filter(r=>!DR.recs.includes(r.id));if(!L.length)return null;const r=any(L),g=await said(r);if(g)DR.recs.push(r.id);return g},
     story:async()=>{const r=fresh(pl.story,r=>r.id+'.0000',r=>r.t0?dkey(r.t0):'');return r?{id:r.id+'.0000',day:r.t0?dkey(r.t0):''}:null},
     mark:async()=>{const w=fresh(liveMarks().filter(w=>N[w.id]),w=>w.id,()=>'');return w?{id:w.id,day:''}:null}};
-  const W=[['shot',32],['call',22],['story',14],['line',12],['photo',8],['mark',7],['snd',4]].filter(k=>k[0]!=DR.last||k[0]=='shot');
+  const W=[['shot',32],['call',22],['story',14],['line',12],['photo',8],['mark',7],['snd',4]].filter(k=>(k[0]!=DR.last||k[0]=='shot')&&(!dark||HEARD[k[0]]));
   let got=null,kind='';
   for(let t=0;t<5&&W.length;t++){let x=Math.random()*W.reduce((a,k)=>a+k[1],0),i=0;while(i<W.length-1&&(x-=W[i][1])>=0)i++;const[k]=W.splice(i,1)[0];
     let g=null;try{g=await kinds[k]()}catch(e){}
     if(!g||!g.id)continue;if(!got||newDay(g.day)){got=g;kind=k}
     if(newDay(g.day))break} /* a kind whose days were all shown lately gives way to another kind, if one has a newer day */
-  if(!got)return'';
+  if(!got)return null;
   DR.seen.add(got.id);DR.last=kind;if(got.day){DR.days.push(got.day);if(DR.days.length>12)DR.days.shift()}
-  if(got.sec!=null)seekAt={id:got.id,sec:got.sec}; /* a call begins at the sentence that was found */
-  return got.id}
+  return got}
+/* one draw at a time: a step drawn ahead in the dark and the step that is due must not take the same thing */
+const drawNext=dark=>DR.q=(DR.q||Promise.resolve()).then(()=>draw(dark)).catch(()=>null);
+const took=g=>{if(!g)return'';if(g.sec!=null)seekAt={id:g.id,sec:g.sec};return g.id}; /* a call begins at the sentence that was found */
+async function wander(){return took(await drawNext(false))}
+/* the step that is due: the one drawn ahead in the dark if there is one, else a new one (in the dark, of what can be heard) */
+async function wanderOn(){let g=null;if(DR.nextP){const p=DR.nextP;DR.nextP=null;g=await p;if(g&&(!okItem(g.id)||g.id==cur))g=null}
+  return took(g||await drawNext(dim()&&canHear()))}
+function ahead(){if(!drift||EX||!playing||!dim()||DR.nextP||!canHear())return;
+  DR.nextP=drawNext(true).then(g=>{if(g)warm(g.id,g.sec);return g})}
 $('#bshuf').onclick=async()=>go(await wander()||pick(),{play:RAW,drift:1});
 /* "This hour in 2021" (Amendment 11): between 14 November and 13 January, a way to what was being recorded at the same day and
    hour of the first winter. Prague's date and time now, with the year set to 2021 (2022 for 1 to 13 January); the recording
@@ -1643,6 +1662,9 @@ const quiet=()=>{quietT=Date.now()+700}; /* for a moment, pauses are our own and
    i/sound.json (made by tools/sound_build.py) says, per picture and per line of 2021, which recording, from which second to which,
    and at which second the caption has reached which of its words. A picture that is not in it stays silent. */
 let sndJ=null,sndP=null,shotT=0,shotLive=false;
+/* What play has just let be heard of a recording, from second a to second b, kept for the one thing that follows it (advance):
+   a screenshot taken seconds after the last one shows the same lines again, and must not say them again. See shotAfter(). */
+let heard=null;const SAID_MS=2000;
 function needSound(){if(!sndP)sndP=(MEDIA?jq(MEDIA+'i/sound.json',{at:{},lines:{}}):Promise.resolve({at:{},lines:{}})).then(j=>{sndJ={at:j.at||{},lines:j.lines||{}};paintSound();return sndJ});return sndP}
 function shotSound(id){ /* [recording, start, end, [[word, second], ...], words in step?] for what is on the stage, or null */
   if(!sndJ||!id)return null;
@@ -1655,7 +1677,7 @@ function paintPlay(){$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay'
 function paintSound(){const rec=!!(cur&&(isMin(cur)||shotSound(cur))),bs=$('#bsound');
   bs.hidden=!RAW||!rec;bs.innerHTML=ic(soundOn?'sound':'mute');bs.classList.toggle('on',soundOn&&playing);bs.setAttribute('aria-label',soundOn?'The recorded sound is on':'The recorded sound is off');}
 /* stop whatever is sounding or moving, without deciding whether we are still "playing" */
-function halt(){quiet();clearTimeout(slideT);clearInterval(recT);slideTok++;recTok++;clearInterval(shotT);shotLive=false;audio.volume=1;audioLive=false;audio.pause();if(vidLive){vidLive=false;vidPaused=true}if(!clip.hidden||vidRec)clip.pause()}
+function halt(){quiet();clearTimeout(slideT);clearInterval(recT);slideTok++;recTok++;clearInterval(shotT);audio.ontimeupdate=null;heard=null;shotLive=false;audio.volume=1;audioLive=false;audio.pause();if(vidLive){vidLive=false;vidPaused=true}if(!clip.hidden||vidRec)clip.pause()}
 function stopPlay(){if(playing&&playMode=='rec'&&cur&&isMin(cur))pausePos={id:cur,sec:waveOf(cur)?wavePos():playPos};halt();playing=false;paintPlay();paintSound();if(cur&&waveOf(cur))render()}
 if(!EX&&!store.get('abe-rkey',0)){$('#rkey').hidden=false;if(!introOpenNow())store.set('abe-rkey',1)}
 const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',hintOff);
@@ -1665,30 +1687,39 @@ function startPlay(){
   playing=true;paintPlay();paintSound();
   if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later */
   return playCur()}
-async function playCur(){
+async function playCur(h){
   const my=++slideTok;quiet();clearTimeout(slideT);
   if(lastShow)await lastShow;if(my!=slideTok||!playing||!cur)return;
   if(isMin(cur)){await needRecs();if(my!=slideTok||!playing)return;const rid=cur.slice(0,4),r=recById[rid];
     if(r&&r.kind=='story'&&r.clip&&RAW&&!clip.hidden&&!vidRec){playMode='clip';clip.muted=!soundOn;
       if(clipP){const vw=$('#vwait'),was=vw.textContent,ws=setTimeout(()=>{if(my==slideTok&&playing){vw.textContent='The video is loading.';vw.hidden=false}},1200); /* a clip from the branch is fetched first (see clipGet) */
         await clipP;clearTimeout(ws);if(vw.textContent!=was){vw.textContent=was;vw.hidden=true}if(my!=slideTok||!playing)return}
-      try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;if(dim())return rest('dark'); /* a phone starts no video in the dark */
-        try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing){if(dim())rest('dark');else stopPlay()}}}return}
+      try{await clip.play()}catch(e){if(my!=slideTok||!playing)return;if(dim())return darkWait(); /* a phone starts no video in the dark */
+        try{clip.muted=true;await clip.play()}catch(e2){if(my==slideTok&&playing){if(dim())darkWait();else stopPlay()}}}return}
     if(r){const L=ctx.kind=='theme'||ctx.kind=='list'?ctxList():null,whole=L&&L.includes(rid)&&!L.includes(cur);
       const from=pausePos&&pausePos.id==cur?pausePos.sec:vidPaused&&vidRec==rid&&!clip.hidden?clip.currentTime:seekAt&&seekAt.id==cur?seekAt.sec:(+cur.slice(5))*60;pausePos=null;
       return startRec(from,L?(whole?r.sec:Math.min(r.sec,(+cur.slice(5)+1)*60)):drift?Math.min(r.sec,from+DRIFT_REC):0)}}
-  playMode='slide';if(tickP)await tickP;if(my!=slideTok||!playing)return;slideOne(my)}
+  playMode='slide';if(tickP)await tickP;if(my!=slideTok||!playing)return;slideOne(my,h)}
 /* after the thing that was playing: the next one in its list */
-async function advance(){if(!playing)return;const was=cur;halt();
-  if(drift&&!EX){const my=slideTok,id=await wander();if(my!=slideTok||!playing||!drift)return;if(id){await show(id);if(my!=slideTok||!playing)return;return playCur()}}
-  await step(1);if(!playing)return;if(cur==was)return stopPlay();playCur()}
-function slideOne(my){
+async function advance(){if(!playing)return;const was=cur,h=heard;halt();
+  if(drift&&!EX){const my=slideTok,id=await wanderOn();if(my!=slideTok||!playing||!drift)return;if(id){await show(id);if(my!=slideTok||!playing)return;return playCur(h)}}
+  await step(1);if(!playing)return;if(cur==was)return stopPlay();playCur(h)}
+function slideOne(my,h){
   const done=()=>{if(my==slideTok&&playing&&playMode=='slide')advance()};
   const n=tick.ws.length;
   const timed=()=>{slideT=setTimeout(done,n?clamp(n*330+1800,5e3,22e3):6e3)};
   if(!(RAW&&soundOn&&AUD&&MEDIA))return timed();
-  const id=cur;needSound().then(()=>{if(my!=slideTok||!playing||playMode!='slide'||cur!=id)return;const e=shotSound(id);if(e)playShot(my,e,done,timed);else timed()})}
-async function playShot(my,e,done,timed){
+  const id=cur;needSound().then(()=>{if(my!=slideTok||!playing||playMode!='slide'||cur!=id)return;const e=shotSound(id);if(e)playShot(my,e,done,timed,h);else timed()})}
+/* A screenshot was taken seconds after the one before it and shows most of the same lines; its stretch of sound begins inside
+   the one just heard. So a thing that follows on what play has just said (`h`, same recording, beginning inside it) begins where
+   that ended, and one whose words were all said already says nothing: [second to begin at, nothing left to say, it follows on].
+   `S`: what was heard of the recording, if it has come. Nothing here moves a word's moment: the words still light up by the
+   recording's clock, and those said before the sound begins are lit at once. */
+function shotAfter(h,rid,from,until,S){
+  if(!h||h.rid!=rid||from<h.a-.05||from>=h.b)return[from,false,false];
+  if(until<=h.b+.5||(S&&S.length?!S.some(g=>g[1]>h.b+.2&&g[0]<until-.3):until-h.b<1.5))return[from,true,true];
+  return[Math.max(from,h.b-.35),false,true]}
+async function playShot(my,e,done,timed,h){
   const live=()=>my==slideTok&&playing&&playMode=='slide';
   const[rid,t0,t1,an]=e;await needRecs();if(!live())return;
   const r=recById[rid];let from=Math.max(0,t0-.6),until=t1+.6;if(!r||gone[rid]||gone[rid+'.'+pad(Math.floor(t0/60),4)]||!hasAudio(r,from))return timed();
@@ -1702,8 +1733,13 @@ async function playShot(my,e,done,timed){
   const vp=voice(rid).catch(()=>null),cp=loadChunk(rid,chunk),v=await Promise.race([vp,wait(1500).then(()=>null)]);
   let ok=await cp;if(!live())return;
   if(v)fit(v,true);else vp.then(v=>{if(live())fit(v,false)});
+  let first=from;
+  {const[f,said,on]=shotAfter(h,rid,from,until,v&&v.segs);
+    if(said){heard=h;clearInterval(timer);tick.ws.forEach(w=>w.classList.add('on'));slideT=setTimeout(done,dim()?120:SAID_MS);return} /* all of it was said under the thing before: it stands for a moment with its words, and what follows carries on from the same second */
+    if(on){first=h.a;from=f}}
   if(Math.floor(from/600)!=chunk){chunk=Math.floor(from/600);ok=await loadChunk(rid,chunk);if(!live())return}
   if(!ok)return timed();
+  if(!drift)warm(nextUp()); /* in a list: the sound of the next thing, while this one is heard */
   const sync=!!(an&&tick.ws.length);if(sync)say(tick.text,tick.small,true); /* the words wait, and come as they are said */
   const ws=tick.ws;
   const reveal=k=>{k=Math.min(k,ws.length);const was=shown;while(shown<k)ws[shown++].classList.add('on');if(shown>was)lineSee(ws[shown-1])};
@@ -1711,24 +1747,28 @@ async function playShot(my,e,done,timed){
     if(t<=an[0][1])return 0;
     for(let i=1;i<an.length;i++)if(t<=an[i][1]){const[a,ta]=an[i-1],[b,tb]=an[i];return a+(b-a)*(tb>ta?(t-ta)/(tb-ta):1)}
     return an[an.length-1][0]};
-  const end=()=>{if(over)return;over=true;clearInterval(shotT);shotLive=false;quiet();audio.pause();audio.volume=1;if(!live())return;reveal(ws.length);paintSound();slideT=setTimeout(done,900)};
-  const fail=()=>{clearInterval(shotT);shotLive=false;audio.volume=1;if(!live())return;reveal(ws.length);paintSound();timed()}; /* no sound came: carry on by the clock */
-  audio.onended=()=>{};
+  const end=()=>{if(over)return;over=true;const at=chunk*600+(audio.currentTime||0);clearInterval(shotT);audio.ontimeupdate=null;shotLive=false;quiet();audio.pause();audio.volume=1;if(!live())return;
+    heard={rid,a:first,b:at};reveal(ws.length);paintSound();slideT=setTimeout(done,dim()?300:900)}; /* in the dark nobody reads the last words: on, before the device takes the silence for the end */
+  const fail=()=>{clearInterval(shotT);audio.ontimeupdate=null;shotLive=false;audio.volume=1;if(!live())return;reveal(ws.length);paintSound();timed()}; /* no sound came: carry on by the clock */
+  /* the words run over the end of a ten-minute piece: the next piece carries on, in the same breath if it is at hand (chunkWarm) */
+  const turn=()=>{if(over||turning||!live())return;const nx=chunk+1;
+    if(nx*600>=until||!hasAudio(r,nx*600))return end();
+    turning=true;loadChunk(rid,nx).then(ok=>{if(over||!live())return;if(!ok)return end();chunk=nx;try{audio.currentTime=0}catch(x){}audio.play().then(()=>{turning=false}).catch(end)})};
+  audio.onended=turn;
   try{audio.currentTime=Math.max(0,from-chunk*600)}catch(x){}
-  audio.volume=1;try{await audio.play()}catch(x){return fail()}
+  audio.volume=1;try{await audio.play()}catch(x){if(live()&&dim())return rest('dark');return fail()} /* a device that lets no sound begin in the dark: it waits, and goes on when it is seen */
   if(!live()){quiet();audio.pause();return}
   shotLive=true;paintSound();
-  shotT=setInterval(()=>{
-    if(!live()){clearInterval(shotT);return}
-    if(turning)return;
+  const beat=()=>{
+    if(!live()){clearInterval(shotT);audio.ontimeupdate=null;return}
+    if(over||turning)return;
     const pos=chunk*600+audio.currentTime;
     if(sync)reveal(Math.ceil(reached(pos+.2)));
     if(pos>=until)return end();
     audio.volume=until-pos<.4?Math.max(.05,(until-pos)/.4):1; /* out softly, not cut (and up again if the end was set later meanwhile) */
-    if(audio.ended){ /* the words run over the end of a ten-minute piece: the next piece carries on */
-      if((chunk+1)*600>=until||!hasAudio(r,(chunk+1)*600))return end();
-      turning=true;chunk++;loadChunk(rid,chunk).then(ok=>{if(!live())return;if(!ok)return end();try{audio.currentTime=0}catch(x){}audio.play().then(()=>{turning=false}).catch(end)})}
-  },60)}
+    if(pos>(chunk+1)*600-45&&until>(chunk+1)*600-2&&hasAudio(r,(chunk+1)*600))chunkWarm(rid,chunk+1); /* near the end of its piece: the next one is fetched now, for this thing or the one after it */
+    if(atEnd())turn()};
+  shotT=setInterval(beat,60);audio.ontimeupdate=beat} /* by the sound's own clock as well: a hidden page's timers come late */
 $('#bplay').onclick=()=>playing?stopPlay():startPlay();
 $('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);
   if(playing){if(playMode=='clip'||(playMode=='rec'&&vidLive===true))clip.muted=!soundOn;else if(playMode=='rec'){const id=cur,p=playPos;halt();vidPaused=false;pausePos={id,sec:p};playCur()}else{halt();playCur()}}
@@ -1737,12 +1777,18 @@ $('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);
 if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(playing)stopPlay()}],['stop',()=>{resting='';stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
 /* is what plays now heard? By what it is, not by this instant: between two pieces of sound there is a moment of none */
 function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMin(cur)?recById[cur.slice(0,4)]:null;
-  if(playMode=='rec')return vidLive===true?!clip.muted:hasAudio(r,playPos);
-  if(playMode=='clip')return!clip.muted&&!!r&&r.audio!==false;
+  if(playMode=='rec'&&r)return vidLive===true?!clip.muted:hasAudio(r,playPos);
+  if(playMode=='clip'&&r)return!clip.muted&&r.audio!==false;
+  if(r)return r.kind=='story'&&r.clip?r.audio!==false:hasAudio(r,(+cur.slice(5))*60); /* a recording that is about to begin (the way of playing still says what the last thing was) */
   return shotLive||!!shotSound(cur)}
+/* Out of sight, and what is on the stage cannot be heard there. A thing somebody chose waits, and goes on when it is seen
+   (Amendment 20). Left to itself the work goes on to something that can be heard (Amendment 26: the author listens with the screen
+   off, as to a radio): three times at most without a sound in between, so that a device without a network does not go round.
+   A device that refuses a sound in the dark, or stops one, is not argued with: that waits, as before (rest('dark')). */
+function darkWait(){if(playing&&drift&&!EX&&canHear()&&DR.miss<3){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
 function rest(why){if(!playing)return;const id=cur;stopPlay();resting=why;restAt=id;
   if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
-function back(){touched=Date.now();const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();
+function back(){touched=Date.now();DR.miss=0;const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();
   wakeSync();if(!playing)return;if(recSeen)recSeen();
   const a=audio.currentTime,c=clip.currentTime,id=cur,at=seenAt;setTimeout(()=>stuck(a,c,id,at),2500)}
 /* Seen again and still "playing", but a device may have stopped the sound or the video without telling a script that was asleep.
@@ -1753,7 +1799,7 @@ function stuck(a,c,id,at){if(document.hidden||!playing||drawing||cur!=id||seenAt
   if(!still)return;const p=playPos;halt();if(playMode=='rec'){vidPaused=false;pausePos={id,sec:p}}playCur()}
 /* the sound or the video stopped, and nobody here asked for it */
 function outStop(vid){const now=Date.now();
-  if(dim()){if(vid&&recDark&&recDark())return;return rest('dark')} /* out of sight: the device, not a person */
+  if(dim()){if(vid&&recDark&&recDark())return;return playMode=='clip'?darkWait():rest('dark')} /* out of sight: the device, not a person (a phone stops a video there: left to itself, the work goes on to something heard) */
   if(now-seenAt<NEAR&&!EX){rest('dark');return back()} /* it reaches the page only now that it is seen again */
   outAt=now;outId=cur;stopPlay()} /* in sight: taken as a press on pause (another app took the sound, a headset was pulled) */
 /* what is really coming out of the device at this instant */
@@ -1767,15 +1813,15 @@ async function wakeSync(){const wants=()=>!document.hidden&&(EX||playing&&Date.n
 document.addEventListener('visibilitychange',()=>{const now=Date.now();if(!document.hidden){seenAt=now;return back()}darkN=mutN=0;
   if(!playing&&!EX&&now-outAt<500&&cur==outId&&!drawing){outAt=0;resting='dark';restAt=cur; /* the stop a moment ago was the screen going dark, not a press on pause */
     const r=cur&&isMin(cur)?recById[cur.slice(0,4)]:null;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,pausePos&&pausePos.id==cur?pausePos.sec:(+cur.slice(5))*60))startPlay()} /* and what has sound without its video goes on at once */
-  else if(playing&&!(PHONE&&recDark&&recDark())&&!EX&&!withSound())rest('dark');
+  else if(playing&&!(PHONE&&recDark&&recDark())&&!EX&&!withSound())darkWait();
   wakeSync()});
 for(const ev of['pointerdown','keydown','wheel','touchstart','pointermove'])addEventListener(ev,()=>{const t=Date.now(),gap=t-touched;touched=t;if(gap>3e4&&playing&&!wakeL)wakeSync()},{passive:true,capture:true});
 setInterval(()=>{if(EX){if(!wakeL)wakeSync();return}if(!playing)return;const idle=Date.now()-touched;
   if(idle>REST_MS)return rest('long');
-  if(document.hidden){if(!withSound()){mutN=0;if(++darkN>=3)rest('dark')} /* three seconds: what follows a piece of sound may be silent */
-    else{darkN=0;if(sounding())mutN=0;else if(++mutN>=10)rest('dark')}} /* it should be heard and for ten seconds nothing has come: it waits, and does not walk on unheard */
+  if(document.hidden){ahead();if(!withSound()){mutN=0;if(++darkN>=3)darkWait()} /* three seconds: what follows a piece of sound may be silent */
+    else{darkN=0;if(sounding())mutN=DR.miss=0;else if(++mutN>=10)rest('dark')}} /* it should be heard and for ten seconds nothing has come: it waits, and does not walk on unheard */
   else if(wakeL&&idle>=WAKE_MS)wakeSync()},1000);
-audio.addEventListener('pause',()=>{if(playing&&Date.now()>quietT&&!audio.ended&&(audioLive&&playMode=='rec'||shotLive&&playMode=='slide'))outStop()});
+audio.addEventListener('pause',()=>{if(playing&&Date.now()>quietT&&!atEnd()&&(audioLive&&playMode=='rec'||shotLive&&playMode=='slide'))outStop()});
 audio.addEventListener('play',()=>{if(!playing&&audKey){quiet();audio.pause();if(cur&&isMin(cur))startPlay()}}); /* started from outside the page: start properly, or not at all */
 clip.addEventListener('play',()=>{if(vidRec){const own=clipOwn;clipOwn=false;
     if(!playing){quiet();clip.pause();if(cur&&isMin(cur)&&!document.hidden)startPlay()}
@@ -1785,8 +1831,28 @@ clip.addEventListener('play',()=>{if(vidRec){const own=clipOwn;clipOwn=false;
 clip.addEventListener('pause',()=>{if(clip.ended||clip.seeking||Date.now()<=quietT)return;
   if(vidRec){if(vidLive===true&&playing&&playMode=='rec')outStop(true)}else if(playMode=='clip'&&playing)outStop()});
 clip.addEventListener('ended',()=>{if(vidRec){if(vidLive&&playing&&playMode=='rec'&&recEnd)recEnd()}else if(playMode=='clip'&&playing)advance()});
+/* The pieces of sound fetched lately, or asked for ahead of their turn, are kept at hand (four of them, in this page's memory), so
+   that the next one can be there before this one ends: chunkWarm(). A piece that ends while the next is still on its way leaves a
+   silence, and a phone whose screen is dark lets a page sleep once its sound has run out (11 December 2026: play stopped at m00565
+   and m00567, the pictures taken where two ten-minute pieces of a call meet). */
+const CH=new Map(),CHX=new Map();
+function chunkGet(rid,c){const key=rid+'/'+c;let p=CH.get(key);if(p){CH.delete(key);CH.set(key,p);return p}
+  p=fetch(AUD+rid+'/'+pad(c,3)+'.webm').then(r=>r.ok?r.blob():null).catch(()=>null).then(b=>{if(!b&&CH.get(key)===p)CH.delete(key);return b});
+  CH.set(key,p);if(CH.size>4)CH.delete(CH.keys().next().value);return p}
+function chunkWarm(rid,c){const key=rid+'/'+c;if(!AUD||key==audKey||CH.has(key)||Date.now()<(CHX.get(key)||0))return;chunkGet(rid,c).then(b=>{if(!b)CHX.set(key,Date.now()+3e4)})} /* not fetched: asked again in half a minute, not at every beat */
 async function loadChunk(rid,c,still){const key=rid+'/'+c;if(key==audKey)return true; /* `still`: asked ahead of need; if it no longer holds when the piece has come, the piece is left */
-  try{const r=await fetch(AUD+rid+'/'+pad(c,3)+'.webm');if(!r.ok)return false;const b=await r.blob();if(still&&!still())return false;if(audURL)URL.revokeObjectURL(audURL);audURL=URL.createObjectURL(new Blob([b],{type:'audio/webm'}));quiet();audio.src=audURL;audKey=key;return true}catch(e){return false}}
+  try{const b=await chunkGet(rid,c);if(!b||(still&&!still()))return false;if(audURL)URL.revokeObjectURL(audURL);audURL=URL.createObjectURL(new Blob([b],{type:'audio/webm'}));quiet();audio.src=audURL;audKey=key;return true}catch(e){return false}}
+/* the end of a piece of sound, also where a browser says "paused" a moment before it says "ended" */
+const atEnd=()=>audio.ended||(audio.paused&&audio.duration>0&&audio.currentTime>=audio.duration-.4);
+const canHear=()=>!!(RAW&&soundOn&&AUD&&MEDIA);
+/* have the sound of a thing at hand before its turn: its piece, and what was heard of its recording */
+function warm(id,sec){try{if(!id||!canHear())return;
+  if(isMin(id)){const rid=id.slice(0,4),r=recById[rid],t=sec!=null?sec:(+id.slice(5))*60;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,t)){voice(rid).catch(()=>{});chunkWarm(rid,Math.floor(t/600))}}
+  else{const e=shotSound(id),r=e&&recById[e[0]];if(r&&hasAudio(r,e[1])){voice(e[0]).catch(()=>{});chunkWarm(e[0],Math.floor(Math.max(0,e[1]-.6)/600));if(isImg(id))needText().catch(()=>{})}}}catch(x){}}
+/* the thing play goes to after this one, in a list somebody chose (what step(1) will show), without going there */
+function nextUp(){if(!cur||(ctx.kind=='rec'&&isMin(cur)))return'';
+  if(ctx.kind=='pics'&&isImg(cur)){const L=picIds(),n=+cur.slice(1);let i=L.indexOf(n);if(i<0)i=L.findIndex(x=>x>n)-1;return L.length?mid5(L[(i+1+L.length)%L.length]):''}
+  const L0=ctxList(),L=L0&&L0.length?L0:lineIds;let i=listAt(L,cur);if(i<0)i=-1;return L[(i+1+L.length)%L.length]||''}
 const hasAudio=(r,sec)=>!!(AUD&&RAW&&soundOn&&r&&(r.aud||[]).includes(Math.floor(sec/3600)));
 /* a recording from `sec` on. With `bound` (a second in it) it stops there and the list it came from goes on: one minute of a theme, say. */
 async function startRec(sec,bound){
@@ -1798,13 +1864,13 @@ async function startRec(sec,bound){
     audioLive=false;loading=true;if(preP){await preP;if(tok!=recTok||!playing)return}
     if(vidLive!==true&&hasAudio(r,playPos)){const c=Math.floor(playPos/600);let ok=await loadChunk(rid,c);if(tok!=recTok||!playing)return;
       if(!ok){await wait(1500);if(tok!=recTok||!playing)return;ok=await loadChunk(rid,c);if(tok!=recTok||!playing)return}
-      if(!ok&&vidLive!==true&&!vidLive){if(dim())return rest('dark');stopPlay();sayNow('The sound of this stretch could not be loaded just now. Press play to try again.');return} /* better said than skipped through in silence; out of sight it waits and tries again when seen */
+      if(!ok&&vidLive!==true&&!vidLive){if(dim())return darkWait();stopPlay();sayNow('The sound of this stretch could not be loaded just now. Press play to try again.');return} /* better said than skipped through in silence; out of sight it waits and tries again when seen */
       if(ok&&vidLive!==true){try{audio.currentTime=Math.max(0,playPos-c*600)}catch(e){}
         try{await audio.play();if(tok!=recTok||!playing||vidLive===true){quiet();audio.pause()}else audioLive=true}
         catch(e){audioLive=false;if(e&&e.name=='NotAllowedError'&&tok==recTok&&playing){if(dim())return rest('dark');stopPlay();sayNow('Press play once more: the browser held the sound back.');return}}}}
     loading=false;silentAt=Date.now();silentFrom=playPos;paintSound()};
   const nextRec=()=>{const i=recOrder.findIndex(x=>x.id==rid),nx=recOrder[i+1];halt();vidPaused=false;if(nx)show(nx.id+'.0000',{keep:1}).then(()=>{if(playing)playCur()});else stopPlay()};
-  const finish=()=>{if(bound){vidPaused=false;advance()}else nextRec()};
+  const finish=()=>{if(bound){vidPaused=false;if(audioLive||vidLive)heard={rid,a:sec,b:playPos};advance()}else nextRec()}; /* what was heard of it is not said again by a screenshot that follows it in a list */
   let letEnd=false,hold=!!bound&&sec>=bound; /* hold: the last sentence is being heard, and the stage stays on the thing it belongs to (a list goes on from there) */
   const over=()=>{ /* the stretch asked for is over. If the list carries straight on into the next minute, so do we. */
     const L=ctxList()||[],i=listAt(L,cur),nx=i>=0?L[i+1]:null;
@@ -1813,7 +1879,9 @@ async function startRec(sec,bound){
       let z=sentEnd(v.segs,end,SENT_REC);const mb=(Math.floor((end-.01)/60)+1)*60;if(z>mb&&gone[rid+'.'+pad(mb/60,4)])z=mb;
       if(z>playPos+.1){end=Math.min(z,r.sec);hold=true;return false}}
     finish();return true};
-  audio.onended=()=>{if(tok!=recTok||!playing||vidLive===true)return;playPos=(Math.floor(playPos/600)+1)*600;if(playPos>=r.sec)return finish();go()};
+  /* a ten-minute piece is over: the next one carries on (asked for by the sound's own end, and by the clock below if a browser only says "paused") */
+  const pieceEnd=()=>{if(tok!=recTok||!playing||vidLive===true||loading)return;const k=audKey.split('/');playPos=((k[0]==rid?+k[1]:Math.floor(playPos/600))+1)*600;if(playPos>=r.sec)return finish();go()};
+  audio.onended=pieceEnd;
   recFallback=()=>{if(tok==recTok&&playing)go()};recEnd=()=>{if(tok==recTok&&playing)finish()};
   /* out of sight: the pieces of sound take the call from where its video is (a video that only follows the sound is let go) */
   recDark=()=>{if(tok!=recTok||!playing||playMode!='rec'||!vidLive)return false;
@@ -1829,7 +1897,9 @@ async function startRec(sec,bound){
     if(vidLive=='follow'&&!audioLive&&!loading){vidLive=true}
     if(vidLive===true){playPos=clip.currentTime; /* the piece of sound under the video is kept at hand, so that the sound can go on at once when the screen goes dark */
       const c=Math.floor(playPos/600);if(!preP&&audio.paused&&audKey!=rid+'/'+c&&Date.now()>preAt&&hasAudio(r,playPos))preP=loadChunk(rid,c,()=>tok==recTok&&playing&&audio.paused).then(ok=>{preP=null;if(!ok)preAt=Date.now()+3e4})} /* not fetched: asked again in half a minute, not four times a second */
-    else if(audioLive){const c=+audKey.split('/')[1];playPos=c*600+audio.currentTime;if(vidLive=='follow'&&Math.abs(clip.currentTime-playPos)>1.5){try{clip.currentTime=playPos}catch(e){}}}
+    else if(audioLive){const c=+audKey.split('/')[1];playPos=c*600+audio.currentTime;if(vidLive=='follow'&&Math.abs(clip.currentTime-playPos)>1.5){try{clip.currentTime=playPos}catch(e){}}
+      if(playPos>(c+1)*600-45&&(c+1)*600<r.sec&&hasAudio(r,(c+1)*600))chunkWarm(rid,c+1); /* the next piece is fetched before this one ends, so that no silence lies at the join */
+      if(audio.paused&&!audio.ended&&atEnd()&&!loading){pieceEnd();return}}
     else if(!loading){ /* no sound for this hour (or sound is off): a minute passes every five seconds */
       playPos=silentFrom+(Date.now()-silentAt)/1000*12;if(hasAudio(r,playPos)&&Math.floor(playPos/3600)!=Math.floor(silentFrom/3600)){go();return}}
     if(playPos>=r.sec-1)return finish();
