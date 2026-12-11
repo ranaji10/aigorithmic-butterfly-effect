@@ -3,10 +3,8 @@
  "name": "Shradha",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "7454babf0f0766f3b0a11d2dc637ca30d7c9d6b48e46182b1f1911b15720bdcb",
-  "display": "Shradha",
-  "at": "2026-12-11",
-  "proof": "v1.BKdnbI3z0IvO2lm0TxIrJrPLIelT2HkMTPwM_CFouRXYXnoVZfAvUTCRpdVFGIGI3jsSeJL3N-W-ahqqlpPfjy3uzRiz_cSYxgp1s3YpP2iLd7uzBypPWlgv_ZaxzDRvzXUxFDzsL_OkbP1tX3lxZqBMXC37WMqKyaER9WFGDtJaEWHqKQChKJUuGTFHtDlsGcz55jVGYVFKnfLRzmbBhvKmxEOwQKZ0NYpKNPeNdIkHsaTKfiLi1CRhfOLnnjBordvaVQTZf7MoyTS17xE"
- }
+ "claimed": true,
+ "since": "2026-12-11",
+ "lock": "7454babf0f0766f3b0a11d2dc637ca30d7c9d6b48e46182b1f1911b15720bdcb",
+ "display": "Shradha"
 }
