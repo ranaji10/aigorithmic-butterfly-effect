@@ -2,5 +2,11 @@
  "id": "p-apar",
  "name": "Apar",
  "wrote": [],
- "from": "name tag in a call"
+ "from": "name tag in a call",
+ "pending": {
+  "lock": "99759dafaf93fe6ea4f470d094c101cd397bf08992f356e88ffb79f209e7e1a0",
+  "display": "Apar",
+  "at": "2026-12-11",
+  "proof": "v1.BBJzy48mOcN0dYJzbZKO7opi81IbjoAB_AHJ4oeovQrb_nB0Kn2h6dffdFvkdGOYeIyUNT0imzzyuMAIew6zg3GveCQuyIrV3t_I8BuxYXGV_ik8bUj8ZfIciofX3JccwZ2saKXpaZsTJ7xurY0VV2xN8v1oeaN6QAPk-g"
+ }
 }
