@@ -1095,7 +1095,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    held back. Nothing about the person: no touch, no key, nothing typed. It is kept in that browser's storage (a page that was
    put to sleep and thrown away has no memory), it is sent nowhere and read by nothing; the person copies it out by hand, or
    forgets it with one press, which also switches it off. */
-const LOGN=700,BUILD='11 Dec 2026, 23:59',LG={on:store.get('abe-log',0)===1,L:[],dirty:false};
+const LOGN=700,BUILD='12 Dec 2026, 01:40',LG={on:store.get('abe-log',0)===1,L:[],dirty:false};
 if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string').slice(-LOGN)}
 function lg(what){if(!LG.on)return;const d=new Date(),p=(n,w)=>String(n).padStart(w||2,'0');
   LG.L.push(p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+p(d.getMilliseconds(),3)+(document.hidden?' dark ':' seen ')+what);
@@ -1709,9 +1709,12 @@ const keepWant=()=>playing&&RAW&&soundOn&&!!AUD&&!!MEDIA;
 function keepSync(){if(!KEEP)return;
   if(keepWant()){if(!keep)keep=keepMake();if(keep.paused)keep.play().catch(e=>{LG.on&&lg('keep refused: '+(e&&e.name))})}
   else if(keep&&!keep.paused){keepQ=Date.now()+700;keep.pause()}}
-/* what the notebook hears: the state in one line, and every event of the sound and the video */
+/* what the notebook hears: the state in one line, and every event of the sound and the video. A pause of the sound is written
+   as NOT ASKED only if that sound was the live one of its mode, which is what makes it an outStop() further down: the notebook
+   must not say more than the page acts on (until 12 December 2026 the hand-over of a call's sound to its video, which is the
+   page's own doing, was written so) */
 const lgS=()=>(cur||'-')+' '+(playing?'play':'stop')+'/'+(playMode||'-')+' a:'+(audio.paused?'p':'on')+(audio.ended?'E':'')+'@'+(audio.currentTime||0).toFixed(1)+'r'+audio.readyState+' '+(audKey||'-')+(keep?' k:'+(keep.paused?'p':'on'):'')+(resting?' rest:'+resting:'');
-for(const ev of['play','playing','pause','ended','waiting','stalled','error','emptied'])audio.addEventListener(ev,()=>{LG.on&&lg('a '+ev+(ev=='pause'?(audio.ended?' at its end':Date.now()>quietT?' NOT ASKED':''):ev=='error'&&audio.error?' '+audio.error.code:'')+' | '+lgS())});
+for(const ev of['play','playing','pause','ended','waiting','stalled','error','emptied'])audio.addEventListener(ev,()=>{LG.on&&lg('a '+ev+(ev=='pause'?(audio.ended?' at its end':Date.now()>quietT&&(audioLive&&playMode=='rec'||shotLive&&playMode=='slide')?' NOT ASKED':''):ev=='error'&&audio.error?' '+audio.error.code:'')+' | '+lgS())});
 {const pl=audio.play.bind(audio);audio.play=()=>{const t=Date.now(),p=pl();if(LG.on)p.then(()=>{const d=Date.now()-t;if(d>400)lg('a play() took '+d+' ms')},e=>{lg(e&&e.name=='AbortError'?'a play() given up for the next sound':'a play() REFUSED: '+(e&&e.name)+' | '+lgS())});return p}}
 document.addEventListener('freeze',()=>{lg('PAGE FROZEN | '+lgS());lgSave()});document.addEventListener('resume',()=>{lg('page resumed | '+lgS())});
 addEventListener('pagehide',()=>{lg('page hidden away');lgSave()});addEventListener('pageshow',e=>{if(e.persisted)lg('page brought back')});

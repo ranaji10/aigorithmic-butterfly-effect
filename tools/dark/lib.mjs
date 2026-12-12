@@ -43,6 +43,16 @@ export const PROFILES = {
      while something of the page plays. `grace`: how long after the last sound the right is kept (not known; two guesses). */
   'android-15':     { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', focus: { grace: 400 } },
   'android-15-now': { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', focus: { grace: 0 } },
+  /* the same phone, measured (12 December 2026, through adb and Chrome's remote debugging, with the page told it is not on
+     Android so that the soundless sound did not run). Chrome gives the sound back to Android a third of a second after the last
+     sound of the page has stopped (abandonAudioFocus, 327 and 341 ms after the stop), and its service for playing ends with it.
+     In the dark that service cannot be started again ("Background started FGS: Disallowed", ForegroundServiceStartNotAllowed),
+     and a sound that is begun after that is given only for a few seconds after the screen went dark (a start 5 s after it was
+     given, one 35 s after it was refused: "Focus request DENIED ... procState:12", "blocked by hardening", and Chrome stopped
+     the sound 4 ms later). It does not matter how long a sound has played in between: once given back in the dark, the right
+     is gone until the page is seen. `lose`: ms without a sound until it is given back; `top`: ms after going dark in which a
+     new request is still granted. */
+  'nothing-phone-1': { ua: true, pauseVideo: true, order: 'after', resumeVideo: true, hiddenPlay: 'pause', focus: { lose: 330, top: 6000 } },
 };
 export const UA_ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Mobile Safari/537.36';
 
@@ -70,6 +80,11 @@ const INIT = dev => {
       if (D.hiddenPlay == 'pause') { const p = play.call(this); setTimeout(() => { if (hid && !this.paused) { D.sysV.add(this); pause.call(this) } }, 60); return p }
     }
     if (hid && !v && D.hiddenAudio == 'reject') return Promise.reject(new DOMException('not while hidden', 'NotAllowedError'));
+    if (hid && !v && D.focus && D.focus.lose != null) { /* the measured phone: the right to sound is lost once and for the whole of the dark */
+      if (!has && Date.now() - hidAt <= D.focus.top) has = true; /* still counted as in front: asked again and given */
+      if (!has) { window.__refused.push([Date.now(), audios.indexOf(this), Date.now() - lastOn]);
+        const p = play.call(this); setTimeout(() => { if (!this.paused) { D.sysA.add(this); pause.call(this) } }, 60); return p }
+      return play.call(this) }
     if (hid && !v && D.focus && this.paused && !anyOn() && Date.now() - lastOn > D.focus.grace) { /* nothing of the page plays any more: the system gives it no sound */
       window.__refused.push([Date.now(), audios.indexOf(this), Date.now() - lastOn]);
       const p = play.call(this); setTimeout(() => { if (!this.paused) { D.sysA.add(this); pause.call(this) } }, 60); return p }
@@ -77,7 +92,9 @@ const INIT = dev => {
   };
   /* is anything of the page playing (also without a sound in it), and when was that last so */
   const anyOn = () => [...audios, ...document.querySelectorAll('video')].some(e => !e.paused && !e.ended && e.readyState > 0);
-  let lastOn = Date.now(); window.__refused = []; if (D.focus) setInterval(() => { if (!hid || anyOn()) lastOn = Date.now() }, 20);
+  let lastOn = Date.now(), has = true, hidAt = 0; window.__refused = [];
+  let wasHid = false;
+  if (D.focus) setInterval(() => { if (hid && !wasHid) hidAt = Date.now(); wasHid = hid; if (!hid || anyOn()) lastOn = Date.now(); if (!hid) has = true; else if (D.focus.lose != null && Date.now() - lastOn > D.focus.lose) has = false }, 20);
   const tell = () => document.dispatchEvent(new Event('visibilitychange'));
   const sysPause = () => {
     if (D.pauseVideo) for (const v of document.querySelectorAll('video')) if (!v.paused) { D.sysV.add(v); pause.call(v) }

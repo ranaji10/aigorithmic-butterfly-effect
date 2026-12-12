@@ -99,7 +99,7 @@ one('a press on a lock screen', 'android', { hash: HEARD }, async (T, ck) => {
 
 /* ---- 3. his evening: play at the landing, the screen off ---- */
 const REC = () => { const a = window.__audios[0], c = document.getElementById('clip'); window.__r = []; setInterval(() => { const s = window.__t.s, k = window.__audios[1]; window.__r.push([Date.now(), s.cur, !a.paused && !a.ended, document.hidden, s.playing, s.resting, !!c && !c.paused && !c.muted && !c.ended, !!k && !k.paused]) }, 50) };
-for (const prof of ['android-15', 'android-15-now']) for (const lateMs of [300, 1500]) {
+for (const prof of ['android-15', 'android-15-now', 'nothing-phone-1']) for (const lateMs of [300, 1500]) {
   wants(`play pressed at the landing, the screen off, two minutes, each piece of sound ${lateMs} ms away | ${prof}`, async ck => {
     /* a visit opens somewhere else each time. One kind of landing is left out here: a call beyond its 24th minute, because the
        stand-in for a call's video is 25 minutes long, takes the call back to its own end, and the call then never reaches the

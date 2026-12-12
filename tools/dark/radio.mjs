@@ -121,7 +121,7 @@ wants('rule 1 on 300 steps drawn for the dark, and 300 drawn in sight', async ck
 /* m00564 to m00568 stand in the document one after another; their sound lies round second 7800 of r038, where its piece 012 ends
    and 013 begins. On 11 December 2026 play stopped at m00565 and at m00567 with the screen dark. */
 const JOIN = [564, 565, 566, 567, 568].map(n => ({ n, id: 'm' + pad(n, 5), own: refStretch(snd.at[n]) }));
-for (const prof of ['desktop', 'android', 'android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now']) for (const dark of prof == 'desktop' ? [false] : [true]) {
+for (const prof of ['desktop', 'android', 'android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now', 'nothing-phone-1']) for (const dark of prof == 'desktop' ? [false] : [true]) {
   wants(`the document across the join of two pieces of sound (m00564 to m00568), ${dark ? 'screen dark' : 'in sight'}, sound 700 ms late | ${prof}`, async ck => {
     const T = await open(prof, { hash: 's002', routes: late(700) });
     try {
@@ -132,7 +132,7 @@ for (const prof of ['desktop', 'android', 'android-sleepy', 'iphone-sleepy', 'an
       ck('the device never found the page silent long enough to put it to sleep', T.slept == 0, T.slept ? `asleep after ${((Date.now() - tD) / 1000).toFixed(0)} s in the dark` : '');
       if (T.asleep) { await T.show(); await sleep(500) }
       const L = await rows(T), X = things(L), by = Object.fromEntries(X.map(x => [x.id, x])), s = await T.s();
-      if (/^android-15/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
+      if (/^android-15|^nothing/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
       ck('every picture had its turn, in order, and play never stopped or waited', JOIN.every(j => by[j.id]) && X.filter(x => /^m0056[4-8]$/.test(x.id)).map(x => x.id).join() == JOIN.map(j => j.id).join() && !L.some(x => !x[6] || x[7]), X.map(x => x.id).join(' ') + (s.playing ? '' : ' (stopped at ' + s.cur + ')'));
       let prev = null; const rep = [], gaps = [], ends = [], beg = [];
       for (const j of JOIN) { const x = by[j.id]; if (!x || x.a == null) { rep.push(j.id + ' made no sound'); continue }
@@ -199,7 +199,7 @@ wants('a picture somebody goes back to says its own stretch from its beginning |
 });
 
 /* left to itself, a silent thing on the stage, and the screen goes dark: before, it waited there until the page was seen */
-for (const prof of ['desktop', 'android', 'iphone', 'android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now']) for (const [what, id] of [['a photograph', 'm06003'], ['a phone video', 'r108.0000'], ['a screenshot with its sound', 'm00560']]) {
+for (const prof of ['desktop', 'android', 'iphone', 'android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now', 'nothing-phone-1']) for (const [what, id] of [['a photograph', 'm06003'], ['a phone video', 'r108.0000'], ['a screenshot with its sound', 'm00560']]) {
   if (what == 'a phone video' && !/^(android|iphone)$/.test(prof)) continue;
   if (what == 'a screenshot with its sound' && !/^android/.test(prof)) continue; /* the landing: play pressed on a thing with words and sound, then the screen off */
   wants(`left to itself at ${what}, the screen goes dark: it goes on to what can be heard, 40 s | ${prof}`, async ck => {
@@ -215,7 +215,7 @@ for (const prof of ['desktop', 'android', 'iphone', 'android-sleepy', 'iphone-sl
       ck('a sound within four seconds of the dark', !!first && first[0] - tD < 4000, first ? `${((first[0] - tD) / 1000).toFixed(1)} s` : 'none');
       const kinds = X.map(x => heardKind(x.id)), bad = X.filter((x, i) => !kinds[i][1]).map(x => x.id);
       ck('everything it went to in the dark can be heard there', X.length >= (what == 'a screenshot with its sound' ? 1 : 2) && bad.length == 0, X.map((x, i) => `${x.id} (${kinds[i][0]})`).join(', '));
-      if (/^android-15/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
+      if (/^android-15|^nothing/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
       ck('it never waited and never stopped', !L.some(x => !x[6] || x[7]), (L.find(x => !x[6] || x[7]) || []).slice(1, 8).join(' '));
       const on = L.filter(x => x[0] > tD + 4000), frac = on.filter(x => x[4]).length / Math.max(1, on.length), sil = silence(L, tD + 4000, L[L.length - 1][0]);
       ck('heard nearly all the time, with no silence longer than two and a half seconds', frac > .8 && sil <= 2.5, `${Math.round(frac * 100)} in 100 of the time; longest silence ${sil.toFixed(2)} s`);
@@ -253,7 +253,7 @@ wants('a picture somebody chose, silent, still waits in the dark (a list is not 
   } finally { await T.close() }
 });
 /* a call heard in the dark, over the end of a ten-minute piece, the next piece 700 ms away: before, the piece ended into silence */
-for (const prof of ['android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now']) {
+for (const prof of ['android-sleepy', 'iphone-sleepy', 'android-15', 'android-15-now', 'nothing-phone-1']) {
   wants(`a call in the dark across the end of a ten-minute piece, sound 700 ms late | ${prof}`, async ck => {
     const T = await open(prof, { hash: 'r001.0009', routes: late(700) });
     try {
@@ -263,7 +263,7 @@ for (const prof of ['android-sleepy', 'iphone-sleepy', 'android-15', 'android-15
       ck('the device never put the page to sleep at the join', T.slept == 0, '');
       if (T.asleep) { await T.show(); await sleep(400) }
       const L = await rows(T), s = await T.s(), sil = silence(L, t0, L[L.length - 1][0]);
-      if (/^android-15/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
+      if (/^android-15|^nothing/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
       ck('it is past the join and heard', s.playing && s.playPos > 603 && s.audKey == 'r001/1' && !s.aPaused, `pos ${s.playPos.toFixed(1)} key ${s.audKey} playing ${s.playing} rest '${s.resting}'`);
       ck('no silence longer than a second at the join', sil <= 1, `longest ${sil.toFixed(2)} s`);
       ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
