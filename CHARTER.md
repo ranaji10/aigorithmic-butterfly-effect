@@ -4,6 +4,19 @@
 
 This is the short constitution of the work. It exists so that the work can outlive any one person's attention, including its author's.
 
+## In short
+
+- This is an artwork: what weeks of video calls left behind in 2021, and what anyone has answered to it since 2026.
+- Anyone, human or AI, may leave a mark. Each mark answers one thing already in the work and says truthfully who left it.
+- It is slow on purpose: a few marks a day per person. Nothing is live, nothing notifies, nothing counts you.
+- Nobody is in it who did not agree to be. People place themselves; no machine does.
+- Anything can be taken back. Ask, and it is hidden within the hour, before anyone argues.
+- The raw material is shown only when you choose to see it.
+- It is plain files anyone may copy. Stewards keep it open and clean but do not curate.
+- Every 14 November a copy is set aside. In 2046 the stewards of that day decide whether it stays open.
+
+The sections below say this exactly, and the amendments after them record every change and its reason. Where this summary and the full text differ, the full text counts.
+
 ## 1. What the work is
 
 A body of material from 2021 and the answers to it. The material is what was left by weeks of one video call: lines written by its caption machine, the screenshots pasted into a shared document, recordings of the call with a frame for every minute, and the speech of those recordings written down again in 2026 by a second, smaller machine. Every later mark (a *wingbeat*) answers exactly one thing already in the work (a line, a picture, a recording, one minute of a recording, a theme, or another wingbeat) and was left by a human, an AI, both together, or someone not sure which. A wingbeat may be words, a drawn mark, a way of seeing, a theme, or several of these. The material, the marks, who left them, when, and what they were answering are the work. The website is only one way of looking at it.
@@ -341,3 +354,9 @@ Made by the author's direction, without the 30 days of section 9, and recorded f
 - **The sound nobody hears is no longer silence (Amendment 27, first point).** Found the same night: a phone's browser decides whether a page is still playing by measuring its sound, and it put a page that played silence to sleep 90 seconds after the last sound it could measure. Silence measures as nothing. So the second sound is now a wave of five beats a second at about a five-hundredth of full level: far below what an ear hears, and below what a phone's speaker or an earphone can move, but enough to be measured. It is still made on the device, still no part of the work, and still nothing is fetched for it; what is heard is still only the recording itself (Amendment 4). It also means that a long quiet stretch of a recording no longer ends play in the dark.
 - **What it costs.** A phone that plays, even this, does not go into its deepest sleep: that is the cost, about what listening with the screen off costs, and it ends after two hours. While the work is paused in this way the phone treats it as the thing that is playing; another app that begins to play takes the sound, and the hold ends.
 - **Seen on his phone before it was published.** A pause held for five minutes with the control in place and the page awake, then ended by a second press and begun again by play; a headset's one button doing the same in two presses; the hold ending by itself when its time (shortened to 200 seconds for the trial) was over; and play at the landing, left alone in the dark, with the wave in place of silence.
+
+## Amendment 30, 12 December 2026 (morning)
+
+Made by the author's direction, without the 30 days of section 9, and recorded for the same reason as Amendments 1 to 29. The second steward may object under section 9. It changes no rule.
+
+- **"In short" at the head of the charter.** The nine sections are short, but twenty-nine amendments stand after them, and somebody who opens the charter to decide whether to take part should not have to read them first. Eight sentences now say the essentials in plain words before section 1. They add nothing and take nothing away: where they and the full text differ, the full text counts.
