@@ -3,10 +3,8 @@
  "name": "Ninad",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "2fd8ddfc8c6063730f27c6feab735532198bba8ca9a4e2d66971b67576392427",
-  "display": "Ninad",
-  "at": "2026-12-12",
-  "proof": "v1.BOv6-hlvwMTR6vMa5kjzxgtZ7Ldr8eZaYqoQGRtkG76xJy9q2gAh8hdc2EHeLCPxuKqelBnRKnEXKTwxTqr0pT7NVYemUpaxzGi2OgfRrctKzk9FV0xzknyyiyDFh7-wIZ7wnRRIk7PZUpBTNyoYAc4I"
- }
+ "claimed": true,
+ "since": "2026-12-12",
+ "lock": "2fd8ddfc8c6063730f27c6feab735532198bba8ca9a4e2d66971b67576392427",
+ "display": "Ninad"
 }
