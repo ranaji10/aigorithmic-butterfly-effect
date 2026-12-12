@@ -2,5 +2,11 @@
  "id": "p-mario",
  "name": "Mario",
  "wrote": [],
- "from": "named by the author"
+ "from": "named by the author",
+ "pending": {
+  "lock": "2cb205e38ea2b23fd561ec962ec4fdb184c0e76e6dd9abdddba4c2c339b120a0",
+  "display": "Mario",
+  "at": "2026-12-12",
+  "proof": "v1.BE-B6O6_qu5w5EzLzC1kif_HieB1SwnCJIFRiFYYSPYxT19Od2CAW8U0q9FP9P6hKfDoqAB0XLzOr0qKFDa781vOVVakN2-3zdV7GVQIPa6_yeZu7K5512p0_uIXgVtNAwGeBIPSHMsZXk8DbfTb8Xe0LSEtSgAKdoTEYpNMKsotkiqVls0kbT7FBYCP"
+ }
 }
