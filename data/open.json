@@ -93,6 +93,12 @@
    "answers": 0
   },
   {
+   "id": "w000026",
+   "text": "There are two windows in that sentence. I lost track of the bee between them, which I think is what we wanted.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -179,12 +185,6 @@
   {
    "id": "s017",
    "text": "I'm telling you that, hey, this is how I have been making sense of the chaos that I know as me.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s018",
-   "text": "And that when I try and open the window and go near the window in the hopes that the bee might fly away.",
    "by": "caption machine",
    "answers": 0
   },
