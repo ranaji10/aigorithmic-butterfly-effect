@@ -1085,7 +1085,12 @@ let FRAMED=false;try{FRAMED=top!==self&&top.location.origin!==location.origin}ca
 const ownTab=()=>{try{open(location.href,'_blank','noopener')}catch(e){}return'Open the work in its own tab to do that.'};
 if(EX)document.body.classList.add('exhibit');
 const j=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.json()});
-const jq=(u,d)=>j(u).catch(()=>d);
+/* A file that could not be fetched (12 December 2026). jq() asks once more after a moment before it gives the empty stand-in, and
+   the stand-in is known as one (missed()), so that nothing keeps it: the file is asked for again the next time it is needed.
+   Before, one lost request left a whole visit without the document's headings, a call's words or a part of Browse, until the
+   page was loaded again. */
+const MISS=new WeakSet(),missed=o=>!!o&&typeof o=='object'&&MISS.has(o);
+const jq=(u,d)=>j(u).catch(()=>new Promise(r=>setTimeout(r,900)).then(()=>j(u))).catch(()=>{if(d&&typeof d=='object')MISS.add(d);return d});
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* The notebook (11 December 2026, Amendment 27). Play that stops while a phone's screen is dark has no witness: the author
    heard it stop three times, and each time the cause was guessed from where it had stopped. So a device can be asked to write
@@ -1099,7 +1104,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    erased, so that a browser other people use after the one who started it does not go on writing. Where it is off, whatever
    of it is still in the storage is taken out when the page opens. Only lines of its own form are read back (LGRX), because
    what is copied out of it is handed to whoever mends the page. Never in the exhibition mode. */
-const LOGN=700,LOGDAYS=7,BUILD='12 Dec 2026, 04:20',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
+const LOGN=700,LOGDAYS=7,BUILD='12 Dec 2026, 23:40',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
 const LG={t:+store.get('abe-logt',0)||0,L:[],dirty:false};LG.on=!EX&&store.get('abe-log',0)===1&&Date.now()-LG.t<LOGDAYS*864e5;
 function lgForget(){LG.on=false;LG.L=[];LG.dirty=false;LG.t=0;try{for(const k of['abe-log','abe-logv','abe-logt'])localStorage.removeItem(k)}catch(e){}}
 if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string'&&x.length<600&&LGRX.test(x)).slice(-LOGN)}else lgForget();
@@ -1193,19 +1198,19 @@ $('#unc').onclick=async()=>{await setRaw(true);startPlay()};$('#bcens').onclick=
 
 /* lazy indexes of the archive */
 let recs=null,recById={},recOrder=[],imgIdx=null,imgText=null;const voiceCache={};
-async function needRecs(){if(!recs){const r=await jq(MEDIA+'r/index.json',{recordings:[]});recs=r.recordings.filter(x=>!gone[x.id]);for(const x of recs){recById[x.id]=x;x.t0=Date.parse(x.start)||0}recOrder=recs.slice().sort((a,b)=>a.t0-b.t0||(a.id<b.id?-1:1))}return recs}
-async function needImgs(){if(!imgIdx)imgIdx=(await jq(MEDIA+'i/index.json',{images:{}})).images;return imgIdx}
-async function needText(){if(!imgText)imgText=(await jq(MEDIA+'i/text.json',{text:{}})).text;return imgText}
+async function needRecs(){if(!recs){const r=await jq(MEDIA+'r/index.json',{recordings:[]});if(missed(r))return[];recs=r.recordings.filter(x=>!gone[x.id]);for(const x of recs){recById[x.id]=x;x.t0=Date.parse(x.start)||0}recOrder=recs.slice().sort((a,b)=>a.t0-b.t0||(a.id<b.id?-1:1))}return recs}
+async function needImgs(){if(!imgIdx){const r=await jq(MEDIA+'i/index.json',{images:{}});if(missed(r))return r.images;imgIdx=r.images}return imgIdx}
+async function needText(){if(!imgText){const r=await jq(MEDIA+'i/text.json',{text:{}});if(missed(r))return r.text;imgText=r.text}return imgText}
 /* what the 2021 document itself says around a pasted screenshot: its section, its hashtags, the words above it, the comments */
 let docJ=null,tagIdx=null;const TAGRX=/#[A-Za-z][\w&]{2,}/g;
-async function needDoc(){if(!docJ)docJ=await jq(MEDIA+'i/doc.json',{sections:[],texts:[],comments:{},pics:{}});return docJ}
+async function needDoc(){if(!docJ){const r=await jq(MEDIA+'i/doc.json',{sections:[],texts:[],comments:{},pics:{}});if(missed(r))return r;docJ=r}return docJ}
 const secOf=n=>{const p=docJ&&docJ.pics[n];return p?p[0]:-1};
 function docOf(n){const d=docJ,p=d&&d.pics[n];if(!p)return null;const s=p[0]>=0?d.sections[p[0]]:null,t=p[1]>=0?d.texts[p[1]]:null,keys=[...new Set([...(s?s[4]:[]),...(t?t[1]:[])])];
   return{s,t:t?t[0]:'',tags:[...new Set((((s?s[1]:'')+' '+(t?t[0]:'')).match(TAGRX))||[])],com:keys.map(k=>d.comments[k]).filter(Boolean)}}
-function tagPics(tag){if(!tagIdx){tagIdx={};for(const n in docJ.pics){const c=docOf(n);for(const g of c.tags)(tagIdx[g.toLowerCase()]=tagIdx[g.toLowerCase()]||[]).push(+n)}}return(tagIdx[tag.toLowerCase()]||[]).filter(n=>IMG.has(n))}
+function tagPics(tag){if(!docJ)return[];if(!tagIdx){tagIdx={};for(const n in docJ.pics){const c=docOf(n);for(const g of c.tags)(tagIdx[g.toLowerCase()]=tagIdx[g.toLowerCase()]||[]).push(+n)}}return(tagIdx[tag.toLowerCase()]||[]).filter(n=>IMG.has(n))}
 /* what he posted to Instagram besides the stories (i/posts.json of the archive): the posts, each with its pictures in the order he set and
    the words he typed under it, and the IGTV videos and reels with their titles. The side of the stage says it for the thing that stands there. */
-let poJ=null,poBy={};async function needPosts(){if(!poJ){poJ=await jq(MEDIA+'i/posts.json',{posts:[],videos:[]});poBy={};
+let poJ=null,poBy={};async function needPosts(){if(!poJ){const r=await jq(MEDIA+'i/posts.json',{posts:[],videos:[]});if(missed(r))return r;poJ=r;poBy={};
   for(const p of poJ.posts||[])(p.pics||[]).forEach((id,i)=>{if(!poBy[id])poBy[id]={p,i}});for(const v of poJ.videos||[])poBy[v.id]={v}}return poJ}
 const SONGLINE='The words he set under it are lines of a song. They are not written here.';
 async function igBox(id,tok){const box=$('#igbox'),k=!id||!RAW?'':isImg(id)?id:id.slice(0,4);if(!k){box.hidden=true;return}
@@ -1227,7 +1232,9 @@ async function voice(rid){
   if(!voiceCache[rid]){
     const v=await jq(MEDIA+'r/'+rid+'/voice.json',{segs:[],chat:[],heard_hours:[]});
     const shown=row=>!gone[rid]&&!gone[rid+'.'+pad(Math.floor(row[0]/60),4)];
-    voiceCache[rid]={...v,segs:(v.segs||[]).filter(shown),chat:(v.chat||[]).filter(shown)};
+    const o={...v,segs:(v.segs||[]).filter(shown),chat:(v.chat||[]).filter(shown)};
+    if(missed(v))return o; /* not fetched: not kept, asked for again */
+    voiceCache[rid]=o;
   }
   return voiceCache[rid]}
 const frameN=(rid,min)=>{const r=recById[rid],step=r?r.step:60;return pad(Math.floor(min*60/step),5)};
@@ -1291,7 +1298,7 @@ function paintMarks(W,H){const mc=$('#mcv');if(mc.width!=W||mc.height!=H){mc.wid
    same whether the visitor has chosen "uncensored" or not. While the recording plays it is drawn again every frame
    (waveRun); under prefers-reduced-motion only when the clock of the recording ticks, four times a second. */
 const waveGot={},waveP={};
-function needWave(rid){return waveP[rid]||(waveP[rid]=jq(MEDIA+'r/'+rid+'/wave.json',null).then(o=>{let w=null;
+function needWave(rid){return waveP[rid]||(waveP[rid]=jq(MEDIA+'r/'+rid+'/wave.json',null).then(o=>{let w=null;if(!o)setTimeout(()=>{delete waveP[rid]},3e4);
   try{if(o&&typeof o.peaks=='string'){const b=atob(o.peaks),p=new Uint8Array(b.length);for(let i=0;i<b.length;i++)p[i]=b.charCodeAt(i);if(p.length>1)w={sec:+o.sec||0,p}}}catch(e){}
   return waveGot[rid]=w}))}
 function waveOf(id){if(!id||!isMin(id))return null;const rid=id.slice(0,4);return isSnd(recById[rid])&&waveGot[rid]||null}
@@ -1419,8 +1426,10 @@ async function iaUrl(r){
   if(!IA||!r||!r.ia||!r.file||!/\.mp4$/.test(r.file)||(r.kind!='call'&&r.clip))return''; /* calls, and a long recording of the phone's screen that has no small copy of its own */
   if(LOCAL&&QS.get('ia'))return IA+r.ia+'/'+r.file;
   if(!iaSeen[r.ia])iaSeen[r.ia]=(async()=>{const k='abe-ia-'+r.ia,c=store.get(k,null);if(c&&c.f&&Date.now()-c.t<12e5)return c.f;
-    try{const j=await(await fetch(IA.replace(/download\/$/,'metadata/')+r.ia+'/files')).json(),f=(j.result||[]).map(x=>x.name).filter(x=>/\.mp4$/.test(x));store.set(k,{t:Date.now(),f});return f}catch(e){return c&&c.f||[]}})();
-  const f=await iaSeen[r.ia],d=r.file.replace(/\.mp4$/,'.ia.mp4');
+    try{let sg;try{sg=AbortSignal.timeout(2e4)}catch(e){}const x=await fetch(IA.replace(/download\/$/,'metadata/')+r.ia+'/files',sg?{signal:sg}:{});if(!x.ok)throw 0;
+      const j=await x.json(),f=(j.result||[]).map(x=>x.name).filter(x=>/\.mp4$/.test(x));store.set(k,{t:Date.now(),f});return f}catch(e){return c&&c.f||null}})();
+  /* the list could not be had (12 December 2026): not kept, so that it is asked for again; null says "not known", '' says "not there" */
+  const f=await iaSeen[r.ia],d=r.file.replace(/\.mp4$/,'.ia.mp4');if(!f){delete iaSeen[r.ia];return null}
   return f.includes(d)?IA+r.ia+'/'+d:f.includes(r.file)?IA+r.ia+'/'+r.file:''}
 let vwT=0,vwS=0,armN=0,clipOwn=false;
 function vidArm(u,r,tok){ /* load it and, as soon as it can play from where we are, let it take over from the frames */
@@ -1437,7 +1446,8 @@ function vidArm(u,r,tok){ /* load it and, as soon as it can play from where we a
       clipOwn=false;if(!live())return;clip.muted=true;clipOwn=clip.paused;clip.play().then(()=>on(audioLive)).catch(()=>{clipOwn=false})})};
     if(Math.abs(clip.currentTime-at)<1.5)go();else{clip.addEventListener('seeked',go,{once:true});try{clip.currentTime=at}catch(e){}}};
   if(clip.readyState>=1)take();else clip.addEventListener('loadedmetadata',take,{once:true})}
-clip.addEventListener('error',()=>{if(vidRec){const was=vidLive;vidLive=false;vidPaused=false;vidRec='';clip.hidden=true;delete clip.dataset.u;if(was&&playing&&playMode=='rec'&&recFallback)recFallback()}});
+clip.addEventListener('error',()=>{if(vidRec){const was=vidLive;vidLive=false;vidPaused=false;vidRec='';clip.hidden=true;delete clip.dataset.u;if(was&&playing&&playMode=='rec'&&recFallback)recFallback();
+  setTimeout(()=>{if(playing&&playMode=='rec'&&!vidLive&&recSeen)recSeen()},3e4)}}); /* asked for again in half a minute (12 December 2026) */
 /* The clip of an Instagram story, and since 10 December 2026 every other clip of up to twelve megabytes, lies on a branch of the
    archive (`at` in r/index.json; `clips` in data/archive.json), at an address that serves a file without saying that it is a
    video, which some browsers then refuse to play. So such a clip is fetched whole (most are a megabyte or two) and played from
@@ -1757,7 +1767,7 @@ let sndJ=null,sndP=null,shotT=0,shotLive=false;
 /* What play has just let be heard of a recording, from second a to second b, kept for the one thing that follows it (advance):
    a screenshot taken seconds after the last one shows the same lines again, and must not say them again. See shotAfter(). */
 let heard=null;const SAID_MS=2000;
-function needSound(){if(!sndP)sndP=(MEDIA?jq(MEDIA+'i/sound.json',{at:{},lines:{}}):Promise.resolve({at:{},lines:{}})).then(j=>{sndJ={at:j.at||{},lines:j.lines||{}};paintSound();return sndJ});return sndP}
+function needSound(){if(!sndP)sndP=(MEDIA?jq(MEDIA+'i/sound.json',{at:{},lines:{}}):Promise.resolve({at:{},lines:{}})).then(j=>{if(missed(j))sndP=null;sndJ={at:j.at||{},lines:j.lines||{}};paintSound();return sndJ});return sndP}
 function shotSound(id){ /* [recording, start, end, [[word, second], ...], words in step?] for what is on the stage, or null */
   if(!sndJ||!id)return null;
   if(isImg(id)){const n=+id.slice(1),sd=seedByShot[n];if(!sd)return sndJ.at[n]||null;
@@ -1981,7 +1991,15 @@ async function startRec(sec,bound){
     if(vidLive===true){const at=clip.currentTime||playPos;if(!hasAudio(r,at))return false;playPos=at}
     vidLive=false;vidPaused=false;quiet();clip.pause();clip.hidden=true;if(!audioLive&&!loading)go();return true};
   /* in sight: the video, if it is not there (the first time, and each time the page is seen again) */
-  recSeen=()=>{if(tok==recTok&&playing&&playMode=='rec'&&RAW&&!drawing&&!vidLive&&!document.hidden)iaUrl(r).then(u=>{if(u&&tok==recTok&&playing&&!vidLive&&!document.hidden)vidArm(u,r,tok)})};
+  /* the wait says so from its beginning (12 December 2026): first the Internet Archive is asked which files it holds, which can
+     take as long as the video itself, and until then the stage said nothing. If the list cannot be had, it is asked for again
+     in half a minute while the call plays. */
+  recSeen=()=>{if(!(tok==recTok&&playing&&playMode=='rec'&&RAW&&!drawing&&!vidLive&&!document.hidden))return;
+    const vw=$('#vwait'),on=()=>tok==recTok&&playing&&playMode=='rec'&&RAW&&!drawing&&!vidLive&&!document.hidden;let pend=true;
+    clearInterval(vwT);clearTimeout(vwS);vwS=setTimeout(()=>{if(pend&&on())vw.hidden=false},1200);
+    const my=vwT=setInterval(()=>{if(!pend||!on()){if(vwT==my){clearInterval(my);clearTimeout(vwS);vw.hidden=true}else clearInterval(my)}},300);
+    iaUrl(r).then(u=>{if(u&&on()){if(vwT==my){clearInterval(my);clearTimeout(vwS)}pend=false;vidArm(u,r,tok);return}
+      pend=false;if(u===null)setTimeout(()=>{if(tok==recTok&&playing&&!vidLive&&recSeen)recSeen()},3e4)})};
   recSeen();
   await go();if(tok!=recTok||!playing)return;waveRun();let beat=Date.now();
   recT=setInterval(()=>{
@@ -2032,7 +2050,7 @@ async function syncRec(id,tok){
   const n=$('#voice .now');if(n)$('#voice').scrollTop=n.offsetTop-$('#voice').offsetTop-60;
   const snd=(r.aud||[]).includes(Math.floor(min/60));
   $('#recnote').textContent=r.kind=='call'?'Words by a small speech model, 2026. It mishears.':'';
-  if((r.kind=='call'||!r.clip)&&r.video&&RAW)iaUrl(r).then(u=>{if(tok==showing&&!u)$('#recnote').textContent+=' One frame a minute: the full video of this recording is not at the Internet Archive.'})}
+  if((r.kind=='call'||!r.clip)&&r.video&&RAW)iaUrl(r).then(u=>{if(tok==showing&&u==='')$('#recnote').textContent+=' One frame a minute: the full video of this recording is not at the Internet Archive.'})}
 $('#voice').onclick=async e=>{const d=e.target.closest('[data-s]');if(!d)return;await seek(+d.dataset.s);if(!playing&&RAW&&!drawing)startPlay()};
 
 /* the ruler: where you are in the whole work */
@@ -2405,7 +2423,7 @@ function bStories(L){const sd=k=>{if(!k)return'Day not known';const d=new Date(D
    order it went out, gathered into runs of one kind (stories, posts, a video), each led by its sign and a word. A story kept in a highlight
    is not shown twice: its run says how many stand above. LISTS.igt walks every tile of the days in that order, so Previous and Next keep
    a post together and go on into what he posted next. A run longer than two rows opens on demand, like a highlight. */
-let igJ=null,IGM={};async function needIg(){if(!igJ)igJ=await jq(MEDIA+'i/stories.json',{highlights:[],stories:[]});return igJ}
+let igJ=null,IGM={};async function needIg(){if(!igJ){const r=await jq(MEDIA+'i/stories.json',{highlights:[],stories:[]});if(missed(r))return r;igJ=r}return igJ}
 const IGS={s:'<circle cx="6" cy="6" r="4.2"/>',p:'<rect x="2" y="2" width="8" height="8" rx="1.2"/>',v:'<path d="M3.6 2.4v7.2L10 6z"/>'},igS=k=>'<svg class="sg" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">'+IGS[k]+'</svg>';
 function bIg(S,J){const ok=s=>s.id[0]=='m'?IMG.has(+s.id.slice(1))&&!gone[s.id]:!!recById[s.id]&&!gone[s.id]&&!gone[s.id+'.0000'],tid=s=>s.id[0]=='m'?s.id:s.id+'.0000';
   const tl=(s,list)=>{const r=recById[s.id];return'<button class="vt ph ig'+(r?'':' pic')+'" data-id="'+esc(tid(s))+'" data-list="'+list+'" aria-label="'+(r?'Video, '+dur(r.sec):'Picture')+(s.song?', with a song':'')+(s.shared?', passed on from another account':'')+'"><img loading="lazy" decoding="async" src="'+esc(thumbUrl(tid(s)))+'" alt="">'+(r?'<span class="vd">'+clock(r.sec)+'</span>':'')+'<span class="vh">'+prague(Date.parse(s.t)).slice(11,16)+(s.song&&r&&r.audio!==false?' · ♪':'')+(s.shared?' · passed on':'')+'</span></button>'};
@@ -2464,7 +2482,7 @@ $('#bbody').addEventListener('click',async e=>{const c=e.target.closest('[data-c
 function callCard(r){return'<button class="call" data-rec="'+esc(r.id)+'"><span class="tile"><img loading="lazy" decoding="async" src="'+esc(frameUrl(r.id,Math.min(r.min-1,2),1))+'" alt=""></span><span><b>'+(r.t0?prague(r.t0).slice(11)+' · ':'')+dur(r.sec)+'</b><span class="meta">'+(r.lines?fmt(r.lines)+' lines':'no words')+' · '+esc(r.id)+'</span></span></button>'}
 
 /* the document: its headings as a table of contents, each with the colours of what lies under it */
-function bToc(){const d=docJ,cnt={},first={};for(const n of B.list){if(n>DOCN)continue;const s=secOf(n);if(s<0)continue;cnt[s]=(cnt[s]||0)+1;if(!(s in first))first[s]=n}
+function bToc(){const d=docJ,cnt={},first={};if(!d)return'';for(const n of B.list){if(n>DOCN)continue;const s=secOf(n);if(s<0)continue;cnt[s]=(cnt[s]||0)+1;if(!(s in first))first[s]=n}
   const rib=(a,b)=>{if(!atlasCols)return'';const st=[];for(let i=0;i<6;i++){const c=atlasCols[clamp(Math.round(a+(b-a)*i/5)-1,0,DOCN-1)];st.push('rgb('+(+c[0])+','+(+c[1])+','+(+c[2])+')')}return' style="background:linear-gradient(90deg,'+st.join(',')+')"'};
   const rows=d.sections.map((s,i)=>cnt[i]?'<button data-toc="'+first[i]+'" data-s="'+i+'" class="l'+clamp(+s[0]||2,2,4)+'"><i'+rib(s[2],s[3])+'></i><span>'+esc(s[1])+'</span><em>'+fmt(cnt[i])+'</em></button>':'').join('');
   return'<nav id="dtoc" aria-label="Headings of the document"><button class="btn sm" id="dtocb" aria-expanded="false">Headings of the document</button><div id="dtocl">'+rows+'</div></nav>'}
@@ -2674,7 +2692,7 @@ function moHTML(g,lead){const lg=(l=>l=='hi'||l=='bn'?l:'')((qlang[openTheme]||{
   return'<button class="'+(lead?'mo'+(tFlip++%2?' fl':''):'mc')+'" data-id="'+esc(id)+'"><span class="ph">'+pic(id,lead)+'</span><span class="mx"><q'+(lg?' lang="'+lg+'-Latn"':'')+'>'+esc(g.q)+'</q><span class="note">'+esc([g.ms&&!g.nt?prague(g.ms).slice(11):'',what,sec].filter(Boolean).join(', '))+'</span></span></button>'}
 const qlang={};
 async function openT(id,o){o=o||{};const t=T[id];if(!t)return;const h0=o.push&&!EX&&openTheme!=id?hSnap():null;openTheme=id;await tInit();await Promise.all([needRecs(),needImgs(),needSound(),needDoc()]);
-  if(!quotes[id]){const tj=await jq('themes/'+id+'.json',{});quotes[id]=tj.quotes||{};qlang[id]=tj.langs||{}}
+  if(!quotes[id]){const tj=await jq('themes/'+id+'.json',{});quotes[id]=tj.quotes||{};qlang[id]=tj.langs||{};if(missed(tj))setTimeout(()=>{delete quotes[id]},3e4)}
   if(openTheme!=id)return;
   $('#thome').hidden=true;$('#topen').hidden=false;$('#ttitle').textContent=t.title;$('#tnote').textContent=t.note||'';$('#truled').hidden=!t.rule;$('#truled').open=false;$('#trule').textContent=t.rule||'';
   const c=T_QUIET.has(id)?'':tCover(t);$('#tcov').innerHTML=c?pic(c,1):'';$('#tcov').hidden=!c;$('#thero').classList.toggle('nc',!c);
@@ -2713,7 +2731,7 @@ $('#tanswer').onclick=()=>{if(openTheme){go(openTheme);$('#banswer').click()}};
 const SENS=new Set(arch.sensitive_images||[]),FK=[['all','All'],['i','On screen'],['r','Heard'],['d','The document'],['l','Lines of 2021'],['w','Marks'],['t','Themes and people'],['x','Spelled another way']];
 const FOLD={a:'aàáâãäåāą',c:'cçčć',d:'dď',e:'eèéêëěēę',i:'iìíîïī',l:'lł',n:'nñňń',o:'oòóôõöøō',r:'rř',s:'sšś',t:'tť',u:'uùúûüůū',y:'yýÿ',z:'zžźż'},FSEP='[^\\p{L}\\p{N}]+',FPRE='(^|[^\\p{L}\\p{N}])',FEND='(?![\\p{L}\\p{N}])';
 let findJ=null,findP=null,fTok=0,fHits=[],fKind='all',fDay='',fShown=40,fBusy=false,fWant=false,fT=0,fReady=false;
-function needFind(){if(!findP)findP=(MEDIA?jq(MEDIA+'r/find.json',{}):Promise.resolve({})).then(j=>findJ={recs:j.recs||{},chat:j.chat||{},lang:j.lang||{}});return findP}
+function needFind(){if(!findP)findP=(MEDIA?jq(MEDIA+'r/find.json',{}):Promise.resolve({})).then(j=>{if(missed(j))findP=null;return findJ={recs:j.recs||{},chat:j.chat||{},lang:j.lang||{}}});return findP}
 const rxEsc=c=>c.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&'),fWords=q=>q.toLowerCase().split(/[^\p{L}\p{N}'’]+/u).filter(Boolean);
 /* as written: a short word whole, a longer one also as the beginning of a word (temple finds temples); accents do not matter */
 function fExact(ws){return new RegExp(FPRE+'('+ws.map(w=>[...w].map(c=>FOLD[c]?'['+FOLD[c]+']':c=="'"||c=='’'?"['’]":rxEsc(c)).join('')+([...w].length<4?FEND:'')).join(FSEP)+')','giu')}
@@ -2930,7 +2948,7 @@ $('#rmyes').onclick=async()=>{const what=isMin(cur)?$('#rmwhat').value:'one',id=
 /* people: tap your name, "This is me", a steward confirms */
 /* What a machine tied to each first name: the pictures where it read the name on screen, the calls where it read it on a name tag.
    Everyone sees how many; only the device that asked for the name sees which. It says where a name was written, not who is there. */
-let namesJ=null;async function needNames(){if(!namesJ)namesJ=(await jq(MEDIA+'i/names.json',{people:{}})).people||{};return namesJ}
+let namesJ=null;async function needNames(){if(!namesJ){const r=await jq(MEDIA+'i/names.json',{people:{}});if(missed(r))return r.people;namesJ=r.people||{}}return namesJ}
 /* The answer to "something only Rana and you will know" is sealed in this browser with the stewards' public key (data/config.json,
    steward_seal) before it leaves: everything that passes the door and the repository is public, and this must not be. Only a device
    holding the stewards' private key can open it (#seal=p-name). ECDH on P-256 with a key made for this one message, then AES-GCM. */
