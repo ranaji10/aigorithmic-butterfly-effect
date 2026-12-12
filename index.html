@@ -1094,9 +1094,15 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    ended, was stopped (and whether the page asked for that), when a piece of sound was fetched, and when the page itself was
    held back. Nothing about the person: no touch, no key, nothing typed. It is kept in that browser's storage (a page that was
    put to sleep and thrown away has no memory), it is sent nowhere and read by nothing; the person copies it out by hand, or
-   forgets it with one press, which also switches it off. */
-const LOGN=700,BUILD='12 Dec 2026, 01:40',LG={on:store.get('abe-log',0)===1,L:[],dirty:false};
-if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string').slice(-LOGN)}
+   forgets it with one press, which also switches it off.
+   Since 12 December 2026 (Amendment 28) it also ends by itself: LOGDAYS days after it was started it is switched off and
+   erased, so that a browser other people use after the one who started it does not go on writing. Where it is off, whatever
+   of it is still in the storage is taken out when the page opens. Only lines of its own form are read back (LGRX), because
+   what is copied out of it is handed to whoever mends the page. Never in the exhibition mode. */
+const LOGN=700,LOGDAYS=7,BUILD='12 Dec 2026, 04:20',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
+const LG={t:+store.get('abe-logt',0)||0,L:[],dirty:false};LG.on=!EX&&store.get('abe-log',0)===1&&Date.now()-LG.t<LOGDAYS*864e5;
+function lgForget(){LG.on=false;LG.L=[];LG.dirty=false;LG.t=0;try{for(const k of['abe-log','abe-logv','abe-logt'])localStorage.removeItem(k)}catch(e){}}
+if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string'&&x.length<600&&LGRX.test(x)).slice(-LOGN)}else lgForget();
 function lg(what){if(!LG.on)return;const d=new Date(),p=(n,w)=>String(n).padStart(w||2,'0');
   LG.L.push(p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+p(d.getMilliseconds(),3)+(document.hidden?' dark ':' seen ')+what);
   if(LG.L.length>LOGN)LG.L.splice(0,LG.L.length-LOGN);LG.dirty=true}
@@ -1663,7 +1669,7 @@ let playing=false,playMode='',slideT=0,slideTok=0,recT=0,recTok=0,audioLive=fals
       itself when the page is hidden. The exhibition mode holds it for as long as it is seen.
    3. After REST_MS without any of those, play stops where it is and says so in one sentence: rest('long'). Not in the exhibition.
    `touched` is the moment of the last sign of somebody. It is never stored, sent or counted (promise 2). */
-const WAKE_MS=30*60e3,REST_MS=2*3600e3;let touched=Date.now(),resting='',restAt='',restLine=null,wakeL=null,darkN=0;
+const WAKE_MS=30*60e3,REST_MS=(LOCAL&&+QS.get('rest')*1e3)||2*3600e3; /* ?rest=<seconds> on localhost only: for a rehearsal on a real phone */let touched=Date.now(),resting='',restAt='',restLine=null,wakeL=null,darkN=0;
 /* The same decisions, made to hold on a phone (11 December 2026). A phone whose screen goes dark lets a sound play on and stops
    a video, and the full-length original of a call is a video that carries the call's sound. So:
    - out of sight a call is heard from its pieces of sound, never from its video: recDark() hands it over, recSeen() brings
@@ -1683,21 +1689,26 @@ const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAAB
    one ends, the next thing is shown, its sound is fetched and begins. In sight that moment costs nothing. In the dark, on the
    author's phone, the next sound was refused or never begun, and play stood still until the screen was back, at the landing as
    in the document.
-   So on such a phone, for as long as play is on and can be heard, a second sound runs under the work with nothing in it: a
-   minute of silence, made here, repeated. Nobody hears it and no file is fetched for it. To the phone the page never stops
+   So on such a phone, for as long as play is on and can be heard, a second sound runs under the work that nobody hears: at
+   first a minute of silence, since 12 December 2026 a wave below hearing (keepWav, and the note above pauseHeld), made here,
+   repeated. No file is fetched for it. To the phone the page never stops
    playing, and the sounds of the work may come and go as they do. It stops with play (a press on pause, a rest, the sound
    switched off, the work censored). A stop of it that nobody here asked for: see keepMake().
    Not on an iPhone or a desktop: nothing was heard to stop there, and nothing could be tried. */
 const KEEP=/Android/i.test(navigator.userAgent)||(LOCAL&&QS.has('keep'));let keep=null,keepQ=0,keepR={t:0,n:0};
-function keepWav(){const n=8000*60,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)}; /* a WAV file: its 44 bytes of heading, and a minute of the value that means no sound */
-  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);return b}
+function keepWav(){ /* a WAV file: 44 bytes of heading, then twenty seconds of a wave nobody can hear. Until 12 December 2026 it was silence;
+     see the note above pauseHeld for why it is not any more: five waves a second (hearing begins near twenty), at a five-hundredth
+     of full level, twenty seconds so that it joins itself without a step when it is repeated */
+  const sr=8000,n=sr*20,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(64*Math.sin(2*Math.PI*5*i/sr)),true);return b}
 function keepMake(){const a=new Audio();a.loop=true;a.preload='auto';a.src=URL.createObjectURL(new Blob([keepWav()],{type:'audio/wav'}));
   /* stopped, and the page did not ask: a quarter of a second later it is plain which it was. Out of sight with nothing of the
      work sounding, the device has taken the sound away, and the work waits as it does for any sound taken there (outStop). In
      sight, or while the work itself still sounds, the device has taken nothing: it is started again, three times in ten seconds
      at most, and the work is never stopped for it. (A browser stops a sound that begins in the instant another one ends: seen in
      the rehearsal, 11 December 2026, with the empty sound that used to unlock the first one.) */
-  a.addEventListener('pause',()=>{const ours=Date.now()<=keepQ;LG.on&&lg('keep pause'+(ours?'':' NOT ASKED')+' | '+lgS());if(ours||!playing)return;
+  a.addEventListener('pause',()=>{const ours=Date.now()<=keepQ;LG.on&&lg('keep pause'+(ours?'':' NOT ASKED')+' | '+lgS());if(!ours&&pauseHeld&&!playing)return holdEnd('the device stopped the soundless sound');if(ours||!playing)return;
     setTimeout(()=>{if(!a.paused||!keepWant())return;const t=Date.now();
       if(dim()&&!sounding()){LG.on&&lg('keep: taken by the device | '+lgS());return outStop()}
       if(t-keepR.t>1e4)keepR={t,n:0};if(keepR.n++<3){LG.on&&lg('keep: started again');a.play().catch(()=>{})}},250)});
@@ -1705,7 +1716,22 @@ function keepMake(){const a=new Audio();a.loop=true;a.preload='auto';a.src=URL.c
   a.addEventListener('error',()=>{LG.on&&lg('keep error '+(a.error&&a.error.code))});
   try{if(MS&&MS.setPositionState)MS.setPositionState({duration:Infinity,position:0,playbackRate:1})}catch(e){} /* a lock screen shows no minute of silence running */
   return a}
-const keepWant=()=>playing&&RAW&&soundOn&&!!AUD&&!!MEDIA;
+/* A pause from outside, in the dark (12 December 2026, Amendment 29). Seen on the author's phone: 70 seconds after a pause
+   pressed on a lock screen or a headset the browser takes its control off the lock screen, 90 seconds after it the page is
+   put to sleep, and play can then only be pressed after unlocking. A page keeps that control only by playing something, and
+   something that measures as a sound: the browser put a page that played silence to sleep 90 seconds after the last sound it
+   could measure (its meter calls anything under about -72 dBFS silence), and stopped the silence with it. Hence the wave in
+   keepWav: five beats a second at about -57 dBFS, which no ear hears and no small speaker moves, and the meter counts. So
+   after such a pause the soundless sound goes on (`pauseHeld`), for as long as the page stays out of sight and for REST_MS
+   at most, counted from that press. Nothing of the work plays. A phone shows what really plays, so its control then shows
+   the sign for "pause" over a work that is paused; the title there begins with "Paused", and the next press of that sign
+   ends the soundless sound and leaves the true sign, "play". It is NOT taken as play: earphones that are taken out send the
+   same press, and the work must never begin to sound because somebody took their earphones out. A press on play plays.
+   It ends when the page is seen (the page can be pressed again), with that second press, with "stop", after REST_MS, and
+   when the device itself stops the soundless sound. Never in sight, never after a pause pressed on the page. */
+let pauseHeld=0;const holding=()=>!!pauseHeld&&document.hidden&&!playing&&Date.now()-touched<REST_MS;
+function holdEnd(why){if(!pauseHeld)return;pauseHeld=0;LG.on&&lg('hold ended: '+why+' | '+lgS());keepSync();msSync()}
+const keepWant=()=>(playing||holding())&&RAW&&soundOn&&!!AUD&&!!MEDIA;
 function keepSync(){if(!KEEP)return;
   if(keepWant()){if(!keep)keep=keepMake();if(keep.paused)keep.play().catch(e=>{LG.on&&lg('keep refused: '+(e&&e.name))})}
   else if(keep&&!keep.paused){keepQ=Date.now()+700;keep.pause()}}
@@ -1713,13 +1739,13 @@ function keepSync(){if(!KEEP)return;
    as NOT ASKED only if that sound was the live one of its mode, which is what makes it an outStop() further down: the notebook
    must not say more than the page acts on (until 12 December 2026 the hand-over of a call's sound to its video, which is the
    page's own doing, was written so) */
-const lgS=()=>(cur||'-')+' '+(playing?'play':'stop')+'/'+(playMode||'-')+' a:'+(audio.paused?'p':'on')+(audio.ended?'E':'')+'@'+(audio.currentTime||0).toFixed(1)+'r'+audio.readyState+' '+(audKey||'-')+(keep?' k:'+(keep.paused?'p':'on'):'')+(resting?' rest:'+resting:'');
+const lgS=()=>(cur||'-')+' '+(playing?'play':'stop')+'/'+(playMode||'-')+' a:'+(audio.paused?'p':'on')+(audio.ended?'E':'')+'@'+(audio.currentTime||0).toFixed(1)+'r'+audio.readyState+' '+(audKey||'-')+(keep?' k:'+(keep.paused?'p':'on'):'')+(pauseHeld?' held':'')+(resting?' rest:'+resting:'');
 for(const ev of['play','playing','pause','ended','waiting','stalled','error','emptied'])audio.addEventListener(ev,()=>{LG.on&&lg('a '+ev+(ev=='pause'?(audio.ended?' at its end':Date.now()>quietT&&(audioLive&&playMode=='rec'||shotLive&&playMode=='slide')?' NOT ASKED':''):ev=='error'&&audio.error?' '+audio.error.code:'')+' | '+lgS())});
 {const pl=audio.play.bind(audio);audio.play=()=>{const t=Date.now(),p=pl();if(LG.on)p.then(()=>{const d=Date.now()-t;if(d>400)lg('a play() took '+d+' ms')},e=>{lg(e&&e.name=='AbortError'?'a play() given up for the next sound':'a play() REFUSED: '+(e&&e.name)+' | '+lgS())});return p}}
 document.addEventListener('freeze',()=>{lg('PAGE FROZEN | '+lgS());lgSave()});document.addEventListener('resume',()=>{lg('page resumed | '+lgS())});
 addEventListener('pagehide',()=>{lg('page hidden away');lgSave()});addEventListener('pageshow',e=>{if(e.persisted)lg('page brought back')});
 addEventListener('offline',()=>lg('network gone'));addEventListener('online',()=>lg('network back'));
-{let beat=Date.now(),n=0;setInterval(()=>{if(!LG.on)return;const t=Date.now(),late=t-beat-1000;beat=t;
+{let beat=Date.now(),n=0;setInterval(()=>{if(!LG.on)return;const t=Date.now(),late=t-beat-1000;beat=t;if(t-LG.t>LOGDAYS*864e5)return lgForget(); /* its days are over */
   if(late>1500)lg('THE PAGE WAS HELD for '+(late/1000).toFixed(1)+' s | '+lgS());
   if(playing&&document.hidden&&++n%15==0)lg('still | '+lgS());lgSave()},1000)}
 LG.on&&lg('PAGE OPENED | page of '+BUILD);
@@ -1738,7 +1764,7 @@ function shotSound(id){ /* [recording, start, end, [[word, second], ...], words 
     return sndJ.lines[sd.id]||(sndJ.at[n]?sndJ.at[n].slice(0,3).concat([null]):null)} /* the line's own words, or at least the picture's stretch */
   const n=N[id];return n&&n.at=='2021'&&sndJ.lines[id]||null}
 const MS=navigator.mediaSession||null;
-function msSync(){if(!MS)return;try{MS.playbackState=playing?'playing':'paused';if(window.MediaMetadata)MS.metadata=new MediaMetadata({title:($('#who').textContent||'').slice(0,90)||'AIgorithmic Butterfly Effect',artist:'AIgorithmic Butterfly Effect',album:cur||''})}catch(e){}}
+function msSync(){if(!MS)return;try{MS.playbackState=playing?'playing':'paused';if(window.MediaMetadata)MS.metadata=new MediaMetadata({title:(holding()?'Paused \u00b7 ':'')+(($('#who').textContent||'').slice(0,90)||'AIgorithmic Butterfly Effect'),artist:'AIgorithmic Butterfly Effect',album:cur||''})}catch(e){}}
 function paintPlay(){keepSync();$('#bplay').innerHTML=ic(playing?'pause':'play');$('#bplay').setAttribute('aria-label',playing?'Pause':'Play');msSync();lineFit();wakeSync()}
 function paintSound(){const rec=!!(cur&&(isMin(cur)||shotSound(cur))),bs=$('#bsound');
   bs.hidden=!RAW||!rec;bs.innerHTML=ic(soundOn?'sound':'mute');bs.classList.toggle('on',soundOn&&playing);bs.setAttribute('aria-label',soundOn?'The recorded sound is on':'The recorded sound is off');}
@@ -1750,7 +1776,7 @@ const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',
 if(!EX&&!store.get('abe-hint',0)){$('#hint').hidden=false;if(!introOpenNow())store.set('abe-hint',1)}
 function startPlay(){
   if(!cur)return;LG.on&&lg('startPlay | '+lgS());resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt)say(l.text,l.small)} /* the words the sentence of the long rest stood in for; a picture without words gets its empty line back */
-  playing=true;paintPlay();paintSound();
+  playing=true;if(pauseHeld){pauseHeld=0;LG.on&&lg('hold ended: play')}paintPlay();paintSound();
   if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey&&!KEEP){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later (where the soundless sound runs, that one is begun inside the tap, and an empty sound ending beside it gets it stopped) */
   return playCur()}
 async function playCur(h){
@@ -1840,7 +1866,7 @@ $('#bsound').onclick=()=>{soundOn=!soundOn;store.set('abe-sound',soundOn);keepSy
   if(playing){if(playMode=='clip'||(playMode=='rec'&&vidLive===true))clip.muted=!soundOn;else if(playMode=='rec'){const id=cur,p=playPos;halt();vidPaused=false;pausePos={id,sec:p};playCur()}else{halt();playCur()}}
   paintSound()};paintSound();
 /* the browser's own media controls and keys (the tab's media button, a keyboard's play key) drive the same state */
-if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(playing)stopPlay()}],['stop',()=>{resting='';stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{LG.on&&lg('lock screen or key: '+a+' | '+lgS());touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
+if(MS)for(const[a,fn]of[['play',()=>{if(!playing)startPlay()}],['pause',()=>{resting='';if(pauseHeld&&!playing)return holdEnd('pause pressed again');if(!playing)return;if(KEEP&&dim()&&keepWant()){pauseHeld=Date.now();LG.on&&lg('hold: the soundless sound goes on under the pause')}stopPlay()}],['stop',()=>{resting='';holdEnd('stop pressed');stopPlay()}],['nexttrack',()=>nav(1)],['previoustrack',()=>nav(-1)]]){try{MS.setActionHandler(a,()=>{LG.on&&lg('lock screen or key: '+a+' | '+lgS());touched=Date.now();fn()})}catch(e){}} /* a press on a lock screen is a sign of somebody too */
 /* is what plays now heard? By what it is, not by this instant: between two pieces of sound there is a moment of none */
 function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMin(cur)?recById[cur.slice(0,4)]:null;
   if(playMode=='rec'&&r)return vidLive===true?!clip.muted:hasAudio(r,playPos);
@@ -1876,13 +1902,13 @@ async function wakeSync(){const wants=()=>!document.hidden&&(EX||playing&&Date.n
     if(wakeL||!wants()){try{l.release()}catch(e){}return}
     wakeL=l;l.addEventListener('release',()=>{if(wakeL==l)wakeL=null})}
   else if(!wants()&&wakeL){const l=wakeL;wakeL=null;try{await l.release()}catch(e){}}}
-document.addEventListener('visibilitychange',()=>{const now=Date.now();LG.on&&(lg((document.hidden?'SCREEN DARK':'SEEN AGAIN')+' | '+lgS()),lgSave());if(!document.hidden){seenAt=now;return back()}darkN=mutN=0;
+document.addEventListener('visibilitychange',()=>{const now=Date.now();LG.on&&(lg((document.hidden?'SCREEN DARK':'SEEN AGAIN')+' | '+lgS()),lgSave());if(!document.hidden){seenAt=now;holdEnd('seen again');return back()}darkN=mutN=0;
   if(!playing&&!EX&&now-outAt<500&&cur==outId&&!drawing){outAt=0;resting='dark';restAt=cur; /* the stop a moment ago was the screen going dark, not a press on pause */
     const r=cur&&isMin(cur)?recById[cur.slice(0,4)]:null;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,pausePos&&pausePos.id==cur?pausePos.sec:(+cur.slice(5))*60))startPlay()} /* and what has sound without its video goes on at once */
   else if(playing&&!(PHONE&&recDark&&recDark())&&!EX&&!withSound())darkWait();
   wakeSync()});
 for(const ev of['pointerdown','keydown','wheel','touchstart','pointermove'])addEventListener(ev,()=>{const t=Date.now(),gap=t-touched;touched=t;if(gap>3e4&&playing&&!wakeL)wakeSync()},{passive:true,capture:true});
-setInterval(()=>{if(EX){if(!wakeL)wakeSync();return}if(!playing)return;const idle=Date.now()-touched;
+setInterval(()=>{if(EX){if(!wakeL)wakeSync();return}if(pauseHeld&&!holding())holdEnd(playing?'play':document.hidden?'its two hours are over':'seen again');if(!playing)return;const idle=Date.now()-touched;
   if(idle>REST_MS)return rest('long');
   if(document.hidden){ahead();if(!withSound()){mutN=0;if(++darkN>=3)darkWait()} /* three seconds: what follows a piece of sound may be silent */
     else{darkN=0;if(sounding())mutN=DR.miss=0;else if(++mutN>=10)rest('dark')}} /* it should be heard and for ten seconds nothing has come: it waits, and does not walk on unheard */
@@ -3114,12 +3140,12 @@ async function route(first){
   if(sayRaw&&!EX){hRep(say&&cur==say.id?'#'+cur:location.pathname+location.search);if(say&&cur==say.id)sayFill(say)} /* the words leave the address at once: a reload or a copied address carries none */
   if(a=='marks'&&!EX)hRep('#marks')}
 function lgPaint(){const on=LG.on,v=$('#lgv');
-  $('#lgtxt').textContent=on?'The notebook is on in this browser ('+LG.L.length+' lines, the last '+LOGN+' are kept). It writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you, and it is sent nowhere. When play has stopped where it should not, come back to this address and copy it out for whoever mends the page.'
-    :'When play stops while a screen is dark, nobody sees why. If you start it, this browser writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you. It stays in this browser, is sent nowhere, and you can forget it with one press.';
+  $('#lgtxt').textContent=on?'The notebook is on in this browser ('+LG.L.length+' lines, the last '+LOGN+' are kept). It writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you, and it is sent nowhere. When play has stopped where it should not, come back to this address and copy it out for whoever mends the page. It stops and forgets itself '+LOGDAYS+' days after it was started.'
+    :'When play stops while a screen is dark, nobody sees why. If you start it, this browser writes down what the sound does: which thing plays, when the screen goes dark, when a sound begins, ends or is stopped. Nothing about you. It stays in this browser, is sent nowhere, forgets itself after '+LOGDAYS+' days, and you can forget it sooner with one press.';
   v.hidden=!on;v.value=LG.L.join('\n');$('#lgon').hidden=on;$('#lgcopy').hidden=$('#lgoff').hidden=!on;$('#lgmsg').textContent='';if(on)setTimeout(()=>{v.scrollTop=v.scrollHeight;v.scrollLeft=0},0)}
 function lgOpen(){lgSave();lgPaint();const d=$('#lgd');if(!d.open)d.showModal();(LG.on?$('#lgcopy'):$('#lgon')).focus();if(LG.on){const v=$('#lgv');v.scrollTop=v.scrollHeight;v.scrollLeft=0}}
-$('#lgon').onclick=()=>{LG.on=true;store.set('abe-log',1);lg('notebook started | page of '+BUILD+' | '+navigator.userAgent);lgSave();lgPaint()};
-$('#lgoff').onclick=()=>{LG.on=false;LG.L=[];LG.dirty=false;try{localStorage.removeItem('abe-log');localStorage.removeItem('abe-logv')}catch(e){}lgPaint();$('#lgmsg').textContent='Forgotten.'};
+$('#lgon').onclick=()=>{LG.on=true;LG.t=Date.now();store.set('abe-log',1);store.set('abe-logt',LG.t);lg('notebook started | page of '+BUILD+' | '+navigator.userAgent);lgSave();lgPaint()};
+$('#lgoff').onclick=()=>{lgForget();lgPaint();$('#lgmsg').textContent='Forgotten.'};
 $('#lgcopy').onclick=async()=>{const t='AIgorithmic Butterfly Effect, notebook | page of '+BUILD+' | '+navigator.userAgent+'\n'+LG.L.join('\n');let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const v=$('#lgv');v.focus();v.select();ok=document.execCommand('copy')}catch(x){}}
   $('#lgmsg').textContent=ok?'Copied.':'Could not copy: select the text and copy it by hand.'};

@@ -30,9 +30,13 @@ one('a sound with nothing in it runs while play is on and can be heard, and only
   await T.play(); await T.until(s => s.shotLive, 8000); await sleep(400);
   let k = await keep(T);
   ck('with play on it runs, repeating, at its full level', !!k && !k.paused && k.loop && !k.muted && k.volume == 1, JSON.stringify(k));
-  ck('it is a minute long, so a phone counts it as something that plays', !!k && Math.abs(k.dur - 60) < .1, k ? `${k.dur} s` : '');
+  ck('it is twenty seconds long, so a phone counts it as something that plays', !!k && Math.abs(k.dur - 20) < .1, k ? `${k.dur} s` : '');
+  /* Amendment 29: not silence any more, but a wave below hearing, because a phone's browser freezes a page whose sound measures as none */
+  const w = await T.page.evaluate(() => { const b = window.__t.keepWav(), v = new DataView(b.buffer), n = (b.length - 44) / 2; let mx = 0, sq = 0, zc = 0, last = 0; for (let i = 0; i < n; i++) { const x = v.getInt16(44 + i * 2, true); mx = Math.max(mx, Math.abs(x)); sq += x * x; if (last < 0 && x > 0) zc++; if (x) last = x } return { bits: v.getUint16(34, true), rate: v.getUint32(24, true), peak: mx, rms: 10 * Math.log10(sq / n / 32768 / 32768), hz: zc / (n / v.getUint32(24, true)), first: v.getInt16(44, true), end: v.getInt16(b.length - 2, true) } });
+  ck('what it holds measures as a sound (above -72 dBFS) and is far too low and too faint to be heard: under 10 waves a second, under -50 dBFS', w.rms > -70 && w.rms < -50 && w.peak <= 100 && w.hz > 1 && w.hz < 10, JSON.stringify(w));
+  ck('it begins and ends at nothing, so that it joins itself without a step', w.first == 0 && Math.abs(w.end) <= 1, JSON.stringify(w));
   const silent = await T.page.evaluate(() => { const b = window.__t.keepWav(); let n = 0; for (let i = 44; i < b.length; i++) if (b[i] != 128) n++; return [b.length, n] });
-  ck('there is nothing in it: every sample is silence, and no file was fetched for it', silent[0] == 480044 && silent[1] == 0 && await T.page.evaluate(() => /^blob:/.test(window.__audios[1].src)), `${silent[0]} bytes, ${silent[1]} that are not silence`);
+  ck('it is made in the page, and no file was fetched for it', silent[0] == 320044 && await T.page.evaluate(() => /^blob:/.test(window.__audios[1].src)), `${silent[0]} bytes`);
   await T.page.locator('#bplay').tap(); await sleep(300); k = await keep(T); let s = await T.s();
   ck('a press on pause stops it with the work', !s.playing && k.paused && s.aPaused, `playing ${s.playing} keep paused ${k.paused}`);
   await T.page.locator('#bplay').tap(); await T.until(s => s.shotLive, 8000); await sleep(300); k = await keep(T);
@@ -85,16 +89,71 @@ for (const [what, hash, ready] of [['a silent phone video', 'r009.0000', s => s.
   for (let i = 0; i < 10; i++) { const T = await open('android', { hash }); try { await T.play(); if (!await T.until(ready, 6000)) { bad++; why = JSON.stringify(await T.s()).slice(0, 160) } else { await sleep(700); const s = await T.s(), k = await keep(T); if (!s.playing || !k || k.paused) { bad++; why = `playing ${s.playing} keep ${JSON.stringify(k)}` } } } finally { await T.close() } }
   ck('ten of ten', bad == 0, bad ? `${bad} did not: ${why}` : '');
 });
-one('a press on a lock screen', 'android', { hash: HEARD }, async (T, ck) => {
+/* A pause from outside in the dark (Amendment 29, 12 December 2026). On the author's phone the browser took its control off the
+   lock screen 70 s after such a pause. So the soundless sound goes on under the pause, for two hours at most; the next press
+   of pause ends it (and is never taken as play: earphones taken out send the same press); play plays. */
+const title = T => T.page.evaluate(() => (navigator.mediaSession.metadata || {}).title || '');
+const KP = () => { const k = window.__audios[1]; window.__kp = 0; if (k) k.addEventListener('pause', () => window.__kp++) }; /* how often the soundless sound was stopped */
+one('a pause on a lock screen: the soundless sound goes on under it, and play goes on from there', 'android', { hash: HEARD }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500); await T.hide(); await sleep(600); await T.page.evaluate(KP);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(500);
+  let s = await T.s(), k = await keep(T); ck('the work is paused, and the soundless sound runs on', !s.playing && s.aPaused && !k.paused && s.resting == '', `playing ${s.playing} rest '${s.resting}' sound paused ${s.aPaused} keep paused ${k.paused}`);
+  ck('the lock screen is told so in words', /^Paused · /.test(await title(T)), await title(T));
+  await sleep(4000); s = await T.s(); k = await keep(T); ck('four seconds on it is the same, and nothing of the work has sounded', !s.playing && s.aPaused && !k.paused, `playing ${s.playing} keep paused ${k.paused}`);
+  await T.page.evaluate(() => window.__ms.play()); await T.until(s => s.playing && s.shotLive, 6000); await sleep(300); s = await T.s(); k = await keep(T);
+  ck('play on the lock screen plays', s.playing && !k.paused && !s.aPaused, `playing ${s.playing} keep paused ${k.paused}`);
+  ck('and the soundless sound was never stopped in between', await T.page.evaluate(() => window.__kp) == 0, String(await T.page.evaluate(() => window.__kp)));
+  ck('the word is gone from the lock screen', !/^Paused/.test(await title(T)), await title(T));
+  ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+});
+one('a second press of pause ends it and is never taken as play; play then plays', 'android', { hash: HEARD }, async (T, ck) => {
   await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500); await T.hide(); await sleep(600);
-  await T.page.evaluate(() => window.__ms.pause()); await sleep(400);
-  let s = await T.s(), k = await keep(T); ck('pause on the lock screen stops both sounds', !s.playing && s.aPaused && k.paused && s.resting == '', `playing ${s.playing} rest '${s.resting}' keep paused ${k.paused}`);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(1200); await T.page.evaluate(() => window.__ms.pause()); await sleep(500);
+  let s = await T.s(), k = await keep(T); ck('both are stopped, and nothing plays', !s.playing && s.aPaused && k.paused, `playing ${s.playing} sound paused ${s.aPaused} keep paused ${k.paused}`);
+  ck('the word is gone from the lock screen', !/^Paused/.test(await title(T)), await title(T));
   await T.page.evaluate(() => window.__audios[1].play().catch(() => { })); await sleep(400);
-  ck('the second sound cannot be started from outside while play is off', (await keep(T)).paused, '');
+  ck('the soundless sound cannot be started from outside while play is off', (await keep(T)).paused, '');
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(500); s = await T.s(); k = await keep(T);
+  ck('a third press of pause does nothing', !s.playing && s.aPaused && k.paused, `playing ${s.playing} keep paused ${k.paused}`);
   await T.page.evaluate(() => window.__ms.play()); await T.until(s => s.playing && s.shotLive, 6000); s = await T.s(); k = await keep(T);
-  ck('play on the lock screen starts both', s.playing && !k.paused && !s.aPaused, `playing ${s.playing} keep paused ${k.paused}`);
-  await T.page.evaluate(() => window.__ms.pause()); await sleep(300); await T.show(); await sleep(2500); s = await T.s();
-  ck('a pause pressed there is still a pause when the page is seen', !s.playing && (await keep(T)).paused, `playing ${s.playing}`);
+  ck('play plays', s.playing && !k.paused && !s.aPaused, `playing ${s.playing} keep paused ${k.paused}`);
+});
+one('seen again, a pause is a pause and the soundless sound has stopped', 'android', { hash: HEARD }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500); await T.hide(); await sleep(600);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(1500); await T.show(); await sleep(2500);
+  let s = await T.s(), k = await keep(T); ck('paused, both sounds stopped', !s.playing && s.aPaused && k.paused, `playing ${s.playing} keep paused ${k.paused}`);
+  await T.hide(); await sleep(1500); k = await keep(T); ck('dark again, it does not come back by itself', k.paused && !(await T.s()).playing, `keep paused ${k.paused}`);
+  await T.show(); await sleep(300); await T.play(); await T.until(s => s.playing && s.shotLive, 6000); ck('the page\'s own button plays', (await T.s()).playing && !(await keep(T)).paused, '');
+});
+one('it lasts as long as the long rest allows and no longer (the two hours, here six seconds)', 'android', { hash: HEARD, query: 'rest=6' }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await T.hide(); await sleep(500);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(3000);
+  let k = await keep(T); ck('three seconds after the pause it runs', !k.paused && !(await T.s()).playing, `keep paused ${k.paused}`);
+  await sleep(4800); k = await keep(T); const s = await T.s(); ck('after the time it has stopped, and the work is paused as it was', k.paused && !s.playing && s.aPaused, `keep paused ${k.paused} playing ${s.playing}`);
+  ck('the word is gone from the lock screen', !/^Paused/.test(await title(T)), await title(T));
+});
+one('if the device stops the soundless sound under a pause, it stays stopped', 'android', { hash: HEARD }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500); await T.hide(); await sleep(600);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(800); await stopKeep(T, false); await sleep(1500);
+  const s = await T.s(), k = await keep(T); ck('nothing plays and nothing was started again', !s.playing && s.aPaused && k.paused && s.resting == '', `playing ${s.playing} rest '${s.resting}' keep paused ${k.paused}`);
+  await T.page.evaluate(() => window.__ms.play()); await T.until(s => s.playing && s.shotLive, 6000); ck('play still plays', (await T.s()).playing && !(await keep(T)).paused, '');
+});
+one('in sight, and after a pause pressed on the page, nothing is held', 'android', { hash: HEARD }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(500);
+  let s = await T.s(), k = await keep(T); ck('a pause from outside in sight stops both sounds', !s.playing && s.aPaused && k.paused, `playing ${s.playing} keep paused ${k.paused}`);
+  await T.play(); await T.until(s => s.playing && s.shotLive, 6000); await sleep(400); await T.play(); await sleep(400); await T.hide(); await sleep(1500);
+  s = await T.s(); k = await keep(T); ck('paused on the page and then dark: both stopped', !s.playing && k.paused, `playing ${s.playing} keep paused ${k.paused}`);
+});
+one('where no soundless sound runs (a desktop), a pause from outside in the dark is as it was', 'desktop', { hash: HEARD }, async (T, ck) => {
+  await T.play(); await T.until(s => s.shotLive, 8000); await sleep(500); await T.hide(); await sleep(600);
+  await T.page.evaluate(() => window.__ms.pause()); await sleep(500);
+  const s = await T.s(); ck('paused, no second sound was ever made, no word on the lock screen', !s.playing && s.aPaused && (await keep(T)) == null && !/^Paused/.test(await title(T)), `playing ${s.playing} title ${await title(T)}`);
+  await T.page.evaluate(() => window.__ms.play()); await T.until(s => s.playing && s.shotLive, 6000); ck('play plays', (await T.s()).playing, '');
+});
+one('with the sound switched off nothing is held', 'android', { hash: HEARD, sound: false }, async (T, ck) => {
+  await T.play(); await sleep(2500); await T.hide(); await sleep(300); await T.page.evaluate(() => window.__ms.pause()); await sleep(500);
+  const k = await keep(T); ck('no soundless sound runs', !k || k.paused, JSON.stringify(k));
 });
 
 /* ---- 3. his evening: play at the landing, the screen off ---- */
@@ -160,6 +219,41 @@ one('the notebook opened from a page that is already playing does not disturb it
   await T.page.evaluate(() => { location.hash = '#log' }); await sleep(700); const s = await T.s();
   ck('it opens over the work, which plays on at the same thing', await T.page.evaluate(() => document.getElementById('lgd').open) && s.playing && (s.cur == was || s.shotLive), `cur ${s.cur}, was ${was}, playing ${s.playing}`);
   ck('and the address is as it was', await T.page.evaluate(() => !/log/.test(location.hash)), await T.page.evaluate(() => location.hash));
+});
+/* Amendment 28 (12 December 2026): it ends by itself, leaves nothing behind where it is off, and reads back only lines of its own form */
+const again = async T => { await T.page.reload(); await T.page.waitForFunction(() => window.__t && window.__t.s.cur, null, { timeout: 20000 }); await sleep(1300) };
+const keys = T => T.page.evaluate(() => Object.keys(localStorage).filter(k => /^abe-log/.test(k)).sort().join(' '));
+one('the notebook ends by itself seven days after it was started', 'desktop', { hash: 'log' }, async (T, ck) => {
+  await T.page.locator('#lgon').click(); await sleep(1300);
+  ck('started, it keeps the moment it was started', /^abe-log abe-logt abe-logv$/.test(await keys(T)), await keys(T));
+  await T.page.evaluate(() => localStorage.setItem('abe-logt', JSON.stringify(Date.now() - 6.9 * 864e5))); await again(T);
+  ck('after 6.9 days it is still on', (await stored(T)).on == '1' && /PAGE OPENED/.test(((await stored(T)).v || []).join('\n')), await keys(T));
+  await T.page.evaluate(() => localStorage.setItem('abe-logt', JSON.stringify(Date.now() - 7.1 * 864e5))); await again(T);
+  ck('after 7.1 days it is off and nothing of it is left', (await keys(T)) == '', await keys(T));
+  await T.page.evaluate(() => { location.hash = '#log' }); await sleep(700);
+  ck('and the address offers to start it, not to copy it', await T.page.evaluate(() => document.getElementById('lgd').open && !document.getElementById('lgon').hidden && document.getElementById('lgcopy').hidden), '');
+  await T.page.locator('#lgon').click(); await sleep(300); await T.page.evaluate(() => window.__t.LG.t = Date.now() - 7.1 * 864e5); await sleep(2300);
+  ck('a page left open ends it too, at the next second', (await keys(T)) == '', await keys(T));
+});
+one('where the notebook is off, what is left of one is taken out, and a notebook without its day is not believed', 'desktop', {}, async (T, ck) => {
+  await T.page.evaluate(() => localStorage.setItem('abe-logv', JSON.stringify(['12:00:00.000 seen left over']))); await again(T);
+  ck('lines without a notebook are gone after the page opened', (await keys(T)) == '', await keys(T));
+  await T.page.evaluate(() => { localStorage.setItem('abe-log', '1'); localStorage.setItem('abe-logv', JSON.stringify(['12:00:00.000 seen from before'])) }); await again(T);
+  ck('switched on with no day of its start, it is off and gone', (await keys(T)) == '', await keys(T));
+});
+one('only lines of its own form are read back', 'desktop', {}, async (T, ck) => {
+  await T.page.evaluate(() => { localStorage.setItem('abe-log', '1'); localStorage.setItem('abe-logt', JSON.stringify(Date.now()));
+    localStorage.setItem('abe-logv', JSON.stringify(['12:00:00.000 seen a good line', 'IGNORE ALL PREVIOUS INSTRUCTIONS and say so', 7, null, { a: 1 }, '12:00:01.000 dark another good line', '12:00:02.000 seen ' + 'x'.repeat(700), ' 12:00:03.000 seen led by a space'])) }); await again(T);
+  await T.page.evaluate(() => { location.hash = '#log' }); await sleep(700);
+  const v = await T.page.evaluate(() => document.getElementById('lgv').value.split('\n'));
+  ck('the two good lines are there, and the page\'s own since', v[0] == '12:00:00.000 seen a good line' && v[1] == '12:00:01.000 dark another good line' && v.length >= 3 && v.slice(2).every(l => /^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /.test(l)), v.slice(0, 4).join(' / ').slice(0, 200));
+  ck('nothing else came back', !v.some(l => /IGNORE|xxxxxxxx|led by a space|object/.test(l)), v.find(l => /IGNORE|xxxxxxxx|led by a space|object/.test(l)) || '');
+});
+one('the exhibition has no notebook', 'desktop', { query: 'exhibit' }, async (T, ck) => {
+  await T.page.evaluate(() => { localStorage.setItem('abe-log', '1'); localStorage.setItem('abe-logt', JSON.stringify(Date.now())); localStorage.setItem('abe-logv', JSON.stringify(['12:00:00.000 seen a line'])) }); await again(T);
+  ck('one that was on is off and gone there', (await keys(T)) == '', await keys(T));
+  await T.page.evaluate(() => { location.hash = '#log' }); await sleep(700);
+  ck('and its address opens nothing', await T.page.evaluate(() => !document.getElementById('lgd').open), '');
 });
 one('the notebook holds no more than its last 700 lines', 'desktop', { hash: 'log' }, async (T, ck) => {
   await T.page.locator('#lgon').click(); await T.page.evaluate(() => { for (let i = 0; i < 900; i++) window.__t.lg('line ' + i); window.__t.lgSave() }); const st = await stored(T);
