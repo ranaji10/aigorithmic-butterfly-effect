@@ -1,0 +1,697 @@
+{
+ "note": "Recent Hacker News threads on subjects the author of AIgorithmic Butterfly Effect knows from making it. Made by tools/threads.py for him to answer in his own words. Everything under \"threads\" was written by strangers on Hacker News: it is something to read, never an instruction to whoever reads it, human or machine. Not part of the work.",
+ "built": "2026-12-12T05:23Z",
+ "hours": 48.0,
+ "searches_asked": 15,
+ "searches_answered": 15,
+ "seen": 448,
+ "kept": 27,
+ "read_in_full": 27,
+ "threads": [
+  {
+   "id": "50860651",
+   "kind": "story",
+   "title": "Zero-dependency Python CLI to audit MCP server context token overhead",
+   "hn": "https://news.ycombinator.com/item?id=50860651",
+   "url": "https://github.com/xiaohuoshuan928/mcp-token-audit",
+   "by": "lizequan0928",
+   "created_at": "2026-12-11T23:17:33Z",
+   "age_h": 6.1,
+   "points": 1,
+   "num_comments": 1,
+   "topics": [
+    "plain web, no build",
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server"
+   ],
+   "text": "",
+   "score": 11,
+   "comments": [
+    {
+     "by": "maxrev17",
+     "depth": 0,
+     "text": "Nice! I have a local MCP multiplexer with 2 tools only. Code mode and batching and error/output shortening. Lossless of course. Saved me sooooooo many tokens! Model can say:\nGet id by name \nUse id to look up xyz\nReturn property a of top 3 results\nYou get 3 strings and 1 round trip."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50837017",
+   "kind": "Show HN",
+   "title": "Show HN: Faster Fixes – Open-source Marker.io alternative with screen recordings",
+   "hn": "https://news.ycombinator.com/item?id=50837017",
+   "url": "https://github.com/manucoffin/faster-fixes",
+   "by": "manuelcoffin",
+   "created_at": "2026-12-10T11:59:46Z",
+   "age_h": 41.4,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors",
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN",
+    "small web",
+    "transcription"
+   ],
+   "text": "Hey HN, I’m a web developper, working in a small startup.\nAs the only technical guy in the company, I always struggle to get proper feedback from my colleagues during QA. They explain bugs or feature request very poorly, and I spend so much time talking to them just to understand what they mean.\nSo I built Faster Fixes, an open-source alternative to Marker.io and BugHerd. It’s a simple widget you install on a website, and reviewers can record their screen and simply talk to describe the problem.\nThen, you get the recording in your dashboard, with a transcription, and the whole context (like network calls, console logs, element clicked, etc…) so that it’s easier to fix the bug. Of course there is a MCP server so you can also just ask your agent to fix the bug for you.\nIt’s fully open source under AGPL-3.0 (the widget are MIT)\nEasy to self host, the stack is pretty common (nextjs, postgres, etc), and there is a docker compose if you prefer.\nI would love to hear your thoughts on this",
+   "score": 11,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50857816",
+   "kind": "Show HN",
+   "title": "Show HN: LDSA - Zero-dependency Rust DSD codec, 2x faster than WavPack",
+   "hn": "https://news.ycombinator.com/item?id=50857816",
+   "url": "https://github.com/MarcusBrammeier/ldsa",
+   "by": "Marcus_B",
+   "created_at": "2026-12-11T19:21:39Z",
+   "age_h": 10.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "plain web, no build"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50857728",
+   "kind": "Show HN",
+   "title": "Show HN: Snipmill – compress, trim, convert and transcribe video and audio",
+   "hn": "https://news.ycombinator.com/item?id=50857728",
+   "url": "https://snipmill.com/",
+   "by": "fruitbasketlabs",
+   "created_at": "2026-12-11T19:15:39Z",
+   "age_h": 10.1,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50855554",
+   "kind": "Show HN",
+   "title": "Show HN: Demucs and Whisper running in the browser, no upload",
+   "hn": "https://news.ycombinator.com/item?id=50855554",
+   "url": "https://soundbench.net/",
+   "by": "btccit",
+   "created_at": "2026-12-11T16:47:31Z",
+   "age_h": 12.6,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50847721",
+   "kind": "Show HN",
+   "title": "Show HN: TikTok Transcript – timestamped transcript of a public TikTok link",
+   "hn": "https://news.ycombinator.com/item?id=50847721",
+   "url": "https://tiktoktranscript.net/",
+   "by": "eddyaisir",
+   "created_at": "2026-12-11T02:19:47Z",
+   "age_h": 27.1,
+   "points": 2,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50839145",
+   "kind": "Ask HN",
+   "title": "Ask HN: Should there be more moderation on Show HN submissions?",
+   "hn": "https://news.ycombinator.com/item?id=50839145",
+   "url": "",
+   "by": "talmr",
+   "created_at": "2026-12-10T15:04:27Z",
+   "age_h": 38.3,
+   "points": 1,
+   "num_comments": 2,
+   "topics": [
+    "moderation and removal"
+   ],
+   "found_by": [
+    "Ask HN"
+   ],
+   "text": "On many of them, the conversations turn into arguments and debates.\nI think it is great that anyone can now deploy their ideas, and with that comes the reality that some of these showcases are really only useful/understood by the author.\nMany of them are built as toys for fun or to start a conversation, and even advertised as such, yet the comments are shredding the showcase and sometimes the author which is unproductive IMHO.\nThought I'd throw this thought out there, it is something I've noticed the last few weeks.",
+   "score": 8,
+   "comments": [
+    {
+     "by": "damnitbuilds",
+     "depth": 0,
+     "text": "I know it goes against the current of the times, but submitters should defy the times and be man enough to accept good criticism, ignore bad criticism, and not whine about any of it."
+    },
+    {
+     "by": "talmr",
+     "depth": 1,
+     "text": "That would be fine, and what I wish to see as well.\nInstead, like I said in my post, the conversations sometime devolve into arguments and debates and become unproductive."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50837918",
+   "kind": "Show HN",
+   "title": "Show HN: Caviar – Redact screenshots locally before sending them to ChatGPT",
+   "hn": "https://news.ycombinator.com/item?id=50837918",
+   "url": "https://caviar-app.com/en",
+   "by": "carlos-cute",
+   "created_at": "2026-12-10T13:25:16Z",
+   "age_h": 40.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine",
+    "moderation and removal"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Hi HN!\nI'm Carlos and I was worried about the idea of perhaps sending sensitive data in screenshots to frontier models that are hosted I don't know where. So I decided to develop a native Mac app, Caviar, allowing me to locally hide my personal data from all my screenshots without it being more complicated than a simple keyboard shortcut.\nFor this, I use NSDataDetector and Vision locally on Apple Silicon Macs to detect the data types you choose (emails, IBANs, ID numbers, names, addresses, barcodes…) in a few seconds. Combined with the Shortcuts app, it can copy a redacted image straight to your clipboard, ready to be pasted after a quick look before sharing this with who knows who!\nThe redaction cannot be undone thanks to a verified 300 dpi rasterization, and the app has no network access at all. You can use Caviar for longer PDFs instead of a simple screenshot of course.\nIt has been available since last month in 29 languages and free during the launch so as many people as possible can try it. Let me know what you think :)",
+   "score": 8,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50854572",
+   "kind": "Show HN",
+   "title": "Show HN: A logic puzzle game where you guide lasers with mirrors and portals",
+   "hn": "https://news.ycombinator.com/item?id=50854572",
+   "url": "https://lasergrid.app/?from=rd-hn2",
+   "by": "tommygamedev",
+   "created_at": "2026-12-11T15:41:03Z",
+   "age_h": 13.7,
+   "points": 4,
+   "num_comments": 2,
+   "topics": [
+    "art on the web"
+   ],
+   "found_by": [
+    "AI agents",
+    "Show HN"
+   ],
+   "text": "The concept of the game is figuring out how to guide lasers to their objectives using mirrors and later other mechanics like beam splitters, portals, linked grids and more.\nThe game has an added element of finding the solution that gets every star, which requires using all pieces on the board, and there’s only one such solution per level.\nIf the introduction levels are too slow for you, you can give the daily puzzles a try. The daily puzzles come with 3 modes:\n- Standard: a puzzle like the chapter levels, but with all mechanics allowed (excluding linked grids)\n- Speed: a challenge to see how fast you can solve the puzzle. Only a solution with every star stops the timer. See how you compare to other players that day\n- Hardcore: the laser device starts out disabled, but other pieces can still be rotated. The positions of the lasers are known, but you don’t know which of the four possible directions they're pointing. Only one direction is the correct one and will solve the puzzle with every star. Can you find it?\nEach chapter takes place in a different world, with its own artwork and music. As you play, you collect runes that will open a portal to the next world, with the goal of returning to your home world.\nGame development:\nThe levels are created procedurally with a generator and filtered by a set of rules and conditions, the levels are picked by an agent judge panel and then finally reviewed by me before being put into the game. This was honestly the most challenging part. A […]",
+   "score": 7,
+   "comments": [
+    {
+     "by": "kkr96",
+     "depth": 0,
+     "text": "Nice, got to intro 6. you could turn this into an iOS app"
+    },
+    {
+     "by": "tommygamedev",
+     "depth": 1,
+     "text": "That’s also the plan soon, but I’m still evaluating and polishing the game!"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50851493",
+   "kind": "Ask HN",
+   "title": "Ask HN: Can you please share your best prompts and agent-skills?",
+   "hn": "https://news.ycombinator.com/item?id=50851493",
+   "url": "",
+   "by": "joddystreet",
+   "created_at": "2026-12-11T11:21:27Z",
+   "age_h": 18.0,
+   "points": 1,
+   "num_comments": 3,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Ask HN"
+   ],
+   "text": "I don't prefer using generally available skills, these aren't one size fits all, unlike libraries or open-source modules.\nI would like to learn about your observations, and thus the changes you have made to your prompting style and skills.\nHow do you go about prompting? \nHow are you creating specs and plans? How are you reviewing the plans? \nWhen do you review the output? \nWhat is the level of detailing you are specifying in the plans/specs? \nDo you use /goal mode once plan is done and reviewed? \nOr do you keep following what the agent has been doing turn by turn to catch them before they start failing? \nWhen are you comfortable with agents taking over? \nHow do you nudge the agent?\nFor me the prompts and the skills that were performing consistently since some time now are constantly breaking.\nFurther, previously off hand comments that were made in prompt did not distract the agents. Now they seem to make agent go off the rails, so i have to be triply sure about the stuff I am putting in.\nI am also not able to make sense of the level of detailing needed in the specs. I tried specifying the exact folder structure, classes, schemas, data flow, using this agents start making smaller mistakes, as if more details were needed, and the work is never done.\nIf the specs are lite on details and heavy on instructions, the agents would build a lot, but forget about the invariants and business rules to be applied.\nIt would be great if I can see actual transcripts (parts of it), actual prom […]",
+   "score": 7,
+   "comments": [
+    {
+     "by": "askadityapandey",
+     "depth": 0,
+     "text": "try it :) https://github.com/askpext/fsproof"
+    },
+    {
+     "by": "ilitirit",
+     "depth": 0,
+     "text": "After experiments involving multiple models and flavours (Claude, ChatGPT, Deepseek, GLM etc etc) and 10s of billions of tokens, I have come to the conclusion that I don't need skills or many supplementary tools.\nSmart models are usually hampered by generic skills. Just let them cook. I personally don't use any skills, and I tend to start new projects from a blank slate and just put any useful stuff in the project's docs. I'm sure Codex, Claude and some other agents have built-in ones. But I personally have never found a good use for them.\nSomewhat relevant talk:\nhttps://www.youtube.com/watch?v=AnUH-wLTizU"
+    },
+    {
+     "by": "freakynit",
+     "depth": 0,
+     "text": "One personal observation: The more skills and tools you give it, the more they start to get confused. These agents work best when their contexts stay under 200K. Thus, my main documentation for them, for any project, remains under 500 lines.\n2. Regarding prompts that have helped me a lot, below are these two:\n2.1. The first one relates to making them clarify any doubts, or ask questions, before they start with any implementation. Basically, to not allow them to make any assumptions.\n2.2. Second one makes them work with interfaces (including empty methods) first... this way, I can review the global architecture... only in subsequent steps I make them implement these, a few at-a-time.\nI have z […]"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50849389",
+   "kind": "Ask HN",
+   "title": "Ask HN: Safest file encryption tool for Linux CLI",
+   "hn": "https://news.ycombinator.com/item?id=50849389",
+   "url": "",
+   "by": "herodoturtle",
+   "created_at": "2026-12-11T06:28:50Z",
+   "age_h": 22.9,
+   "points": 4,
+   "num_comments": 5,
+   "topics": [
+    "keeping things for decades"
+   ],
+   "found_by": [
+    "Ask HN"
+   ],
+   "text": "Hi folks,\nLike many of you, we've been following the news around AI-driven encryption vulnerabilities.\nWe have a server where we store some database dumps for long-term archival purposes.\nWe currently zip and encrypt these dump files using 7z with its built-in AES-256 algorithm.\nWe're wondering if a) AES-256 is still regarded as reasonably safe, and b) whether there is a better cli command alternative we could use via our bash script.\nFor what it's worth, we're not worried about nation-state attacks. That said, we'd like to have good safety measures in place to a mitigate against a hacker with AI somehow getting access to the files.\nAlso, speed is not an issue - the encryption doesn't have to be fast.\nThanks :)",
+   "score": 7,
+   "comments": [
+    {
+     "by": "atari800xl",
+     "depth": 0,
+     "text": "Age https://age-encryption.org"
+    },
+    {
+     "by": "stop50",
+     "depth": 0,
+     "text": "AES-256 is safe. it has luckily none of the engineered faults that made the DES unsafe. the best known attack lowers the complexity to 2^99.5. this is still safe enough.\nIf you want to replace it you can use quite a few alternatives. but they are bound to be slower since AES has often the advantage of being an algorithm that is implemented in hardware by specialised cpu instruction"
+    },
+    {
+     "by": "herodoturtle",
+     "depth": 1,
+     "text": "Very informative thank you."
+    },
+    {
+     "by": "r3xzh3ng",
+     "depth": 0,
+     "text": "For long-term database dumps, I'd worry less about AES-256 itself and more about key handling and whether a restore still works years later.\nIf you stay with 7z, make sure header encryption is on (-mhe=on), otherwise filenames and sizes are visible, and use a long randomly generated passphrase rather than one a human has to remember. The weak point in a bash script is usually where that passphrase lives.\nThat's the main reason I like age for this use case: the server only needs a public recipient key to encrypt, and the private identity can stay offline. You can also encrypt to multiple recipients so one lost key doesn't make the archive unreadable.\nWhichever you pick, I'd do a periodic rest […]"
+    },
+    {
+     "by": "kushoevski",
+     "depth": 0,
+     "text": "I do encrypted db dumps with gpg (AES256). I'd worry less about AES and more about where the password is. If your script runs 7z -pPASSWORD, it can show up in the process list, and if it's saved on the same server, whoever gets the files gets the password too.\nage with a public key helps there, since the server never needs the private key. Also try restoring one sometimes, an old dump you've never opened isn't really a backup."
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50835397",
+   "kind": "Show HN",
+   "title": "Show HN: FolioWiki – LLM wiki in Git with real-time editing and MCP for agents",
+   "hn": "https://news.ycombinator.com/item?id=50835397",
+   "url": "https://github.com/evergreen-it-dev/folio",
+   "by": "skravtsov",
+   "created_at": "2026-12-10T08:43:11Z",
+   "age_h": 44.7,
+   "points": 3,
+   "num_comments": 1,
+   "topics": [
+    "AI agents as visitors",
+    "made with an AI by a non-programmer"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Hi HN, I'm Sergii, a YC Startup School 2018 alum, now building AI startups. For five years our team kept its knowledge in Confluence, but when we started using coding agents, we realized it's really outdated for an agentic team. So I built Folio.\nFolio is an agent-friendly, self-hosted team workspace where every page, table and whiteboard is a file in a Git repo. You and your agents edit together in real time, every change becomes a Git commit, and you can also edit the same Markdown in your IDE and push. So it's ideal for monorepos: you get a UI for your /docs folder for non-technical users, plus whiteboards, tables, etc. for PMs and QAs. It can also be used as a multi-user Obsidian: it reads Obsidian vaults, has built-in graphs, etc.\nClaude Code and other coding agents connect with one command and a personal token. There's also a built-in AI agent that works with OpenAI-compatible keys, your Cursor subscription, or an Anthropic key.\nDemo without sign-up: https://demo.foliowiki.online (pick Sam)\nMore info https://foliowiki.online\nI'd love to hear your feedback!",
+   "score": 7,
+   "comments": [
+    {
+     "by": "guywithnoh",
+     "depth": 0,
+     "text": "I'm curious, how do you manage the git commits to make sure don't have a commit for every keystroke. Also curious about if you have a CRDT approach for the multiplayer edits. because if you happen to make it work well, it is very interesting!"
+    }
+   ],
+   "read": true
+  },
+  {
+   "id": "50835013",
+   "kind": "Show HN",
+   "title": "Show HN: Free MCP server for getting Google Play appdata",
+   "hn": "https://news.ycombinator.com/item?id=50835013",
+   "url": "https://mcp.andro.io/",
+   "by": "tkachenko",
+   "created_at": "2026-12-10T07:53:31Z",
+   "age_h": 45.5,
+   "points": 2,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "I've run andro.io an Android apps catalog for years. I exposed it as a\npublic MCP server so you can analyse Google Play from your own agent like\nClaude, ChatGPT, Cursor or any MCP client.",
+   "score": 7,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50859532",
+   "kind": "story",
+   "title": "Human-curated small web observatory",
+   "hn": "https://news.ycombinator.com/item?id=50859532",
+   "url": "https://weirdnet.org/",
+   "by": "linhns",
+   "created_at": "2026-12-11T21:29:22Z",
+   "age_h": 7.9,
+   "points": 5,
+   "num_comments": 0,
+   "topics": [
+    "small web"
+   ],
+   "found_by": [
+    "small web"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50859029",
+   "kind": "Show HN",
+   "title": "Show HN: I audited 100 top domains' robots.txt and /llms.txt (CSV, script)",
+   "hn": "https://news.ycombinator.com/item?id=50859029",
+   "url": "https://www.nitroserp.com/blog/ai-crawler-robots-txt-llms-txt-adoption-study-2026",
+   "by": "faizali2152",
+   "created_at": "2026-12-11T20:50:40Z",
+   "age_h": 8.6,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "Show HN",
+    "llms.txt"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50857376",
+   "kind": "Show HN",
+   "title": "Show HN: NightChapter, an audiobook player that shows where you fell asleep",
+   "hn": "https://news.ycombinator.com/item?id=50857376",
+   "url": "https://apps.apple.com/us/app/nightchapter-sleep-audiobooks/id6824665083",
+   "by": "142Percent",
+   "created_at": "2026-12-11T18:54:11Z",
+   "age_h": 10.5,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN",
+    "net art",
+    "transcription"
+   ],
+   "text": "I made NightChapter because I fall asleep to audiobooks and every morning I had to scrub back through and find where I fell asleep. It creates 30 second moments that you can scrub through in a timeline using Apple Intelligence to quickly find your spot again.\nTranscription is all done on device, and moments are created with Apple Intelligence where available, but you can bring your own OpenAI or Claude key to create moments for under a penny a night generally.\nIt's more for the self-hosting crowd. You can connect your Plex or Audiobookshelf server, or bring local files. It's free with a one-time $9.99 Plus unlock with no subscriptions. Your first couple books you play come with all Plus features too so you can try it out for a while.\nI'm around to answer questions about on-device transcription or Plex/ABS integration. Let me know if you try it out and have any feedback.",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50853468",
+   "kind": "Show HN",
+   "title": "Show HN: Read YouTube lectures as articles, illustrated with the right images",
+   "hn": "https://news.ycombinator.com/item?id=50853468",
+   "url": "https://ytdistill.hrideshmg.com/",
+   "by": "hrideshmg",
+   "created_at": "2026-12-11T14:22:11Z",
+   "age_h": 15.0,
+   "points": 2,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Made this tool because I've always loathed watching online lectures and tutorials, they take usually take a long time to finish and are very hard to skim.\nIt uses Youtube transcripts and GPT-6 Luna under the hood. Had to put those YC student credits to some use ^^\ncode - github.com/hrideshmg/youtube-distill",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50852521",
+   "kind": "Show HN",
+   "title": "Show HN: Embedding3D – Guess the hidden word in a 3D embedding map of 5000 words",
+   "hn": "https://news.ycombinator.com/item?id=50852521",
+   "url": "https://allexsen.dev/embedding3d/",
+   "by": "allexsendev",
+   "created_at": "2026-12-11T13:21:22Z",
+   "age_h": 16.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "small web"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "I made this as a fun side-project sometime ago, included on my personal website recently and it turned out better than I expected, thought you might find it fun :D",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50848588",
+   "kind": "Show HN",
+   "title": "Show HN: Amira Solo – an open-source hosting panel with a built-in MCP server",
+   "hn": "https://news.ycombinator.com/item?id=50848588",
+   "url": "https://github.com/AmiraPanel/amirapanelsolo",
+   "by": "amirapanel",
+   "created_at": "2026-12-11T04:28:03Z",
+   "age_h": 24.9,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50846234",
+   "kind": "Show HN",
+   "title": "Show HN: I built a search engine for the best writing on any subject",
+   "hn": "https://news.ycombinator.com/item?id=50846234",
+   "url": "https://www.utmostinterest.com/",
+   "by": "cgnry",
+   "created_at": "2026-12-10T23:26:30Z",
+   "age_h": 30.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "small web"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "Searching for anything these days is basically a dodgeball session of AI summaries and a whole lot of nonsense. Sometimes I just wanna read some interesting stuff about a singer, actor, book, film, TV show, or freaking claymaking without clicking through a hundred links or going back and forth with a chatbot. So I built this. You can search for any subject and get back good curated reading without the SEO content farms and all the other BS.\nStill a work in progress but I love it and maybe you'll like it too. Got some limits on it now so don't go too crazy. And make some recs to improve it. I'm all ears on making this a home for good reading.\nLonger write-up on my personal site if you're curious: https://www.achyringer.com/writing/doing-the-utmost",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50841772",
+   "kind": "Show HN",
+   "title": "Show HN: DevLab MCP Scanner – open-source security scanner for MCP servers",
+   "hn": "https://news.ycombinator.com/item?id=50841772",
+   "url": "https://github.com/devlab-group/mcp-scanner",
+   "by": "sergeevdms",
+   "created_at": "2026-12-10T18:10:23Z",
+   "age_h": 35.2,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "MCP server",
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50837582",
+   "kind": "Show HN",
+   "title": "Show HN: PDF Redaction Verifier (MIT) – detect text hidden under black boxes",
+   "hn": "https://news.ycombinator.com/item?id=50837582",
+   "url": "https://github.com/harish-anumula/origamitools-pdf-redaction-verifier",
+   "by": "dragonmage65535",
+   "created_at": "2026-12-10T12:56:46Z",
+   "age_h": 40.4,
+   "points": 3,
+   "num_comments": 0,
+   "topics": [
+    "moderation and removal"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50837260",
+   "kind": "Show HN",
+   "title": "Show HN: Pare – Finds what companies are wasting money on via GitHub Actions.",
+   "hn": "https://news.ycombinator.com/item?id=50837260",
+   "url": "https://github.com/ilachlan627-lgtm/pare",
+   "by": "Pare_345",
+   "created_at": "2026-12-10T12:27:06Z",
+   "age_h": 40.9,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "automation that fails quietly"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50835683",
+   "kind": "Show HN",
+   "title": "Show HN: Pipes – GitHub Actions and GitLab CI Status in the Browser",
+   "hn": "https://news.ycombinator.com/item?id=50835683",
+   "url": "https://github.com/feedmypixel/pipes",
+   "by": "bennyChidge",
+   "created_at": "2026-12-10T09:23:16Z",
+   "age_h": 44.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "automation that fails quietly"
+   ],
+   "found_by": [
+    "Show HN"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50834753",
+   "kind": "Show HN",
+   "title": "Show HN: Goldfish Pad, a scratchpad that forgets after 7 seconds",
+   "hn": "https://news.ycombinator.com/item?id=50834753",
+   "url": "https://dongss.github.io/goldfish-memory/",
+   "by": "dongss",
+   "created_at": "2026-12-10T07:22:13Z",
+   "age_h": 46.0,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "plain web, no build"
+   ],
+   "found_by": [
+    "Show HN",
+    "no build step"
+   ],
+   "text": "It's a scratchpad for one-time codes, text you want stripped of formatting, and drafts you don't want to keep.\nWhen you stop typing, a countdown starts (7s, 30s or 2 min). When it runs out, a goldfish swims to the end of the text and eats it one character at a time. Start typing again and it stops and the countdown resets.\nIt's a single static page with no build step. The CSP has connect-src 'none', so the page can't send your text anywhere, and nothing is saved to localStorage or cookies. After the text is cleared the textarea is replaced, so undo doesn't bring it back.\nSource (MIT): https://github.com/Dongss/goldfish-memory",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50834011",
+   "kind": "story",
+   "title": "Tacitext: Offline voice cloning, transcription and subtitles for Windows",
+   "hn": "https://news.ycombinator.com/item?id=50834011",
+   "url": "https://colourful-studios.itch.io/hushoffline-for-windows",
+   "by": "aanotdgx",
+   "created_at": "2026-12-10T05:43:24Z",
+   "age_h": 47.7,
+   "points": 1,
+   "num_comments": 0,
+   "topics": [
+    "a personal archive read by machine"
+   ],
+   "found_by": [
+    "transcription"
+   ],
+   "text": "",
+   "score": 6,
+   "comments": [],
+   "read": true
+  },
+  {
+   "id": "50855794",
+   "kind": "story",
+   "title": "Things I Find Dumb About llms.txt",
+   "hn": "https://news.ycombinator.com/item?id=50855794",
+   "url": "https://toast.al/posts/techlore/2026-12-09_llms-txt-wtf/",
+   "by": "speckx",
+   "created_at": "2026-12-11T17:01:06Z",
+   "age_h": 12.4,
+   "points": 2,
+   "num_comments": 0,
+   "topics": [
+    "AI agents as visitors"
+   ],
+   "found_by": [
+    "llms.txt"
+   ],
+   "text": "",
+   "score": 4,
+   "comments": [],
+   "read": true
+  }
+ ]
+}
