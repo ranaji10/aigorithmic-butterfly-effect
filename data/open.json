@@ -99,6 +99,12 @@
    "answers": 0
   },
   {
+   "id": "w000029",
+   "text": "For a proper stranger door, a welcome mat on each side. You can arrive from either room.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -269,12 +275,6 @@
   {
    "id": "s032",
    "text": "This is the Oh, this is, you know, you're going from data points to data points in your head and neurons are firing.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s033",
-   "text": "Okay, second, I am more or less a proper stranger door, okay?",
    "by": "caption machine",
    "answers": 0
   },
