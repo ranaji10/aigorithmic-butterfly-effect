@@ -105,6 +105,12 @@
    "answers": 0
   },
   {
+   "id": "w000030",
+   "text": "There is room in that comma for the bang to catch up with the light.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -149,12 +155,6 @@
   {
    "id": "s009",
    "text": "And I am no one to demand your attention to get the fact that we are having a conversation.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s010",
-   "text": "I remember fireworks, I remember the splendor of it.",
    "by": "caption machine",
    "answers": 0
   },
