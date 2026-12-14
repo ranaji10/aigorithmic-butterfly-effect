@@ -1104,7 +1104,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    erased, so that a browser other people use after the one who started it does not go on writing. Where it is off, whatever
    of it is still in the storage is taken out when the page opens. Only lines of its own form are read back (LGRX), because
    what is copied out of it is handed to whoever mends the page. Never in the exhibition mode. */
-const LOGN=700,LOGDAYS=7,BUILD='12 Dec 2026, 23:40',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
+const LOGN=700,LOGDAYS=7,BUILD='14 Dec 2026, 15:25',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
 const LG={t:+store.get('abe-logt',0)||0,L:[],dirty:false};LG.on=!EX&&store.get('abe-log',0)===1&&Date.now()-LG.t<LOGDAYS*864e5;
 function lgForget(){LG.on=false;LG.L=[];LG.dirty=false;LG.t=0;try{for(const k of['abe-log','abe-logv','abe-logt'])localStorage.removeItem(k)}catch(e){}}
 if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string'&&x.length<600&&LGRX.test(x)).slice(-LOGN)}else lgForget();
@@ -1323,9 +1323,11 @@ const colour=n=>n.at=='2021'?'rgba(111,116,128,.34)' /* the caption machine on a
    "Done": the pen (#bpen, #bdraw) is the switch. A drawing that began with a tap and is undone to nothing puts the pen down again
    (dTap), so a tap by mistake is taken back with one press. What the door answered to a press there is said there (dSay): a
    refusal in the row, "Heard." on the picture for six seconds. */
-let dTap=false,dTold='',dWarn=false,dBusy='',dT=0;
+let dTap=false,dTold='',dWarn=false,dBusy='',dT=0,penWas=null;
 function dSay(t,warn,ms){clearTimeout(dT);dTold=t||'';dWarn=!!warn;if(dTold&&ms)dT=setTimeout(()=>{dTold='';paintDraw()},ms);paintDraw()}
-function setDraw(v){drawing=v;if(!v)dTap=false;else if(!dWarn)dTold='';document.body.classList.toggle('drawing',v);for(const b of[$('#bdraw'),$('#bpen')]){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false');b.title=v?'Put the pen down. What you drew stays.':'Draw on it'}if(v){stopPlay();clip.hidden=true;setMini(false,false)}else{syncClip();if(wide.matches)dockSync();else setMini(false,false)}paintDraw()} /* on a small screen the pen up is the whole screen (the stylesheet), so the page is not moved; the pen down leaves the stage open where the page is */
+function setDraw(v){if(v&&!drawing)penWas=playing&&cur?{id:cur,n:strokes.length,h:shotWhere?shotWhere():null}:null; /* play was on when the pen went up: where it was */
+  drawing=v;if(!v)dTap=false;else if(!dWarn)dTold='';document.body.classList.toggle('drawing',v);for(const b of[$('#bdraw'),$('#bpen')]){b.classList.toggle('on',v);b.setAttribute('aria-pressed',v?'true':'false');b.title=v?'Put the pen down. What you drew stays.':'Draw on it'}if(v){stopPlay();clip.hidden=true;setMini(false,false)}else{syncClip();if(wide.matches)dockSync();else setMini(false,false)}paintDraw();
+  if(!v){const w=penWas;penWas=null;if(w&&!playing&&cur==w.id&&strokes.length<=w.n){LG.on&&lg('pen down, nothing drawn: play goes on');startPlay(w.h)}}} /* the pen was taken up and nothing was drawn (or it was undone): play goes on where it stopped. With something drawn and not yet left, or a mark just left, it stays paused beside it. */ /* on a small screen the pen up is the whole screen (the stylesheet), so the page is not moved; the pen down leaves the stage open where the page is */
 function keepDraft(){if(dTold&&!dBusy){clearTimeout(dT);dTold=''}if(cur){if(strokes.length)drafts[cur]=strokes;else delete drafts[cur];store.set('abe-drafts',drafts)}paintDraw();render()}
 function paintDraw(){const n=strokes.length,ids=draftIds(),k=ids.length,lab=k>1?'Leave your '+k+' marks':'Leave your mark',no=!!dTold&&dWarn,bar=drawing||n>0||no,ds=$('#dsay'),dt=$('#dtold'),say=no?dTold:drawing&&!n?'Draw on the picture':'';
   $('#bundo').hidden=!n;$('#dbar').hidden=!bar;$('#dundo').hidden=!n;$('#send').textContent=lab;$('#dsend').textContent=dBusy||lab;$('#dsend').hidden=!k||(!drawing&&!n);$('#banswer span').textContent=lab;
@@ -1500,7 +1502,9 @@ async function step(d){
   const L0=ctxList(),L=L0&&L0.length?L0:lineIds;let i=listAt(L,cur);if(i<0)i=d>0?-1:0;i=(i+d+L.length)%L.length;return show(L[i],{keep:1})}
 /* moving by hand: what was playing stops, the new thing appears, and it plays if something was playing (or if asked to) */
 async function go(id,o){o=o||{};drift=!!o.drift;if(!drift)DR.nextP=null;const was=playing||!!o.play;halt();await show(id,o);if(was&&!drawing&&cur){playing=true;paintPlay();paintSound();playCur()}else if(playing){playing=false;paintPlay();paintSound()}}
-async function nav(d){hintOff();drift=false;const was=playing;halt();await step(d);if(was&&!drawing)playCur()}
+async function nav(d){hintOff();drift=false;const was=playing;halt();
+  const to=was&&dim()&&canHear()?nextUp(true,d):''; /* Next or Previous pressed on a lock screen while the work is listened to: to the next thing that can be heard, in that direction */
+  if(to)await show(to,{keep:1});else await step(d);if(was&&!drawing)playCur()}
 function show(id,o){return lastShow=show0(id,o)}
 async function show0(id,o){
   o=o||{};const tok=++showing;if(isRec(id))id=id+'.0000';
@@ -1670,7 +1674,7 @@ $('#idtag').onclick=async e=>{e.stopPropagation();if(!cur)return;const id=cur,t=
 /* play: one thing at a time. A screenshot of the call, or a line of 2021, plays the sound of the moment it was taken at, where
    that moment could be found in the recordings (i/sound.json), lights its words as they are said, and then makes way for the next one; a minute of a call plays its sound (or its video) with the words as they are said; a phone video plays itself.
    `playing` is the one truth: the button, the browser's own media controls and what is really audible all follow it. */
-let playing=false,playMode='',slideT=0,slideTok=0,recT=0,recTok=0,audioLive=false,soundOn=store.get('abe-sound',true)!==false,lastShow=null,tickP=null,pausePos=null,quietT=0;
+let shotWhere=null,playing=false,playMode='',slideT=0,slideTok=0,recT=0,recTok=0,audioLive=false,soundOn=store.get('abe-sound',true)!==false,lastShow=null,tickP=null,pausePos=null,quietT=0;
 /* Nobody may be there (since 9 December 2026; Amendment 20). Three things, all held in the page's memory and nowhere else:
    1. Out of sight (the screen off, another tab in front) what has sound plays on, as a radio does; what is silent waits, and
       goes on from the same place when the page is seen again: rest('dark'), back().
@@ -1779,16 +1783,16 @@ function paintPlay(){keepSync();$('#bplay').innerHTML=ic(playing?'pause':'play')
 function paintSound(){const rec=!!(cur&&(isMin(cur)||shotSound(cur))),bs=$('#bsound');
   bs.hidden=!RAW||!rec;bs.innerHTML=ic(soundOn?'sound':'mute');bs.classList.toggle('on',soundOn&&playing);bs.setAttribute('aria-label',soundOn?'The recorded sound is on':'The recorded sound is off');}
 /* stop whatever is sounding or moving, without deciding whether we are still "playing" */
-function halt(){quiet();clearTimeout(slideT);clearInterval(recT);slideTok++;recTok++;clearInterval(shotT);audio.ontimeupdate=null;heard=null;shotLive=false;audio.volume=1;audioLive=false;audio.pause();if(vidLive){vidLive=false;vidPaused=true}if(!clip.hidden||vidRec)clip.pause()}
+function halt(){shotWhere=null;quiet();clearTimeout(slideT);clearInterval(recT);slideTok++;recTok++;clearInterval(shotT);audio.ontimeupdate=null;heard=null;shotLive=false;audio.volume=1;audioLive=false;audio.pause();if(vidLive){vidLive=false;vidPaused=true}if(!clip.hidden||vidRec)clip.pause()}
 function stopPlay(){LG.on&&playing&&lg('stopPlay | '+lgS());if(playing&&playMode=='rec'&&cur&&isMin(cur))pausePos={id:cur,sec:waveOf(cur)?wavePos():playPos};halt();playing=false;paintPlay();paintSound();if(cur&&waveOf(cur))render()}
 if(!EX&&!store.get('abe-rkey',0)){$('#rkey').hidden=false;if(!introOpenNow())store.set('abe-rkey',1)}
 const hintOff=()=>{$('#hint').hidden=true};$('#bplay').addEventListener('click',hintOff);
 if(!EX&&!store.get('abe-hint',0)){$('#hint').hidden=false;if(!introOpenNow())store.set('abe-hint',1)}
-function startPlay(){
+function startPlay(h){
   if(!cur)return;LG.on&&lg('startPlay | '+lgS());resting='';if(restLine){const l=restLine;restLine=null;if(cur==restAt)say(l.text,l.small)} /* the words the sentence of the long rest stood in for; a picture without words gets its empty line back */
   playing=true;if(pauseHeld){pauseHeld=0;LG.on&&lg('hold ended: play')}paintPlay();paintSound();
   if(!audUnlocked&&soundOn&&RAW){audUnlocked=true;if(!audKey&&!KEEP){audio.src=SILENT;audio.play().catch(()=>{})}} /* inside the tap, so that sound may follow later (where the soundless sound runs, that one is begun inside the tap, and an empty sound ending beside it gets it stopped) */
-  return playCur()}
+  return playCur(h&&h.rid?h:undefined)}
 async function playCur(h){
   const my=++slideTok;quiet();clearTimeout(slideT);LG.on&&lg('to '+cur+(drift?' (left to itself)':'')+(h?' following '+h.rid+' '+h.a.toFixed(1)+'-'+h.b.toFixed(1):''));
   if(lastShow)await lastShow;if(my!=slideTok||!playing||!cur)return;
@@ -1805,7 +1809,9 @@ async function playCur(h){
 /* after the thing that was playing: the next one in its list */
 async function advance(){if(!playing)return;const was=cur,h=heard;halt();
   if(drift&&!EX){const my=slideTok,id=await wanderOn();if(my!=slideTok||!playing||!drift)return;if(id){await show(id);if(my!=slideTok||!playing)return;return playCur(h)}}
-  await step(1);if(!playing)return;if(cur==was)return stopPlay();playCur(h)}
+  const to=dim()&&canHear()?nextUp(true):''; /* out of sight a list somebody chose is listened to: on to its next thing that can be heard (Amendment 31) */
+  if(to){LG.on&&lg('in the dark, the list goes on to what is heard: '+to);await show(to,{keep:1})}else await step(1);
+  if(!playing)return;if(cur==was)return stopPlay();playCur(h)}
 function slideOne(my,h){
   const done=()=>{if(my==slideTok&&playing&&playMode=='slide')advance()};
   const n=tick.ws.length;
@@ -1841,7 +1847,7 @@ async function playShot(my,e,done,timed,h){
     if(on){first=h.a;from=f}}
   if(Math.floor(from/600)!=chunk){chunk=Math.floor(from/600);ok=await loadChunk(rid,chunk);if(!live())return}
   if(!ok)return timed();
-  if(!drift)warm(nextUp()); /* in a list: the sound of the next thing, while this one is heard */
+  if(!drift)warm(dim()&&nextUp(true)||nextUp()); /* in a list: the sound of the next thing, while this one is heard (out of sight: of the next thing that will be heard) */
   const sync=!!(an&&tick.ws.length);if(sync)say(tick.text,tick.small,true); /* the words wait, and come as they are said */
   const ws=tick.ws;
   const reveal=k=>{k=Math.min(k,ws.length);const was=shown;while(shown<k)ws[shown++].classList.add('on');if(shown>was)lineSee(ws[shown-1])};
@@ -1860,7 +1866,7 @@ async function playShot(my,e,done,timed,h){
   try{audio.currentTime=Math.max(0,from-chunk*600)}catch(x){}
   audio.volume=1;try{await audio.play()}catch(x){if(live()&&dim())return rest('dark');return fail()} /* a device that lets no sound begin in the dark: it waits, and goes on when it is seen */
   if(!live()){quiet();audio.pause();return}
-  shotLive=true;paintSound();
+  shotLive=true;paintSound();shotWhere=()=>over?null:{rid,a:first,b:chunk*600+(audio.currentTime||0)};
   const beat=()=>{
     if(!live()){clearInterval(shotT);audio.ontimeupdate=null;return}
     if(over||turning)return;
@@ -1883,11 +1889,13 @@ function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMi
   if(playMode=='clip'&&r)return!clip.muted&&r.audio!==false;
   if(r)return r.kind=='story'&&r.clip?r.audio!==false:hasAudio(r,(+cur.slice(5))*60); /* a recording that is about to begin (the way of playing still says what the last thing was) */
   return shotLive||!!shotSound(cur)}
-/* Out of sight, and what is on the stage cannot be heard there. A thing somebody chose waits, and goes on when it is seen
-   (Amendment 20). Left to itself the work goes on to something that can be heard (Amendment 26: the author listens with the screen
-   off, as to a radio): three times at most without a sound in between, so that a device without a network does not go round.
-   A device that refuses a sound in the dark, or stops one, is not argued with: that waits, as before (rest('dark')). */
-function darkWait(){LG.on&&lg('darkWait (try '+DR.miss+') | '+lgS());if(playing&&drift&&!EX&&canHear()&&DR.miss<3){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
+/* Out of sight, and what is on the stage cannot be heard there. Left to itself the work goes on to something that can be heard
+   (Amendment 26: the author listens with the screen off, as to a radio). A list somebody chose does the same since 14 December
+   2026 (Amendment 31): it goes on to its next thing that can be heard, nextUp(true), and waits only where it holds none, or where
+   nothing can be heard at all (the sound off, censored: Amendment 20). Three times at most without a sound in between, so that a
+   device without a network does not go round. A device that refuses a sound in the dark, or stops one, is not argued with: that
+   waits, as before (rest('dark')). */
+function darkWait(){LG.on&&lg('darkWait (try '+DR.miss+') | '+lgS());if(playing&&!EX&&canHear()&&DR.miss<3&&(drift||nextUp(true))){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
 function rest(why){if(!playing)return;LG.on&&lg('REST '+why+' | '+lgS());const id=cur;stopPlay();resting=why;restAt=id;
   if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
 function back(){touched=Date.now();DR.miss=0;const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();
@@ -1953,9 +1961,16 @@ function warm(id,sec){try{if(!id||!canHear())return;
   if(isMin(id)){const rid=id.slice(0,4),r=recById[rid],t=sec!=null?sec:(+id.slice(5))*60;if(r&&!(r.kind=='story'&&r.clip)&&hasAudio(r,t)){voice(rid).catch(()=>{});chunkWarm(rid,Math.floor(t/600))}}
   else{const e=shotSound(id),r=e&&recById[e[0]];if(r&&hasAudio(r,e[1])){voice(e[0]).catch(()=>{});chunkWarm(e[0],Math.floor(Math.max(0,e[1]-.6)/600));if(isImg(id))needText().catch(()=>{})}}}catch(x){}}
 /* the thing play goes to after this one, in a list somebody chose (what step(1) will show), without going there */
-function nextUp(){if(!cur||(ctx.kind=='rec'&&isMin(cur)))return'';
-  if(ctx.kind=='pics'&&isImg(cur)){const L=picIds(),n=+cur.slice(1);let i=L.indexOf(n);if(i<0)i=L.findIndex(x=>x>n)-1;return L.length?mid5(L[(i+1+L.length)%L.length]):''}
-  const L0=ctxList(),L=L0&&L0.length?L0:lineIds;let i=listAt(L,cur);if(i<0)i=-1;return L[(i+1+L.length)%L.length]||''}
+function nextUp(hd,d){d=d<0?-1:1;if(!cur||(ctx.kind=='rec'&&isMin(cur)))return'';let L,i,at;
+  if(ctx.kind=='pics'&&isImg(cur)){const n=+cur.slice(1);L=picIds();i=L.indexOf(n);if(i<0)i=L.findIndex(x=>x>n)-(d>0?1:0);at=k=>mid5(L[k])}
+  else{const L0=ctxList();L=L0&&L0.length?L0:lineIds;i=listAt(L,cur);if(i<0)i=d>0?-1:0;at=k=>L[k]}
+  const n=L.length;if(!n)return'';if(!hd)return at((i+1+n)%n)||'';
+  for(let k=1;k<n;k++){const x=at((((i+d*k)%n)+n)%n);if(x&&heardId(x))return x}return''} /* `hd`: the next thing of the list that can be heard out of sight (`d`: forward or back), '' if it has none */
+/* can a thing be heard while the page is out of sight: a picture or a line of 2021 with its moment of sound, a minute of a recording
+   whose sound lies in the pieces (a phone starts no video in the dark, so a phone video or a story that moves cannot) */
+function heardId(id){if(!id||!canHear()||gone[id])return false;if(isRec(id))id+='.0000';
+  if(isMin(id)){const rid=id.slice(0,4),r=recById[rid];return!!r&&!gone[rid]&&!(r.kind=='story'&&r.clip)&&hasAudio(r,(+id.slice(5))*60)}
+  const e=shotSound(id),r=e&&recById[e[0]];return!!r&&!gone[e[0]]&&!gone[e[0]+'.'+pad(Math.floor(e[1]/60),4)]&&hasAudio(r,Math.max(0,e[1]-.6))}
 const hasAudio=(r,sec)=>!!(AUD&&RAW&&soundOn&&r&&(r.aud||[]).includes(Math.floor(sec/3600)));
 /* a recording from `sec` on. With `bound` (a second in it) it stops there and the list it came from goes on: one minute of a theme, say. */
 async function startRec(sec,bound){
@@ -2901,7 +2916,7 @@ async function leave(onBar){ /* onBar: pressed on the picture, so the answer is 
   for(let k=0;k<jobs.length;k++){const q=jobs[k];
     sent.textContent=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'… (one every few seconds)':'Sending…';$('#dsend').textContent=dBusy=jobs.length>1?'Sending '+(k+1)+' of '+jobs.length+'…':'Sending…';
     let o;try{o=await postSlow(q)}catch(err){why='net';break}
-    if(o.ok){done++;const pq=store.get('abe-pending',[]);pq.push({t:Date.now(),door:o.door,hears:q.hears,text:q.text,name:q.name,by:q.by,mark:q.mark||''});store.set('abe-pending',pq.slice(-40));
+    if(o.ok){done++;penWas=null;const pq=store.get('abe-pending',[]);pq.push({t:Date.now(),door:o.door,hears:q.hears,text:q.text,name:q.name,by:q.by,mark:q.mark||''});store.set('abe-pending',pq.slice(-40));
       delete drafts[q.hears];store.set('abe-drafts',drafts);
       if(q.hears==here0){sayOff();$('#t').value='';$('#cnt').textContent=0;$('#here').checked=false;$('#th').value='';if(cur==here0)strokes=[]}}
     else{why=(o.problems||['Not accepted.']).join(' ');if(/enough for one day|paused|storage|its own tab|door is full/i.test(why)||k==0&&q===p)break;why=''} /* a mark the door will not take stays on this device; the others still go */

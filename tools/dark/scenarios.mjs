@@ -11,8 +11,8 @@ const ITEMS = {
   shot:       { hash: 'm00008', kind: 'moment', ready: s => s.shotLive },
   line:       { hash: 's002', kind: 'moment', ready: s => s.shotLive },
   clip:       { hash: 'r108.0000', kind: 'video', ready: s => s.playMode == 'clip' && !s.cPaused && s.cT > .3 },
-  photo:      { hash: 'm06003', kind: 'silent', ready: s => s.playing && s.playMode == 'slide' },
-  linemute:   { hash: 's029', kind: 'silent', ready: s => s.playing && s.playMode == 'slide' },
+  photo:      { hash: 'm06003', kind: 'onward', ready: s => s.playing && s.playMode == 'slide' },
+  linemute:   { hash: 's029', kind: 'onward', ready: s => s.playing && s.playMode == 'slide' },
   clipmute:   { hash: 'r009.0000', kind: 'silent', ready: s => s.playMode == 'clip' && !s.cPaused && s.cT > .3 },
   callmuted:  { hash: 'r001.0003', kind: 'silent', sound: false, ready: s => s.playing && s.playMode == 'rec' && s.playPos > 181 },
   censored:   { hash: 'm06003', kind: 'silent', raw: false, ready: s => s.playing && s.playMode == 'slide' },
@@ -21,10 +21,11 @@ const wants = (name, fn) => { if (!FILTER || name.includes(FILTER)) jobs.push([n
 const phone = p => PROFILES[p].pauseVideo; const strict = p => PROFILES[p].hiddenAudio == 'reject';
 
 /* lock, wait in the dark, unlock; twice. What the author decided: with sound it is heard in the dark and playing afterwards;
-   silent it waits and goes on in the same place; and after the screen is back it is never left paused. */
+   silent it waits and goes on in the same place, unless it stands in a list that holds things with sound (`onward`: since
+   Amendment 31 the list goes on to the next of them); and after the screen is back it is never left paused. */
 for (const [iname, it] of Object.entries(ITEMS)) for (const prof of Object.keys(PROFILES)) for (const darkS of [1.2, 5]) {
   if (darkS == 1.2 && !/^(call|clip|photo)$/.test(iname)) continue; // the quick unlock, on the three kinds that differ
-  if (it.kind == 'silent' && !/^(desktop|android|iphone|iphone-late-b)$/.test(prof)) continue; // nothing of a device's handling of sound touches what is silent
+  if (/silent|onward/.test(it.kind) && !/^(desktop|android|iphone|iphone-late-b)$/.test(prof)) continue; // nothing of a device's handling of sound touches what is silent
   wants(`${iname} | ${prof} | ${darkS}s dark`, async (ck) => {
     const T = await open(prof, { hash: it.hash, raw: it.raw !== false, sound: it.sound !== false });
     try {
@@ -51,6 +52,9 @@ for (const [iname, it] of Object.entries(ITEMS)) for (const prof of Object.keys(
           else if (phone(prof)) ck(R + 'waits in the dark (a phone stops a video)', !sd.playing && sd.resting == 'dark' && sd.cPaused, `playing ${sd.playing} rest '${sd.resting}' cP ${sd.cPaused}`);
           else ck(R + 'heard in the dark', sd.playing && lateDark.heard >= .7, `playing ${sd.playing} heard ${lateDark.heard.toFixed(2)}`);
           ck(R + 'went on from the same place', s1.cur == s0.cur ? s1.cT >= s0.cT - .2 : true, `${s0.cur} ${s0.cT.toFixed(1)} -> ${s1.cur} ${s1.cT.toFixed(1)}`);
+        } else if (it.kind == 'onward') { // a silent thing in a list that holds things with sound: out of sight the list goes on to the next of them (Amendment 31; list.mjs)
+          ck(R + 'in the dark the list goes on to what can be heard: it never waits', sd.playing && !sd.resting && (darkS < 3.5 || round > 1 || sd.cur != s0.cur), `playing ${sd.playing} rest '${sd.resting}' cur ${s0.cur} -> ${sd.cur}`);
+          if (darkS > 3.5) ck(R + 'and is heard there', whole.heard > .2, `heard ${whole.heard.toFixed(2)}`);
         } else {
           ck(R + 'waits in the dark', darkS < 3.5 ? (!sd.playing ? sd.resting == 'dark' : true) : (!sd.playing && sd.resting == 'dark'), `playing ${sd.playing} rest '${sd.resting}'`);
           ck(R + 'same place afterwards', s1.cur == sd.cur && Math.abs(s1.playPos - sd.playPos) < 45, `${sd.cur} ${sd.playPos.toFixed(1)} -> ${s1.cur} ${s1.playPos.toFixed(1)}`);
