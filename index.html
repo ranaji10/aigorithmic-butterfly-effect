@@ -1104,7 +1104,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    erased, so that a browser other people use after the one who started it does not go on writing. Where it is off, whatever
    of it is still in the storage is taken out when the page opens. Only lines of its own form are read back (LGRX), because
    what is copied out of it is handed to whoever mends the page. Never in the exhibition mode. */
-const LOGN=700,LOGDAYS=7,BUILD='14 Dec 2026, 15:25',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
+const LOGN=700,LOGDAYS=7,BUILD='14 Dec 2026, 20:09',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
 const LG={t:+store.get('abe-logt',0)||0,L:[],dirty:false};LG.on=!EX&&store.get('abe-log',0)===1&&Date.now()-LG.t<LOGDAYS*864e5;
 function lgForget(){LG.on=false;LG.L=[];LG.dirty=false;LG.t=0;try{for(const k of['abe-log','abe-logv','abe-logt'])localStorage.removeItem(k)}catch(e){}}
 if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string'&&x.length<600&&LGRX.test(x)).slice(-LOGN)}else lgForget();
@@ -1537,6 +1537,9 @@ async function show0(id,o){
   const mid=isImg(id)?id:(N[rootId]&&N[rootId].shot&&IMG.has(N[rootId].shot)?'m'+pad(N[rootId].shot,5):'');
   /* what a machine read in the picture: in the side panel, and in the ticker whenever the picture has no caption line of its own */
   if(mid&&RAW)tickP=needText().then(tx=>{if(tok!=showing)return;const t=tx[mid]||'';$('#ocrbox').hidden=!t;$('#ocrbox').open=ocrOpen;$('#ocr').textContent=t;if(t&&isImg(id)&&!txt&&!(playing&&playMode=='rec')){const w=t.split(' ').filter(Boolean);say(w.slice(0,40).join(' ')+(w.length>40?' …':''),true);const wh=$('#who');if(!/read by a machine$/.test(wh.textContent)&&((imgIdx&&imgIdx[+id.slice(1)])||[])[2]!='x')wh.textContent+=' · read by a machine'}}); /* the first forty words; all of it is in the side panel */else{$('#ocrbox').hidden=true;tickP=null}
+  /* a picture whose words were not found in the recording, placed by the clock that stands on it (a fifth value 2 in i/sound.json):
+     it plays that minute, and the line above its words says so, because what is heard is then not surely what is written */
+  if(RAW&&isImg(id))needSound().then(()=>{if(tok!=showing||cur!=id)return;const e=shotSound(id),wh=$('#who');if(e&&e[4]==2&&!/on its clock/.test(wh.textContent))wh.textContent+=' \u00b7 sound of the minute on its clock'}).catch(()=>{});
   docBox(mid,tok);igBox(mid||(isMin(rootId)?rootId:''),tok);
   if(document.body.classList.contains('v-about'))drawFly();
   /* have the neighbours ready, so that moving on is instant */
@@ -1766,13 +1769,15 @@ LG.on&&lg('PAGE OPENED | page of '+BUILD);
 const quiet=()=>{quietT=Date.now()+700}; /* for a moment, pauses are our own and not the browser's */
 /* the sound of the moment a screenshot was taken at. No machine reads anything aloud: what is heard is the recording itself.
    i/sound.json (made by tools/sound_build.py) says, per picture and per line of 2021, which recording, from which second to which,
-   and at which second the caption has reached which of its words. A picture that is not in it stays silent. */
+   and at which second the caption has reached which of its words. A picture that is not in it stays silent. Since 14 December 2026
+   a picture whose words were not found may be placed by the clock that stands on it (tools/clock_read.py): with a fifth value 2 it
+   has a stretch of the minute its clock shows and no word moments, so its words are shown at once and none is lit in step. */
 let sndJ=null,sndP=null,shotT=0,shotLive=false;
 /* What play has just let be heard of a recording, from second a to second b, kept for the one thing that follows it (advance):
    a screenshot taken seconds after the last one shows the same lines again, and must not say them again. See shotAfter(). */
 let heard=null;const SAID_MS=2000;
 function needSound(){if(!sndP)sndP=(MEDIA?jq(MEDIA+'i/sound.json',{at:{},lines:{}}):Promise.resolve({at:{},lines:{}})).then(j=>{if(missed(j))sndP=null;sndJ={at:j.at||{},lines:j.lines||{}};paintSound();return sndJ});return sndP}
-function shotSound(id){ /* [recording, start, end, [[word, second], ...], words in step?] for what is on the stage, or null */
+function shotSound(id){ /* [recording, start, end, [[word, second], ...] or null, placed by its clock: 1 with its words found, 2 without] for what is on the stage, or null */
   if(!sndJ||!id)return null;
   if(isImg(id)){const n=+id.slice(1),sd=seedByShot[n];if(!sd)return sndJ.at[n]||null;
     return sndJ.lines[sd.id]||(sndJ.at[n]?sndJ.at[n].slice(0,3).concat([null]):null)} /* the line's own words, or at least the picture's stretch */
@@ -1849,6 +1854,7 @@ async function playShot(my,e,done,timed,h){
   if(!ok)return timed();
   if(!drift)warm(dim()&&nextUp(true)||nextUp()); /* in a list: the sound of the next thing, while this one is heard (out of sight: of the next thing that will be heard) */
   const sync=!!(an&&tick.ws.length);if(sync)say(tick.text,tick.small,true); /* the words wait, and come as they are said */
+  if(!an&&e[4]==2){clearInterval(timer);tick.ws.forEach(w=>w.classList.add('on'));lineFit()} /* placed by its clock alone: what is heard is its minute, not surely its words, so they stand at once and none comes as if it were being said */
   const ws=tick.ws;
   const reveal=k=>{k=Math.min(k,ws.length);const was=shown;while(shown<k)ws[shown++].classList.add('on');if(shown>was)lineSee(ws[shown-1])};
   const reached=t=>{ /* how many words the caption has got to at second t of the recording */

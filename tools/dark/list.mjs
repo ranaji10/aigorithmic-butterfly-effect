@@ -35,6 +35,11 @@ function canBeHeard(id) { /* out of sight: a picture or a line with its moment o
 }
 function nextHeard(L, id, d = 1) { const i = L.indexOf(id), n = L.length; for (let k = 1; k < n; k++) { const x = L[(((i + d * k) % n) + n) % n]; if (canBeHeard(x)) return x } return '' }
 
+/* five pictures in a row of the document: heard, silent, heard, silent, heard. Found in the data, not named: on 14 December 2026 the
+   clock on the pictures gave a moment of sound to m00254 and m00256, which this file had used as its silent ones */
+const Q = (() => { for (let i = 0; i + 4 < DOC.length; i++) { const q = DOC.slice(i, i + 5).map(mid); if (q.every((x, k) => canBeHeard(x) == (k % 2 == 0))) return q } return null })();
+if (!Q) { console.error('no run of heard, silent, heard, silent, heard in the document'); process.exit(2) }
+const clockJ = (() => { try { return J(path.join(arch, 'i/clock.json')) } catch (e) { return null } })();
 const jobs = [], results = [];
 const wants = (name, fn) => { if (!FILTER || name.includes(FILTER)) jobs.push([name, fn]) };
 const late = ms => async ctx => { await ctx.route(/\/aud\//, async r => { await sleep(ms); await r.continue() }) };
@@ -42,14 +47,16 @@ const REC = () => { const a = window.__audios[0]; window.__r = []; setInterval((
 const rows = T => T.page.evaluate(() => window.__r);
 const order = L => { const o = []; for (const x of L) if (o[o.length - 1] != x[1]) o.push(x[1]); return o };
 function silence(L, from) { let worst = 0, since = 0; for (const x of L) { if (x[0] < from) continue; if (x[2]) since = 0; else { if (!since) since = x[0]; worst = Math.max(worst, x[0] - since) } } return worst / 1000 }
+const pics = (T, id, o) => T.page.evaluate(([id, o]) => { window.__t.ctx = { kind: 'pics' }; return window.__t.go(id, Object.assign({ keep: 1, play: 1 }, o || {})) }, [id, o]);
 /* what he did: Browse, the document, a heading, the picture under it */
 async function choose(T, id) {
   await T.page.waitForSelector('#dtocl button', { state: 'attached', timeout: 20000 });
   await T.page.evaluate(id => { if (!document.querySelector('#bbody [data-id="' + id + '"]')) { const n = +id.slice(1), B = [...document.querySelectorAll('#dtocl [data-toc]')].filter(b => +b.dataset.toc <= n).pop(); if (B) B.click() } }, id);
-  await sleep(500); await T.page.evaluate(id => document.querySelector('#bbody [data-id="' + id + '"]').click(), id);
+  await sleep(500);
+  /* a long section shows its first pictures and the rest on demand: a picture that is not on the page yet is chosen as its tile would choose it (the document as the list) */
+  if (await T.page.evaluate(id => { const b = document.querySelector('#bbody [data-id="' + id + '"]'); if (b) b.click(); return !b }, id)) await pics(T, id);
   return T.until(s => s.playing && s.cur == id, 10000);
 }
-const pics = (T, id, o) => T.page.evaluate(([id, o]) => { window.__t.ctx = { kind: 'pics' }; return window.__t.go(id, Object.assign({ keep: 1, play: 1 }, o || {})) }, [id, o]);
 
 /* ============ the rule against the page's, on the whole document ============ */
 wants('the rule on every picture of the document, and from the first picture under every heading: the page and this file agree', async ck => {
@@ -62,7 +69,7 @@ wants('the rule on every picture of the document, and from the first picture und
     ck(`${DOC.length} pictures of the document: the page calls the same ones heard`, DOC.length > 5000 && bad.length == 0, bad.length ? `${bad.length} differ, first ${mid(bad[0])}` : `${heard} can be heard, ${DOC.length - heard} cannot, in ${runs} runs, the longest ${longest} pictures`);
     const heads = await T.page.evaluate(() => [...document.querySelectorAll('#dtocl [data-toc]')].map(b => [+b.dataset.toc, b.querySelector('span').textContent]));
     const list = await T.page.evaluate(() => [...new Set(window.__t.picIds())]), L = list.map(mid);
-    const pg = await T.page.evaluate(async H => { const o = []; for (const [n] of H) { const id = 'm' + String(n).padStart(5, '0'); o.push(window.__t.nextFrom(id, true, 1), window.__t.nextFrom(id, true, -1), window.__t.nextFrom(id, false, 1)) } return o }, heads);
+    const pg = await T.page.evaluate(async H => { window.__t.ctx = { kind: 'pics' }; /* the document as the list, whatever the visit happened to open on */ const o = []; for (const [n] of H) { const id = 'm' + String(n).padStart(5, '0'); o.push(window.__t.nextFrom(id, true, 1), window.__t.nextFrom(id, true, -1), window.__t.nextFrom(id, false, 1)) } return o }, heads);
     let wrong = 0, first = '', silentStart = 0; heads.forEach(([n, name], k) => { const id = mid(n); if (!canBeHeard(id)) silentStart++;
       const want = [nextHeard(L, id, 1), nextHeard(L, id, -1), L[(L.indexOf(id) + 1) % L.length]], have = pg.slice(k * 3, k * 3 + 3);
       if (want.join() != have.join()) { wrong++; if (!first) first = `${name} (${id}): page ${have.join(' ')} file ${want.join(' ')}` } });
@@ -98,13 +105,13 @@ for (const prof of DEVICES) for (const [name, first, secs] of [['CyberBullying',
   });
 }
 /* in sight nothing has changed: every picture of the list is shown, the silent ones too */
-wants('in sight the same list shows every picture, the silent one too (m00253, m00254, m00255) | android', async ck => {
+wants(`in sight the same list shows every picture, the silent one too (${Q[0]}, ${Q[1]}, ${Q[2]}) | android`, async ck => {
   const T = await open('android', { hash: 'browse/document' });
   try {
-    await choose(T, 'm00253'); await T.page.evaluate(REC);
-    ck('m00254, which says nothing, is shown', await T.until(s => s.cur == 'm00254' && s.playing, 40000), (await T.s()).cur);
-    ck('and m00255 after it', await T.until(s => s.cur == 'm00255' && s.playing, 30000), (await T.s()).cur);
-    const o = order(await rows(T)); ck('in that order, nothing passed over', o.join() == 'm00253,m00254,m00255', o.join(' '));
+    await choose(T, Q[0]); await T.page.evaluate(REC);
+    ck(Q[1] + ', which says nothing, is shown', await T.until(s => s.cur == Q[1] && s.playing, 60000), (await T.s()).cur);
+    ck('and ' + Q[2] + ' after it', await T.until(s => s.cur == Q[2] && s.playing, 30000), (await T.s()).cur);
+    const o = order(await rows(T)); ck('in that order, nothing passed over', o.join() == Q.slice(0, 3).join(), o.join(' '));
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
@@ -132,7 +139,7 @@ wants('a list that holds nothing with sound (three photographs): in the dark it 
 for (const prof of ['android', 'nothing-phone-1']) wants(`a list of mixed things in the dark: only what can be heard, in the list's order | ${prof}`, async ck => {
   const T = await open(prof, { hash: 's002', routes: late(300) });
   try {
-    const LIST = ['m00251', 'm06003', 'r108.0000', 'm00254', 'm00255', 'r009.0000', 'r065.0003', 'm06004', 'm00257'];
+    const LIST = ['m00251', 'm06003', 'r108.0000', Q[1], 'm00255', 'r009.0000', 'r065.0003', 'm06004', 'm00257'];
     await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay()); await T.page.evaluate(REC);
     await T.page.evaluate(L => { window.__t.ctx = { kind: 'list', list: L }; return window.__t.go(L[0], { keep: 1, play: 1 }) }, LIST); await T.until(s => s.shotLive, 8000); await sleep(800);
     const tD = Date.now(); await T.hide(); ck('it comes to the voice memo', await T.until(s => s.cur == 'r065.0003' && s.audioLive, 60000), (await T.s()).cur); await sleep(3000);
@@ -146,13 +153,13 @@ for (const prof of ['android', 'nothing-phone-1']) wants(`a list of mixed things
 for (const prof of ['android', 'nothing-phone-1']) wants(`Next and Previous on a lock screen in the dark go to what can be heard, forward and back | ${prof}`, async ck => {
   const T = await open(prof, { hash: 'browse/document', routes: late(300) });
   try {
-    await choose(T, 'm00255'); await T.until(s => s.shotLive, 8000); await sleep(800); await T.hide(); await sleep(1200);
-    await T.page.evaluate(() => window.__ms.previoustrack()); ck('Previous: m00253 (m00254 says nothing)', await T.until(s => s.cur == 'm00253' && s.shotLive, 8000), (await T.s()).cur); await sleep(1200);
-    await T.page.evaluate(() => window.__ms.nexttrack()); ck('Next: m00255', await T.until(s => s.cur == 'm00255' && s.shotLive, 8000), (await T.s()).cur); await sleep(1200);
-    await T.page.evaluate(() => window.__ms.nexttrack()); ck('Next: m00257 (m00256 says nothing)', await T.until(s => s.cur == 'm00257' && s.shotLive, 8000), (await T.s()).cur);
+    await choose(T, Q[2]); await T.until(s => s.shotLive, 8000); await sleep(800); await T.hide(); await sleep(1200);
+    await T.page.evaluate(() => window.__ms.previoustrack()); ck(`Previous: ${Q[0]} (${Q[1]} says nothing)`, await T.until(s => s.cur == Q[0] && s.shotLive, 8000), (await T.s()).cur); await sleep(1200);
+    await T.page.evaluate(() => window.__ms.nexttrack()); ck('Next: ' + Q[2], await T.until(s => s.cur == Q[2] && s.shotLive, 8000), (await T.s()).cur); await sleep(1200);
+    await T.page.evaluate(() => window.__ms.nexttrack()); ck(`Next: ${Q[4]} (${Q[3]} says nothing)`, await T.until(s => s.cur == Q[4] && s.shotLive, 8000), (await T.s()).cur);
     const s = await T.s(); ck('still playing, nothing waits', s.playing && !s.resting, `playing ${s.playing} rest '${s.resting}'`);
     await T.show(); await sleep(600); await T.page.evaluate(() => window.__ms.previoustrack()); await sleep(900);
-    ck('in sight Previous goes to the picture before, silent or not (m00256)', (await T.s()).cur == 'm00256', (await T.s()).cur);
+    ck(`in sight Previous goes to the picture before, silent or not (${Q[3]})`, (await T.s()).cur == Q[3], (await T.s()).cur);
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
@@ -160,22 +167,71 @@ for (const prof of ['android', 'nothing-phone-1']) wants(`Next and Previous on a
 wants('a device that refuses a sound in the dark: from a silent picture it tries the next heard one, then waits; seen again, it plays | iphone-strict', async ck => {
   const T = await open('iphone-strict', { hash: 'browse/document' });
   try {
-    await choose(T, 'm00254'); await T.page.evaluate(REC); await sleep(1200); const tD = Date.now(); await T.hide(); await sleep(9000);
+    await choose(T, Q[1]); await T.page.evaluate(REC); await sleep(1200); const tD = Date.now(); await T.hide(); await sleep(9000);
     const s = await T.s(), o = order((await rows(T)).filter(x => x[0] >= tD));
-    ck('it waits', !s.playing && s.resting == 'dark', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`); ck('after one step, not a walk through the list', o.length <= 2 && s.cur == 'm00255', o.join(' '));
-    await T.show(); ck('seen again, it plays there', await T.until(x => x.playing && x.shotLive && x.cur == 'm00255', 6000), JSON.stringify(await T.s()).slice(0, 160));
+    ck('it waits', !s.playing && s.resting == 'dark', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`); ck('after one step, not a walk through the list', o.length <= 2 && s.cur == Q[2], o.join(' '));
+    await T.show(); ck('seen again, it plays there', await T.until(x => x.playing && x.shotLive && x.cur == Q[2], 6000), JSON.stringify(await T.s()).slice(0, 160));
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
 wants('the sound cannot be fetched in the dark: it does not walk on unheard through the list | android', async ck => {
   const T = await open('android', { hash: 'browse/document', routes: async ctx => { await ctx.route(/\/aud\//, r => r.abort()) } });
   try {
-    await choose(T, 'm00254'); await T.page.evaluate(REC); await sleep(1200); const tD = Date.now(); await T.hide(); await sleep(45000);
+    await choose(T, Q[1]); await T.page.evaluate(REC); await sleep(1200); const tD = Date.now(); await T.hide(); await sleep(45000);
     const s = await T.s(), o = order((await rows(T)).filter(x => x[0] >= tD));
     ck('it waits in the end', !s.playing && s.resting == 'dark', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`); ck('having passed at most a few things', o.length <= 5, o.join(' '));
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
+
+/* ============ pictures placed by the clock that stands on them (14 December 2026; Amendment 32) ============ */
+if (clockJ) {
+  const begin = rid => (Date.parse(R[rid].start) - Date.UTC(2021, 10, 1)) / 1000 + 3600 + (clockJ.start[rid] || 0);   // on the desktop's clock, seconds since 1 November
+  const minuteOf = t => ((Math.floor(t / 60) % 1440) + 1440) % 1440, apart = (a, b) => Math.abs(((a - b + 720) % 1440 + 1440) % 1440 - 720);
+  wants('the sound index: what the clock placed lies in the minute the clock shows, and nowhere a start is not settled', async ck => {
+    let one = 0, two = 0, bad1 = [], bad2 = [], odd = [];
+    for (const [n, e] of Object.entries(snd.at)) {
+      const c = clockJ.at[n];
+      if (e.length > 4) {
+        if (c == null) { bad2.push(n); continue }
+        const d = Math.min(apart(c, minuteOf(begin(e[0]) + e[1])), apart(c, minuteOf(begin(e[0]) + e[2])));
+        if (e[4] == 2) { two++; if (!(e[0] in clockJ.start) || e[3] !== null || d > 0 || e[2] - e[1] > 20.1 || e[2] - e[1] < 1.5) bad2.push(n) }
+        else if (e[4] == 1) { one++; if (!Array.isArray(e[3]) || d > 1) bad1.push(n) }
+        else bad2.push(n);
+      } else if (c != null && e[0] in clockJ.start && Math.min(apart(c, minuteOf(begin(e[0]) + e[1])), apart(c, minuteOf(begin(e[0]) + e[2]))) > 1) odd.push(n);
+    }
+    ck('placed by the clock alone: a stretch of at most twenty seconds inside the minute on the clock, in a recording whose start is settled, with no word moments', two > 100 && bad2.length == 0, `${two} pictures` + (bad2.length ? `; wrong: ${bad2.slice(0, 8).join(' ')}` : ''));
+    ck('words found with the clock\'s help: within a minute of the clock, with their word moments', one > 50 && bad1.length == 0, `${one} pictures` + (bad1.length ? `; wrong: ${bad1.slice(0, 8).join(' ')}` : ''));
+    ck('no picture placed by its words alone contradicts its clock any more', odd.length == 0, odd.slice(0, 8).join(' '));
+    ck('nothing placed in a hidden recording or minute', !Object.entries(snd.at).some(([n, e]) => e.length > 4 && !shown(e[0], e[1])), '');
+  });
+  const two = Object.keys(snd.at).map(Number).sort((a, b) => a - b).find(n => snd.at[n][4] == 2 && !seeds[n] && canBeHeard(mid(n)));
+  const one = Object.keys(snd.at).map(Number).sort((a, b) => a - b).find(n => snd.at[n][4] == 1 && !seeds[n] && canBeHeard(mid(n)) && snd.at[n][2] - snd.at[n][1] > 6);
+  if (two) wants(`a picture placed by its clock alone (${mid(two)}) plays its minute, shows its words at once and says so | android`, async ck => {
+    const T = await open('android', { hash: 's002', routes: late(300) }), e = snd.at[two];
+    try {
+      await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay()); await pics(T, mid(two));
+      ck('it sounds', await T.until(s => s.shotLive && s.aT > 0, 9000), JSON.stringify(await T.s()).slice(0, 160)); await sleep(700);
+      const s = await T.s(), at = Number((s.audKey || '').split('/')[1]) * 600 + s.aT;
+      ck('from the recording and the stretch the index names (the sentence around it may begin up to six seconds before)', (s.audKey || '').startsWith(e[0] + '/') && at >= e[1] - 7.5 && at <= e[2] + 13, `${s.audKey} at ${at.toFixed(1)}; the index says ${e[0]} ${e[1]} to ${e[2]}`);
+      const w = await T.page.evaluate(() => ({ all: document.querySelectorAll('#line .w').length, on: document.querySelectorAll('#line .w.on').length, who: document.querySelector('#who').textContent }));
+      ck('its words stand at once: none waits to be lit in step', w.all > 0 && w.on == w.all, `${w.on} of ${w.all} lit`);
+      ck('the line above them says that the sound is the minute on its clock', /sound of the minute on its clock/.test(w.who), w.who);
+      ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+    } finally { await T.close() }
+  });
+  if (one) wants(`a picture whose words the clock helped to find (${mid(one)}) plays like any other: its words come as they are said | android`, async ck => {
+    const T = await open('android', { hash: 's002', routes: late(300) });
+    try {
+      await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay()); await pics(T, mid(one));
+      ck('it sounds', await T.until(s => s.shotLive && s.aT > 0, 9000), JSON.stringify(await T.s()).slice(0, 160)); await sleep(400);
+      const w = await T.page.evaluate(() => ({ all: document.querySelectorAll('#line .w').length, on: document.querySelectorAll('#line .w.on').length, who: document.querySelector('#who').textContent }));
+      ck('some of its words still wait', w.all > 0 && w.on < w.all, `${w.on} of ${w.all} lit`);
+      ck('and the line above them says nothing about a clock', !/clock/.test(w.who), w.who);
+      ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+    } finally { await T.close() }
+  });
+}
 
 let next = 0, failed = 0, checks = 0, passed = 0;
 await Promise.all(Array.from({ length: CONC }, async () => {

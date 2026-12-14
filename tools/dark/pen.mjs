@@ -56,8 +56,8 @@ for (const prof of ['desktop', 'nothing-phone-1']) {
     await penOn(T); await sleep(1000); await T.page.keyboard.press('Escape'); ok(await T.until(s => s.playing && s.playMode == 'rec', 8000), '7 Escape: plays again'); await sleep(800); const c = await st(T);
     ok(c.cur.slice(0, 4) == 'r006' && c.playPos >= a.playPos - .5 && c.playPos < a.playPos + 6, '7 from the same second', [a.playPos, c.playPos]); ok(c.drift === true, '7 still left to itself', c.drift); await T.close(); }
   { // 8. a silent picture: goes on by its clock
-    const T = await open(prof); await T.page.evaluate(() => { window.__t.ctx = { kind: 'pics' }; return window.__t.go('m00254', { keep: 1, play: 1 }) }); await sleep(1500); await penOn(T); await sleep(500); await penOn(T); await sleep(400);
-    const c = await st(T); ok(c.playing && c.cur == 'm00254', '8 silent picture: playing again', c); ok(await T.until(s => s.cur == 'm00255', 25000), '8 and walks on'); await T.close(); }
+    const T = await open(prof); await T.page.evaluate(() => { window.__t.ctx = { kind: 'pics' }; return window.__t.go('m00010', { keep: 1, play: 1 }) }); await sleep(1500); await penOn(T); await sleep(500); await penOn(T); await sleep(400);
+    const c = await st(T); ok(c.playing && c.cur == 'm00010', '8 silent picture: playing again', c); ok(await T.until(s => s.cur == 'm00011', 25000), '8 and walks on'); await T.close(); }
   { // 9. another thing reached by a key while the pen is up: no start by itself
     const T = await open(prof); await T.page.evaluate(() => { window.__t.ctx = { kind: 'pics' }; return window.__t.go('m00258', { keep: 1, play: 1 }) }); await T.until(s => s.shotLive); await penOn(T); await sleep(400); await T.page.keyboard.press('ArrowRight'); await sleep(900); await penOn(T); await sleep(2000);
     const c = await st(T); ok(!c.playing && c.cur != 'm00258', '9 moved on by hand with the pen up: stays paused', c); await T.close(); }
