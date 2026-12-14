@@ -242,11 +242,23 @@ for (const [what, opts] of [['the sound switched off', { sound: false }], ['cens
     } finally { await T.close() }
   });
 }
-wants('a picture somebody chose, silent, still waits in the dark (a list is not the wander) | android', async ck => {
+/* until 14 December 2026 a picture somebody chose waited here ("a list is not the wander"). Since Amendment 31 a list goes on in the
+   dark to its next thing that can be heard, and waits only where it holds none: list.mjs has the whole of it */
+wants('a picture somebody chose, silent, in the dark: its list goes on to the next thing that can be heard | android', async ck => {
   const T = await open('android', { hash: 's002' });
   try {
     await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay());
     await T.page.evaluate(() => { window.__t.ctx = { kind: 'pics' }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide(); await sleep(5000);
+    let s = await T.s(); ck('it went on to something that can be heard, and plays', s.playing && !s.resting && s.cur != 'm06003' && heardKind(s.cur)[1], `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
+    await T.show(); await sleep(2000); s = await T.s(); ck('seen again, it is playing', s.playing, `playing ${s.playing} cur ${s.cur}`);
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('a picture somebody chose, silent, in a list with nothing to hear: it still waits in the dark | android', async ck => {
+  const T = await open('android', { hash: 's002' });
+  try {
+    await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay());
+    await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide(); await sleep(5000);
     let s = await T.s(); ck('waits in the dark where it is', !s.playing && s.resting == 'dark' && s.cur == 'm06003', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
     await T.show(); await sleep(2000); s = await T.s(); ck('goes on from there when it is seen', s.playing && /^m0600[34]$/.test(s.cur), `playing ${s.playing} cur ${s.cur}`);
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));

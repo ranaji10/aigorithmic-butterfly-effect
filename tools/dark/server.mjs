@@ -6,6 +6,8 @@
 //   node tools/dark/sentence.mjs <archiveDir>                  (a sentence that is being said is heard to its end: the rule, and the page keeping it)
 //   node tools/dark/radio.mjs <archiveDir>                     (Amendment 26: left to itself in the dark only what is heard; nothing said twice; the join of two pieces of sound)
 //   node tools/dark/keep.mjs                                   (Amendment 27: the soundless sound under the work on a phone, and the notebook at #log)
+//   node tools/dark/list.mjs <archiveDir>                      (Amendment 31: a list somebody chose, listened to in the dark, goes on to what can be heard)
+//   node tools/dark/pen.mjs                                    (the pen put down with nothing drawn: play goes on where it stopped)
 // With ABE_AUD=<folder> the server plays the real piece of sound where that folder holds it (files named r038_012.webm), a tone otherwise.
 // Serves the site, the archive with stand-ins for whatever is not in the clone (pictures, sound, video), and the page with a
 // small window into its state (window.__t) that the live page does not have. The door is switched off: no mark can be left.
@@ -27,6 +29,8 @@ window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaus
   get lit(){return tick.ws.filter(w=>w.classList.contains('on')).length},get words(){return tick.ws.length},
   /* for radio.mjs: the wander in the dark, what was just heard, and the pieces of sound at hand */
   DR,draw:d=>draw(d),HEARD,get heard(){return heard},shotAfter,CH,recById:()=>recById,hasAudio:(id,sec)=>hasAudio(recById[id],sec),nextUp:()=>nextUp(),SAID_MS,
+  /* for list.mjs: what a list somebody chose goes on to out of sight (Amendment 31) */
+  heardId:id=>heardId(id),picIds:()=>picIds(),nextFrom:(id,hd,d)=>{const c=cur;cur=id;try{return nextUp(hd,d)}finally{cur=c}},
   /* for keep.mjs: the soundless sound's bytes, and the notebook */
   keepWav:()=>keepWav(),lg:s=>lg(s),lgSave:()=>lgSave(),LG,quiet:()=>quiet()};
 `;

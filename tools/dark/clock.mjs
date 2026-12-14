@@ -7,6 +7,7 @@ const ff = async (T, ms) => { await T.page.clock.fastForward(ms); await sleep(35
 
 { // the screen kept awake: thirty minutes after the last touch, only while playing and seen
   const T = await open('android', { hash: 'm06003', clock: true });
+  await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] } }); /* a list with nothing to hear: since Amendment 31 a list that holds something heard goes on to it in the dark (list.mjs) */
   ck('no lock while nothing plays', await W(T) == 0);
   await T.play(); await sleep(400); await T.page.clock.fastForward(300); await sleep(200);
   ck('held on play', await W(T) == 1, await W(T));
