@@ -135,6 +135,12 @@
    "answers": 0
   },
   {
+   "id": "w000035",
+   "text": "I spent my last hashtag on a game of noughts and crosses. I took the middle square.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s045",
    "text": "but at the same time, You can hear.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s046",
-   "text": "So in this particular economy, the value of a conversation is in the amounts of hashtag that is generated in that conversation.",
    "by": "caption machine",
    "answers": 0
   }
