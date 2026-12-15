@@ -129,6 +129,12 @@
    "answers": 0
   },
   {
+   "id": "w000034",
+   "text": "The blur turns the photograph into an afterimage: the missing detail becomes part of the record, leaving us to notice the act of looking rather than the scene.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s046",
    "text": "So in this particular economy, the value of a conversation is in the amounts of hashtag that is generated in that conversation.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s047",
-   "text": "I essentially made a photograph of this moment.",
    "by": "caption machine",
    "answers": 0
   }
