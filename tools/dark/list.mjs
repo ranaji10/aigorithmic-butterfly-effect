@@ -5,7 +5,8 @@
 // and under "#HappinessIS" thirteen silent pictures come before the first one that says anything. Until that day a thing somebody
 // chose waited in the dark at whatever is silent (Amendments 20 and 26). Now, out of sight, a list goes on to its next thing that
 // can be heard; in sight it shows every thing as before; and where nothing can be heard (the sound off, censored, a list of
-// photographs) it waits as before.
+// photographs) it waits as before. Since 16 December 2026 a phone video or story that holds sound is one of the things that can
+// be heard there (Amendment 33; its own rehearsal is clips.mjs).
 // The rule is stated here a second time in this file's own words (canBeHeard, nextHeard) and held against the page's; then the
 // page is played on stand-in devices. Every piece of sound is a tone: what is checked is which things sound, never what is heard.
 import fs from 'node:fs';
@@ -26,10 +27,10 @@ const seeds = (() => { const o = {}; for (const s of J(path.join(site, 'data/see
 const hasAud = (r, sec) => !!r && (r.aud || []).includes(Math.floor(sec / 3600));
 const shown = (rid, sec) => !veiled[rid] && !veiled[rid + '.' + pad(Math.floor(sec / 60), 4)];
 const moment = e => !!e && hasAud(R[e[0]], Math.max(0, e[1] - .6)) && shown(e[0], e[1]);
-function canBeHeard(id) { /* out of sight: a picture or a line with its moment of sound, a minute whose sound lies in the pieces; never a video */
+function canBeHeard(id) { /* out of sight: a picture or a line with its moment of sound, a minute whose sound lies in the pieces; and since 16 December 2026 (Amendment 33, clips.mjs) a phone video or story whose clip holds sound, heard from that sound */
   let m; if (veiled[id]) return false;
   if ((m = /^m(\d{5})$/.exec(id))) { const sd = seeds[+m[1]]; return moment(sd && snd.lines[sd] || snd.at[+m[1]]) }
-  if ((m = /^(r\d{3})(?:\.(\d{4}))?$/.exec(id))) { const r = R[m[1]]; return !!r && !veiled[m[1]] && !(r.kind == 'story' && r.clip) && hasAud(r, +(m[2] || 0) * 60) && !veiled[m[1] + '.' + (m[2] || '0000')] }
+  if ((m = /^(r\d{3})(?:\.(\d{4}))?$/.exec(id))) { const r = R[m[1]]; return !!r && !veiled[m[1]] && !veiled[m[1] + '.' + (m[2] || '0000')] && (r.kind == 'story' && r.clip ? !!r.at && r.audio !== false : hasAud(r, +(m[2] || 0) * 60)) }
   if (/^s\d+/.test(id)) return moment(snd.lines[id]);
   return false;
 }
@@ -135,17 +136,18 @@ wants('a list that holds nothing with sound (three photographs): in the dark it 
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
-/* a list of mixed things: a photograph, a phone video, a mark's line, a screenshot with sound, a voice memo */
+/* a list of mixed things: a photograph, a phone video with sound and one without, a screenshot with sound, a silent one, a voice memo.
+   Until 16 December 2026 both phone videos were passed over; since then the one that holds sound is heard from it (Amendment 33) */
 for (const prof of ['android', 'nothing-phone-1']) wants(`a list of mixed things in the dark: only what can be heard, in the list's order | ${prof}`, async ck => {
   const T = await open(prof, { hash: 's002', routes: late(300) });
   try {
     const LIST = ['m00251', 'm06003', 'r108.0000', Q[1], 'm00255', 'r009.0000', 'r065.0003', 'm06004', 'm00257'];
     await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay()); await T.page.evaluate(REC);
     await T.page.evaluate(L => { window.__t.ctx = { kind: 'list', list: L }; return window.__t.go(L[0], { keep: 1, play: 1 }) }, LIST); await T.until(s => s.shotLive, 8000); await sleep(800);
-    const tD = Date.now(); await T.hide(); ck('it comes to the voice memo', await T.until(s => s.cur == 'r065.0003' && s.audioLive, 60000), (await T.s()).cur); await sleep(3000);
+    const tD = Date.now(); await T.hide(); ck('it comes to the voice memo', await T.until(s => s.cur == 'r065.0003' && s.audioLive, 90000), (await T.s()).cur); await sleep(3000);
     const X = (await rows(T)).filter(x => x[0] >= tD), o = order(X);
-    ck('m00251, m00255, the voice memo: the photograph, the phone videos and the silent picture are passed over', o.join() == 'm00251,m00255,r065.0003', o.join(' '));
-    ck('it never waited', !X.some(x => !x[4] || x[5]), ''); ck('the page and this file call the same things of it heard', LIST.filter(canBeHeard).join() == 'm00251,m00255,r065.0003,m00257', LIST.filter(canBeHeard).join(' '));
+    ck('m00251, the phone video with sound, m00255, the voice memo: the photograph, the phone video without sound and the silent picture are passed over', o.join() == 'm00251,r108.0000,m00255,r065.0003', o.join(' '));
+    ck('it never waited', !X.some(x => !x[4] || x[5]), ''); ck('the page and this file call the same things of it heard', LIST.filter(canBeHeard).join() == 'm00251,r108.0000,m00255,r065.0003,m00257', LIST.filter(canBeHeard).join(' '));
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });

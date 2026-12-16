@@ -62,6 +62,8 @@ const INIT = dev => {
   Object.defineProperty(document, 'hidden', { get: () => hid, configurable: true });
   Object.defineProperty(document, 'visibilityState', { get: () => hid ? 'hidden' : 'visible', configurable: true });
   const audios = window.__audios = [];
+  /* the sound the page makes of a clip (a WAV in a blob) is kept by its address, so that a rehearsal can look into it */
+  { const mk = URL.createObjectURL.bind(URL); window.__wav = {}; URL.createObjectURL = b => { const u = mk(b); if (b && b.type == 'audio/wav') window.__wav[u] = b; return u } }
   const guard = el => el.addEventListener('pause', e => { if (D.swallow) { e.stopImmediatePropagation(); D.held.push(el) } }, true);
   const A = window.Audio; window.Audio = function (...a) { const x = new A(...a); audios.push(x); guard(x); return x }; window.Audio.prototype = A.prototype;
   new MutationObserver((_, o) => { const c = document.getElementById('clip'); if (c) { guard(c); o.disconnect() } }).observe(document, { childList: true, subtree: true });

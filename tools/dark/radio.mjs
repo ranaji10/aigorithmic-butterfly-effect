@@ -214,7 +214,9 @@ for (const prof of ['desktop', 'android', 'iphone', 'android-sleepy', 'iphone-sl
       const L = (await rows(T)).filter(x => x[0] >= tD), X = things(L).filter(x => x.id != id), first = L.find(x => x[4]);
       ck('a sound within four seconds of the dark', !!first && first[0] - tD < 4000, first ? `${((first[0] - tD) / 1000).toFixed(1)} s` : 'none');
       const kinds = X.map(x => heardKind(x.id)), bad = X.filter((x, i) => !kinds[i][1]).map(x => x.id);
-      ck('everything it went to in the dark can be heard there', X.length >= (what == 'a screenshot with its sound' ? 1 : 2) && bad.length == 0, X.map((x, i) => `${x.id} (${kinds[i][0]})`).join(', '));
+      /* a phone video with sound is no longer left at once: since 16 December 2026 it is heard to its end from its own sound (Amendment 33; clips.mjs), eighteen of the forty seconds here, and then the wander goes on */
+      ck('everything it went to in the dark can be heard there', X.length >= (what == 'a photograph' ? 2 : 1) && bad.length == 0, X.map((x, i) => `${x.id} (${kinds[i][0]})`).join(', '));
+      if (what == 'a phone video') { const mine = L.filter(x => x[1] == id || x[2] == id), gone = L.find(x => x[0] > tD && !mine.includes(x)); ck('the phone video itself was heard on in the dark before the work went on', !!gone && gone[0] - tD > 12000, gone ? `left ${((gone[0] - tD) / 1000).toFixed(1)} s after the screen went dark` : 'never left') }
       if (/^android-15|^nothing/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused, the first after ${rf[0][2]} ms of nothing` : '') }
       ck('it never waited and never stopped', !L.some(x => !x[6] || x[7]), (L.find(x => !x[6] || x[7]) || []).slice(1, 8).join(' '));
       const on = L.filter(x => x[0] > tD + 4000), frac = on.filter(x => x[4]).length / Math.max(1, on.length), sil = silence(L, tD + 4000, L[L.length - 1][0]);

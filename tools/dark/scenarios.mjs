@@ -47,11 +47,12 @@ for (const [iname, it] of Object.entries(ITEMS)) for (const prof of Object.keys(
           ck(R + 'went on, did not start again', s1.playPos > s0.playPos + (darkS > 2 ? 2 : .5) && s1.playPos < s0.playPos + darkS + 12, `${s0.playPos.toFixed(1)} -> ${s1.playPos.toFixed(1)}`);
         } else if (it.kind == 'moment') {
           ck(R + 'heard in the dark, or waiting at something silent', (sd.playing && lateDark.heard >= .5) || (!sd.playing && sd.resting == 'dark') || (sd.playing && lateDark.heard < .5 && whole.heard > .2), `playing ${sd.playing} heard ${lateDark.heard.toFixed(2)} rest '${sd.resting}' cur ${sd.cur}`);
-        } else if (it.kind == 'video') {
-          if (PROFILES[prof].late) ck(R + 'stopped in the dark by the device (the page is not told until it is seen)', sd.cPaused, `cP ${sd.cPaused}`);
-          else if (phone(prof)) ck(R + 'waits in the dark (a phone stops a video)', !sd.playing && sd.resting == 'dark' && sd.cPaused, `playing ${sd.playing} rest '${sd.resting}' cP ${sd.cPaused}`);
+        } else if (it.kind == 'video') { // a phone video with sound: since 16 December 2026 a phone hears it on in the dark from its own sound (Amendment 33; clips.mjs). Until then it waited there
+          if (phone(prof) && strict(prof)) ck(R + 'waits in the dark (this device stops the video and refuses the sound there)', !sd.playing && sd.resting == 'dark' && sd.cPaused, `playing ${sd.playing} rest '${sd.resting}' cP ${sd.cPaused}`);
+          else if (phone(prof)) ck(R + 'heard in the dark from its own sound, the video stopped (a phone stops a video)', sd.playing && !sd.resting && sd.cPaused && (sd.cur != s0.cur || (sd.clipSnd && !sd.aPaused && (darkS < 2 || lateDark.heard >= .7))), `playing ${sd.playing} rest '${sd.resting}' cP ${sd.cPaused} from-its-sound ${sd.clipSnd} aP ${sd.aPaused} heard ${lateDark.heard.toFixed(2)}`);
           else ck(R + 'heard in the dark', sd.playing && lateDark.heard >= .7, `playing ${sd.playing} heard ${lateDark.heard.toFixed(2)}`);
           ck(R + 'went on from the same place', s1.cur == s0.cur ? s1.cT >= s0.cT - .2 : true, `${s0.cur} ${s0.cT.toFixed(1)} -> ${s1.cur} ${s1.cT.toFixed(1)}`);
+          if (phone(prof) && !strict(prof) && s1.cur == s0.cur) ck(R + 'seen again it is the video once more, and its sound has stopped', !s1.cPaused && s1.aPaused && !s1.clipSnd, `cP ${s1.cPaused} aP ${s1.aPaused} from-its-sound ${s1.clipSnd}`);
         } else if (it.kind == 'onward') { // a silent thing in a list that holds things with sound: out of sight the list goes on to the next of them (Amendment 31; list.mjs)
           ck(R + 'in the dark the list goes on to what can be heard: it never waits', sd.playing && !sd.resting && (darkS < 3.5 || round > 1 || sd.cur != s0.cur), `playing ${sd.playing} rest '${sd.resting}' cur ${s0.cur} -> ${sd.cur}`);
           if (darkS > 3.5) ck(R + 'and is heard there', whole.heard > .2, `heard ${whole.heard.toFixed(2)}`);

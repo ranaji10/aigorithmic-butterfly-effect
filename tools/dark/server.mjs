@@ -8,7 +8,9 @@
 //   node tools/dark/keep.mjs                                   (Amendment 27: the soundless sound under the work on a phone, and the notebook at #log)
 //   node tools/dark/list.mjs <archiveDir>                      (Amendment 31: a list somebody chose, listened to in the dark, goes on to what can be heard)
 //   node tools/dark/pen.mjs                                    (the pen put down with nothing drawn: play goes on where it stopped)
+//   node tools/dark/clips.mjs <archiveDir>                     (Amendment 33: a story or phone video is heard from its own sound in the dark; every part of Browse, the screen dark at once)
 // With ABE_AUD=<folder> the server plays the real piece of sound where that folder holds it (files named r038_012.webm), a tone otherwise.
+// With ABE_CLIPS=<folder> it serves the real clip of a story or phone video where that folder holds it (files named r268.mp4), a stand-in otherwise.
 // Serves the site, the archive with stand-ins for whatever is not in the clone (pictures, sound, video), and the page with a
 // small window into its state (window.__t) that the live page does not have. The door is switched off: no mark can be left.
 import http from 'node:http';
@@ -20,7 +22,7 @@ const [site, arch, portS] = process.argv.slice(2), port = Number(portS || 8123),
 const recs = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(arch, 'r/index.json'), 'utf8')).recordings.map(r => [r.id, r]));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.js': 'text/javascript', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'audio/webm', '.css': 'text/css', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.md': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 const HOOK = `
-window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaused,vidRec,audioLive,shotLive,playPos,drift,RAW,soundOn,audKey,touched,wake:!!wakeL,clipHidden:clip.hidden,drawing:!!drawing,
+window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaused,vidRec,audioLive,shotLive,playPos,drift,RAW,soundOn,audKey,touched,wake:!!wakeL,clipHidden:clip.hidden,drawing:!!drawing,clipSnd,
   aPaused:audio.paused,aT:audio.currentTime,aEnded:audio.ended,cPaused:clip.paused,cT:clip.currentTime,cMuted:clip.muted,cEnded:clip.ended,cSrc:(clip.dataset.u||'').slice(-24),say:($('#who')||{}).textContent||'',line:($('#line')||{}).textContent||''};return o},audio,clip,
   go:(id,o)=>go(id,o),startPlay:()=>startPlay(),stopPlay:()=>stopPlay(),setRaw:v=>setRaw(v),seek:s=>seek(s),
   /* for sentence.mjs: the sentence rule's own parts, and the ways to put a chosen stretch on the stage */
@@ -31,6 +33,8 @@ window.__t={get s(){const o={playing,playMode,cur,resting,restAt,vidLive,vidPaus
   DR,draw:d=>draw(d),HEARD,get heard(){return heard},shotAfter,CH,recById:()=>recById,hasAudio:(id,sec)=>hasAudio(recById[id],sec),nextUp:()=>nextUp(),SAID_MS,
   /* for list.mjs: what a list somebody chose goes on to out of sight (Amendment 31) */
   heardId:id=>heardId(id),picIds:()=>picIds(),nextFrom:(id,hd,d)=>{const c=cur;cur=id;try{return nextUp(hd,d)}finally{cur=c}},
+  /* for clips.mjs: a clip heard from its own sound (Amendment 33) */
+  clipHears:id=>clipHears(recById[id]),clipWav:(u,sec)=>clipWav(u,sec),
   /* for keep.mjs: the soundless sound's bytes, and the notebook */
   keepWav:()=>keepWav(),lg:s=>lg(s),lgSave:()=>lgSave(),LG,quiet:()=>quiet()};
 `;
@@ -64,7 +68,8 @@ http.createServer(async (req, res) => {
     return send(req, res, real && fs.existsSync(real) ? real : path.join(fx, 'tone.webm')); }
   if ((m = /^\/ia(-slow(\d+))?\/.+\.mp4$/.exec(p))) { if (m[2] && !req.headers.range?.match(/^bytes=[1-9]/)) await wait(+m[2] * 1000); return send(req, res, path.join(fx, 'call.mp4')); }
   if (p.startsWith('/ia')) return nf();
-  if ((m = /^\/(clips|media)\/v\/(r\d{3})\.mp4$/.exec(p))) { const r = recs[m[2]]; return send(req, res, path.join(fx, r && r.audio === false ? 'clipmute.mp4' : 'clip.mp4')); }
+  if ((m = /^\/(clips|media)\/v\/(r\d{3})\.mp4$/.exec(p))) { const r = recs[m[2]], real = process.env.ABE_CLIPS && path.join(process.env.ABE_CLIPS, m[2] + '.mp4'); /* the real clip, where a folder holds it (ABE_CLIPS=<folder>, files named r268.mp4) */
+    return send(req, res, real && fs.existsSync(real) ? real : path.join(fx, r && r.audio === false ? 'clipmute.mp4' : 'clip.mp4')); }
   if (p.startsWith('/media/')) {
     const f = path.join(arch, p.slice(7)), inside = path.relative(arch, f);
     if (!inside.startsWith('..') && !/(^|[\\/])\.git([\\/]|$)/.test(inside) && fs.existsSync(f) && fs.statSync(f).isFile()) return send(req, res, f);
