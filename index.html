@@ -1104,7 +1104,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
    erased, so that a browser other people use after the one who started it does not go on writing. Where it is off, whatever
    of it is still in the storage is taken out when the page opens. Only lines of its own form are read back (LGRX), because
    what is copied out of it is handed to whoever mends the page. Never in the exhibition mode. */
-const LOGN=700,LOGDAYS=7,BUILD='16 Dec 2026, 21:15',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
+const LOGN=700,LOGDAYS=7,BUILD='17 Dec 2026, 00:50',LGRX=/^\d\d:\d\d:\d\d\.\d{3} (dark|seen) /;
 const LG={t:+store.get('abe-logt',0)||0,L:[],dirty:false};LG.on=!EX&&store.get('abe-log',0)===1&&Date.now()-LG.t<LOGDAYS*864e5;
 function lgForget(){LG.on=false;LG.L=[];LG.dirty=false;LG.t=0;try{for(const k of['abe-log','abe-logv','abe-logt'])localStorage.removeItem(k)}catch(e){}}
 if(LG.on){const o=store.get('abe-logv',[]);if(Array.isArray(o))LG.L=o.filter(x=>typeof x=='string'&&x.length<600&&LGRX.test(x)).slice(-LOGN)}else lgForget();
@@ -1918,11 +1918,26 @@ function withSound(){if(!playing||!cur||!RAW||!soundOn)return false;const r=isMi
   return shotLive||!!shotSound(cur)}
 /* Out of sight, and what is on the stage cannot be heard there. Left to itself the work goes on to something that can be heard
    (Amendment 26: the author listens with the screen off, as to a radio). A list somebody chose does the same since 14 December
-   2026 (Amendment 31): it goes on to its next thing that can be heard, nextUp(true), and waits only where it holds none, or where
-   nothing can be heard at all (the sound off, censored: Amendment 20). Three times at most without a sound in between, so that a
+   2026 (Amendment 31): it goes on to its next thing that can be heard, nextUp(true); where it holds none it waited until 17 December
+   2026 and hands over to the wander since (Amendment 34, below); it waits where nothing can be heard at all (the sound off,
+   censored: Amendment 20). Three times at most without a sound in between, so that a
    device without a network does not go round. A device that refuses a sound in the dark, or stops one, is not argued with: that
    waits, as before (rest('dark')). */
-function darkWait(){LG.on&&lg('darkWait (try '+DR.miss+') | '+lgS());if(playing&&!EX&&canHear()&&DR.miss<3&&(drift||nextUp(true))){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}rest('dark')}
+/* A list with nothing to hear hands over (17 December 2026; Amendment 34, the author's word). The Screenshots, the Camera roll and
+   the pictures made in 2026 say nothing at all, so play begun there waited in the dark at the picture chosen. Now such a list
+   gives way to the work left to itself: `drift` is set and advance() asks the wander, which out of sight draws only what can be
+   heard. listMute(): the thing on the stage cannot be heard and its list holds nothing that can; never the minutes of one
+   recording somebody chose (those are as they were), and never where the work cannot be heard at all (canHear() is asked before).
+   The index of the sounds and the recordings are waited for first, so that a list tapped before they arrived is not taken for a
+   silent one; if it turns out to hold something, it goes on in itself. Seen again, the work is where the wander took it. */
+const listMute=()=>!!cur&&!(ctx.kind=='rec'&&isMin(cur))&&!heardId(cur)&&!nextUp(true);
+function darkWait(){LG.on&&lg('darkWait (try '+DR.miss+') | '+lgS());
+  if(playing&&!EX&&canHear()&&DR.miss<3){
+    if(drift||nextUp(true)){DR.miss++;darkN=mutN=0;advance().catch(()=>{});return}
+    if(listMute()){const my=slideTok,id=cur;DR.miss++;darkN=mutN=0;
+      Promise.all([needSound(),needRecs()]).catch(()=>{}).then(()=>{if(my!=slideTok||!playing||cur!=id||!dim()||drift)return;
+        if(listMute()){drift=true;LG.on&&lg('nothing to hear in this list: the work goes on by itself | '+lgS())}return advance()}).catch(()=>{});return}}
+  rest('dark')}
 function rest(why){if(!playing)return;LG.on&&lg('REST '+why+' | '+lgS());const id=cur;stopPlay();resting=why;restAt=id;
   if(why=='long'){restLine={text:tick.text,small:tick.small};sayNow('Two hours with nobody touching anything: the work has stopped here. Press play to go on.')}}
 function back(){touched=Date.now();DR.miss=0;const go=resting=='dark'&&!playing&&cur==restAt&&!drawing;if(resting=='dark')resting='';if(go)return startPlay();

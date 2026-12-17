@@ -7,7 +7,8 @@
 // sound, and a phone starts no video in the dark, so until that day no clip counted as something that can be heard there. Since
 // then a clip that holds sound is heard from that sound (the page decodes it out of the clip it has in memory and plays it with
 // the element that plays the pieces of the calls), and gives it back to the video when the page is seen. A list with nothing
-// to hear still waits where it is and goes on when it is seen (Amendment 20): that is the author's rule, not a fault.
+// to hear waited where it was (Amendment 20, the author's rule of 9 December). Told so, he decided on 17 December that such a
+// list hands over to the work left to itself when the screen goes dark (Amendment 34): the last block here.
 // The rule is stated here a second time in this file's own words (canBeHeard, nextHeard) and held against the page's; then the
 // page is played on stand-in devices, and every part of Browse is entered by its first tile with the screen dark at once.
 // Every clip is a stand-in with a tone in it, unless the server was started with ABE_CLIPS=<folder> and this file too: then the
@@ -227,18 +228,20 @@ wants('left to itself at a story with sound when the screen goes dark: the story
 
 /* ============ every part of Browse, by its first tile, the screen dark at once ============ */
 /* The author: "there might be more such errors hiding on the site". What must hold everywhere: if the list the tile belongs to
-   holds anything that can be heard, play is heard on and never waits; if it holds nothing, play waits at the thing that was
-   chosen and goes on from it when the page is seen. Nothing else is right. */
+   holds anything that can be heard, play is heard on in that list and never waits; if it holds nothing (the Screenshots, the
+   Camera roll, the pictures made in 2026), the work goes on by itself, to things that can be heard, and never waits either
+   (Amendment 34; until 17 December 2026 it waited at the thing chosen). Nothing else is right. */
 const PARTS = [['The document', 'browse/document', '#bbody [data-id]'], ['Calls', 'browse/calls', '#bbody [data-id]'], ['Camera roll', 'browse/camera', '#bbody [data-id]'], ['Phone videos', 'browse/videos', '#bbody [data-id]'],
   ['Instagram, the second highlight', 'browse/instagram', '#bbody [data-list="igB"]'], ['Instagram, day by day', 'browse/instagram', '#bbody [data-list="igt"]'], ['Screenshots', 'browse/screenshots', '#bbody [data-id]'],
   ['Made in 2026', 'browse/made-in-2026', '#bbody [data-id]'], ['Lines', 'browse/lines', '#bbody [data-id]'], ['Day by day', 'browse/days', '#bbody [data-id]'], ['Marks since 2026', 'browse/marks', '#bbody [data-id]'],
   ['a theme', 'themes', '#tlist [data-id]'], ['Find', 'find/happiness', '#views [data-list="fres"]']];
-for (const [part, hash, sel] of PARTS) for (const ms of [30, 1500]) wants(`${part}: its first tile, the screen dark ${ms} ms later: heard on if its list holds anything to hear, waiting there if not | nothing-phone-1`, async ck => {
+for (const [part, hash, sel] of PARTS) for (const ms of [30, 1500]) wants(`${part}: its first tile, the screen dark ${ms} ms later: heard on in its list if that holds anything to hear, handed over to the work left to itself if not | nothing-phone-1`, async ck => {
   const T = await open('nothing-phone-1', { hash });
   try {
     if (part == 'a theme') { await T.page.waitForSelector('#tsubj [data-t]', { timeout: 25000 }); await T.page.locator('#tsubj [data-t]').first().tap(); await sleep(800) }
-    const id = await tap(T, sel); await sleep(ms); await T.page.evaluate(REC); const tD = Date.now(); await T.hide(); await sleep(16000);
-    const s = await T.s(), X = (await rows(T)).filter(x => x[0] >= tD), L = await listOf(T), kind = await T.page.evaluate(() => window.__t.ctx.kind);
+    const id = await tap(T, sel), L = await listOf(T), kind = await T.page.evaluate(() => window.__t.ctx.kind); /* read before the dark: what the wander shows after a hand-over brings its own list */
+    await sleep(ms); await T.page.evaluate(REC); const tD = Date.now(); await T.hide(); await sleep(16000);
+    const s = await T.s(), X = (await rows(T)).filter(x => x[0] >= tD);
     const pg = L ? await T.page.evaluate(L => L.map(x => window.__t.heardId(/^r\d{3}$/.test(x) ? x + '.0000' : x)), L) : [], diff = L ? L.filter((x, i) => /^[mrs]\d/.test(x) && pg[i] != canBeHeard(x)) : [];
     if (L) ck('the page and this file call the same things of its list heard', diff.length == 0, diff.length ? `${diff.length} differ, first ${diff[0]}` : `${L.length} things, ${pg.filter(Boolean).length} can be heard`);
     const any = kind == 'rec' ? canBeHeard(id) : !!L && (pg.some(Boolean) || canBeHeard(id));
@@ -247,11 +250,112 @@ for (const [part, hash, sel] of PARTS) for (const ms of [30, 1500]) wants(`${par
       ck('its list holds something to hear: it never waited', !X.some(x => !x[4] || x[5]), (X.find(x => !x[4] || x[5]) || []).join(' '));
       ck('and it is heard', on.filter(x => x[2]).length / Math.max(1, on.length) > .7 && canBeHeard(s.cur), `${Math.round(100 * on.filter(x => x[2]).length / Math.max(1, on.length))} in 100 of the time after the first seconds; at ${s.cur}`);
       const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused` : '');
+      const inL = x => x == id || L.includes(x) || L.includes(x.slice(0, 4)) || (/^r\d{3}\.\d{4}$/.test(x) && (b => b == id || L.includes(b))(x.slice(0, 5) + pad(+x.slice(5) - 1, 4))); /* a minute of a list is heard to the end of its sentence, which can lie in the minute after it */
+      const far = L && L.some(x => /^r\d{3}\.\d{4}$/.test(x) && +x.slice(5) >= 24); /* the stand-in for a call's full video is 25 minutes long: a minute beyond that, once the video has come, is shown as its last one (Find's first answer stands at minute 96), so there only "not left to itself" is asked */
+      ck('it stayed in its list', !s.drift && (kind == 'rec' || !L || far || order(X).every(inL)), `left to itself ${s.drift}; ${order(X).join(' ')}`);
     } else {
-      ck('its list holds nothing to hear: it waits at the thing that was chosen', !s.playing && s.resting == 'dark' && s.cur == id, st(s));
-      ck('and nothing was heard', !X.some(x => x[2] || x[7]), '');
+      const on = X.filter(x => x[0] > tD + 5500), o = order(X), out = o.filter(x => x != id && !(L || []).includes(x));
+      ck('its list holds nothing to hear: it never waited', !X.some(x => !x[4] || x[5]), (X.find(x => !x[4] || x[5]) || []).join(' '));
+      ck('the work went on by itself, to things that can be heard and are not of that list', s.drift && out.length >= 1 && out.every(canBeHeard) && !isClip(R[s.cur.slice(0, 4)]), `left to itself ${s.drift}; ${o.join(' ')}`);
+      ck('and it is heard', on.filter(x => x[2]).length / Math.max(1, on.length) > .7, `${Math.round(100 * on.filter(x => x[2]).length / Math.max(1, on.length))} in 100 of the time after the first seconds`);
+      const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused` : '');
     }
-    await T.show(); await sleep(2500); const z = await T.s(); ck('seen again, it plays' + (any ? '' : ' from there'), z.playing && !z.resting && (any || z.cur == id || (L && L[(L.indexOf(id) + 1) % L.length] == z.cur)), st(z));
+    await T.show(); await sleep(2500); const z = await T.s(); ck('seen again, it plays' + (any ? '' : ' on where the work took it'), z.playing && !z.resting && (any || z.drift), st(z));
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+
+/* ============ a list with nothing to hear (Amendment 34) ============ */
+for (const prof of ['nothing-phone-1', 'android', 'android-first', 'android-15', 'android-sleepy', 'iphone', 'desktop']) wants(`Screenshots, its first picture, the screen off at once, 40 s: the work goes on by itself and is heard | ${prof}`, async ck => {
+  const T = await open(prof, { hash: 'browse/screenshots' });
+  try {
+    const id = await tap(T, '#bbody [data-id]'); await sleep(150); const L = await listOf(T); await T.page.evaluate(REC); const tD = Date.now(); await T.hide();
+    ck('the list is the screenshots, and none of them can be heard', !!L && L.length > 300 && L.includes(id) && !L.some(canBeHeard), L ? `${L.length} pictures` : 'no list');
+    const t0 = Date.now(); while (Date.now() - t0 < 40000 && !T.asleep) await sleep(400);
+    ck('the device never found the page silent long enough to put it to sleep', T.slept == 0, T.slept ? `asleep ${((Date.now() - tD) / 1000).toFixed(0)} s after the screen went dark` : '');
+    if (T.asleep) { await T.show(); await sleep(400) }
+    const X = (await rows(T)).filter(x => x[0] >= tD), o = order(X), out = o.filter(x => x != id), s = await T.s();
+    ck('it never waited and never stopped', !X.some(x => !x[4] || x[5]), (X.find(x => !x[4] || x[5]) || []).join(' '));
+    ck('it left the screenshots within three seconds, for things that can be heard, none of them a clip', out.length >= 1 && s.drift && out.every(x => canBeHeard(x) && !L.includes(x) && !isClip(R[x.slice(0, 4)])) && (X.find(x => x[1] != id) || [9e15])[0] - tD < 3000, `left to itself ${s.drift}; ${o.join(' ')}; left after ${(((X.find(x => x[1] != id) || [0])[0] - tD) / 1000).toFixed(1)} s`);
+    const on = X.filter(x => x[0] > tD + 5000), frac = on.filter(x => x[2]).length / Math.max(1, on.length);
+    ck('heard nearly all the time, with no silence longer than three seconds', frac > .8 && silence(X, tD + 5000) <= 3, `${Math.round(frac * 100)} in 100 of the time; longest silence ${silence(X, tD + 5000).toFixed(2)} s`);
+    if (/^android-15|^nothing/.test(prof)) { const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused` : '') }
+    await T.show(); await sleep(2500); const z = await T.s(); ck('seen again, it plays on where the work took it', z.playing && !z.resting && z.drift && !L.includes(z.cur), st(z));
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+for (const [part, hash] of [['Camera roll', 'browse/camera'], ['Made in 2026', 'browse/made-in-2026']]) wants(`${part}, a picture in the middle of it, play for four seconds, then the screen off: the work goes on by itself | nothing-phone-1`, async ck => {
+  const T = await open('nothing-phone-1', { hash });
+  try {
+    await T.page.waitForSelector('#bbody [data-id]', { state: 'attached', timeout: 25000 }); await sleep(500); const n = await T.page.locator('#bbody [data-id]').count(), id = await tap(T, '#bbody [data-id]', Math.min(n - 1, 7)); await sleep(4000);
+    const L = await listOf(T); await T.page.evaluate(REC); const tD = Date.now(); await T.hide(); await sleep(14000);
+    const X = (await rows(T)).filter(x => x[0] >= tD), o = order(X), out = o.filter(x => !L.includes(x)), s = await T.s();
+    ck('none of its ' + (L || []).length + ' pictures can be heard', !!L && L.length > 20 && !L.some(canBeHeard), '');
+    ck('it never waited', !X.some(x => !x[4] || x[5]), ''); ck('the work went on by itself to what can be heard', s.drift && out.length >= 1 && out.every(canBeHeard), o.join(' '));
+    ck('and it is heard', X.filter(x => x[0] > tD + 5000 && x[2]).length / Math.max(1, X.filter(x => x[0] > tD + 5000).length) > .7, '');
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('Next on a lock screen after Screenshots has handed over: it moves on from where the work went, heard, and nothing waits | nothing-phone-1', async ck => {
+  const T = await open('nothing-phone-1', { hash: 'browse/screenshots' });
+  try {
+    const id = await tap(T, '#bbody [data-id]'); await sleep(150); const L = await listOf(T); await T.hide(); /* the list is read before the dark: what the wander shows brings its own */
+    ck('handed over and heard', await T.until(s => s.drift && s.playing && !L.includes(s.cur) && !s.aPaused, 12000), st(await T.s())); await sleep(2500);
+    const b = await T.s(); await T.page.evaluate(REC); const tD = Date.now(); await T.page.evaluate(() => window.__ms.nexttrack());
+    ck('within ten seconds something else is heard, not of the screenshots', await T.until(s => s.playing && s.cur != b.cur && !L.includes(s.cur) && !s.aPaused, 10000) && canBeHeard((await T.s()).cur), st(await T.s())); await sleep(1500);
+    const X = (await rows(T)).filter(x => x[0] >= tD); ck('it never waited', !X.some(x => !x[4] || x[5]), order(X).join(' '));
+    const rf = await T.refused(); ck('the phone was never asked for a sound while nothing of the page played', rf.length == 0, rf.length ? `${rf.length} refused` : '');
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('in sight Screenshots is as it was: picture after picture in its order, nothing handed over | android', async ck => {
+  const T = await open('android', { hash: 'browse/screenshots' });
+  try {
+    const id = await tap(T, '#bbody [data-id]'); await T.page.evaluate(REC); const L = await listOf(T), i = L.indexOf(id);
+    ck('the third picture comes in its turn', await T.until(s => s.cur == L[i + 2], 30000), st(await T.s())); const s = await T.s(), o = order(await rows(T));
+    ck('in the list\'s order, and the work is not left to itself', o.join() == L.slice(i, i + 3).join() && !s.drift, `${o.join(' ')}; left to itself ${s.drift}`);
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+for (const [what, opt] of [['the sound switched off', { sound: false }], ['the work censored', { raw: false }]]) wants(`Screenshots with ${what}: in the dark it waits at the picture, as before, and goes on from it when seen | android`, async ck => {
+  const T = await open('android', Object.assign({ hash: 'browse/screenshots' }, opt));
+  try {
+    const id = await tap(T, '#bbody [data-id]'); if (opt.raw === false) await T.play(); await T.until(s => s.playing && s.cur == id, 8000); await sleep(600); await T.hide(); await sleep(7000); const L = await listOf(T);
+    let s = await T.s(); ck('waits in the dark where it is, not handed over', !s.playing && s.resting == 'dark' && s.cur == id && !s.drift, st(s));
+    await T.show(); await sleep(2000); s = await T.s(); ck('goes on from there when it is seen', s.playing && !s.drift && L.slice(L.indexOf(id), L.indexOf(id) + 2).includes(s.cur), st(s));
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('a device that refuses a sound in the dark: Screenshots hands over, the sound is refused, and it waits; seen again, it plays | iphone-strict', async ck => {
+  const T = await open('iphone-strict', { hash: 'browse/screenshots' });
+  try {
+    await tap(T, '#bbody [data-id]'); await sleep(150); await T.page.evaluate(REC); const tD = Date.now(); await T.hide(); await sleep(12000);
+    const s = await T.s(), o = order((await rows(T)).filter(x => x[0] >= tD));
+    ck('it waits', !s.playing && s.resting == 'dark', st(s)); ck('after at most a few steps, not a walk through the work', o.length <= 5, o.join(' '));
+    await T.show(); ck('seen again, it plays', await T.until(x => x.playing && !x.resting, 6000), st(await T.s()));
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('a soundless recording somebody chose (its minutes are not a list): it still waits in the dark, and goes on in itself when seen | android', async ck => {
+  const mute = Object.values(R).find(r => r.kind != 'story' && !(r.aud || []).length && !veiled[r.id]); /* r258 on that day: a voice memo listed without its sound */
+  const T = await open('android', { hash: mute.id + '.0000' });
+  try {
+    await T.play(); await T.until(s => s.playing, 8000); await sleep(1500); await T.page.evaluate(() => { window.__t.go(window.__t.s.cur, { keep: 1, play: 1 }) }); await sleep(1500); const kind = await T.page.evaluate(() => window.__t.ctx.kind), b = await T.s(); await T.hide(); await sleep(7000);
+    let s = await T.s(); ck('the minutes of one recording (' + mute.id + ', ' + mute.kind + '), chosen', kind == 'rec' && !b.drift && b.playing, `list kind ${kind}, left to itself ${b.drift}`);
+    ck('waits in the dark, not handed over', !s.playing && s.resting == 'dark' && !s.drift && s.cur.slice(0, 4) == mute.id, st(s));
+    await T.show(); await sleep(2000); s = await T.s(); ck('goes on in the recording when it is seen', s.playing && s.cur.slice(0, 4) == mute.id, st(s));
+    ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
+  } finally { await T.close() }
+});
+wants('the document\'s first heading tapped while the index of the sounds has not arrived, the screen off at once: it is not taken for a silent list | nothing-phone-1', async ck => {
+  let held = [], open_ = false; const T = await open('nothing-phone-1', { hash: 'browse/document', routes: async ctx => { await ctx.route(/\/i\/sound\.json/, r => { if (open_) r.continue(); else held.push(r) }) } });
+  try {
+    const id = await tap(T, '#bbody [data-id]'); await sleep(150); await T.page.evaluate(REC); const tD = Date.now(); await T.hide(); await sleep(2500);
+    const mid = await T.s(); open_ = true; for (const r of held) r.continue().catch(() => {}); await sleep(14000);
+    const X = (await rows(T)).filter(x => x[0] >= tD), o = order(X), s = await T.s(), L = await listOf(T);
+    ck('while the index was on its way nothing was decided', held.length >= 1 && !mid.drift, `${held.length} request held; left to itself ${mid.drift}; ${st(mid)}`);
+    ck('once it came, the list went on in itself to what can be heard', !s.drift && s.playing && !s.resting && L.some(canBeHeard) && o.every(x => L.includes(x)) && canBeHeard(s.cur), `left to itself ${s.drift}; ${o.join(' ')}`);
+    ck('and it is heard', X.filter(x => x[0] > tD + 8000 && x[2]).length / Math.max(1, X.filter(x => x[0] > tD + 8000).length) > .6, '');
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });

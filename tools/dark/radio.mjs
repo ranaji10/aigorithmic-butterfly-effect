@@ -256,13 +256,15 @@ wants('a picture somebody chose, silent, in the dark: its list goes on to the ne
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
-wants('a picture somebody chose, silent, in a list with nothing to hear: it still waits in the dark | android', async ck => {
+/* until 17 December 2026 it waited there; by the author's word such a list hands over to the work left to itself (Amendment 34) */
+wants('a picture somebody chose, silent, in a list with nothing to hear: in the dark the work goes on by itself | android', async ck => {
   const T = await open('android', { hash: 's002' });
   try {
     await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay());
-    await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide(); await sleep(5000);
-    let s = await T.s(); ck('waits in the dark where it is', !s.playing && s.resting == 'dark' && s.cur == 'm06003', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
-    await T.show(); await sleep(2000); s = await T.s(); ck('goes on from there when it is seen', s.playing && /^m0600[34]$/.test(s.cur), `playing ${s.playing} cur ${s.cur}`);
+    await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide();
+    ck('it leaves the list for something that sounds', await T.until(s => s.playing && s.drift && !/^m0600[345]$/.test(s.cur) && (!s.aPaused || !s.cPaused), 12000), JSON.stringify(await T.s()).slice(0, 200)); await sleep(4000);
+    let s = await T.s(); ck('it never waited', s.playing && !s.resting, `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
+    await T.show(); await sleep(2000); s = await T.s(); ck('seen again, it plays on where the work took it', s.playing && !/^m0600[345]$/.test(s.cur), `playing ${s.playing} cur ${s.cur}`);
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });

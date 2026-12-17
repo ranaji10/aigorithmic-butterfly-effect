@@ -4,8 +4,9 @@
 // off. Play stopped at the first picture that has no moment of sound (m00010 under "CyberBullying", m00254 under "#BlankWall"),
 // and under "#HappinessIS" thirteen silent pictures come before the first one that says anything. Until that day a thing somebody
 // chose waited in the dark at whatever is silent (Amendments 20 and 26). Now, out of sight, a list goes on to its next thing that
-// can be heard; in sight it shows every thing as before; and where nothing can be heard (the sound off, censored, a list of
-// photographs) it waits as before. Since 16 December 2026 a phone video or story that holds sound is one of the things that can
+// can be heard; in sight it shows every thing as before; and where nothing can be heard (the sound off, censored) it waits as
+// before. A list of photographs, which holds nothing to hear, waited too until 17 December 2026 and hands over to the work left
+// to itself since (Amendment 34). Since 16 December 2026 a phone video or story that holds sound is one of the things that can
 // be heard there (Amendment 33; its own rehearsal is clips.mjs).
 // The rule is stated here a second time in this file's own words (canBeHeard, nextHeard) and held against the page's; then the
 // page is played on stand-in devices. Every piece of sound is a tone: what is checked is which things sound, never what is heard.
@@ -126,13 +127,15 @@ for (const [what, opt] of [['the sound switched off', { sound: false }], ['the w
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
-wants('a list that holds nothing with sound (three photographs): in the dark it waits where it is, as before | android', async ck => {
+/* until 17 December 2026 such a list waited at the thing chosen; by the author's word it hands over to the work left to itself (Amendment 34; clips.mjs has every part of Browse) */
+wants('a list that holds nothing with sound (three photographs): in the dark it hands over to the work left to itself | android', async ck => {
   const T = await open('android', { hash: 's002' });
   try {
     await T.play(); await sleep(300); await T.page.evaluate(() => window.__t.stopPlay());
-    await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide(); await sleep(5000);
-    let s = await T.s(); ck('waits in the dark where it is', !s.playing && s.resting == 'dark' && s.cur == 'm06003', `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
-    await T.show(); await sleep(2000); s = await T.s(); ck('goes on from there when it is seen', s.playing && /^m0600[34]$/.test(s.cur), `playing ${s.playing} cur ${s.cur}`);
+    await T.page.evaluate(() => { window.__t.ctx = { kind: 'list', list: ['m06003', 'm06004', 'm06005'] }; return window.__t.go('m06003', { keep: 1, play: 1 }) }); await sleep(1500); await T.hide();
+    ck('it leaves the list for something that sounds', await T.until(s => s.playing && s.drift && !/^m0600[345]$/.test(s.cur) && (!s.aPaused || !s.cPaused), 12000), JSON.stringify(await T.s()).slice(0, 200)); await sleep(4000);
+    let s = await T.s(); ck('it never waited', s.playing && !s.resting, `playing ${s.playing} rest '${s.resting}' cur ${s.cur}`);
+    await T.show(); await sleep(2000); s = await T.s(); ck('seen again, it plays on where the work took it', s.playing && !/^m0600[345]$/.test(s.cur), `playing ${s.playing} cur ${s.cur}`);
     ck('no error on the page', T.errors.length == 0, T.errors.join(' | '));
   } finally { await T.close() }
 });
