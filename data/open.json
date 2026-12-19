@@ -177,6 +177,18 @@
    "answers": 0
   },
   {
+   "id": "w000042",
+   "text": "The caption keeps trying to catch a voice in motion, but its false starts and sudden alarms make listening feel like following a signal through weather.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
+   "id": "w000043",
+   "text": "I folded the sentence where the screen ended. On the other side of the crease it was still saying “this long”.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -347,18 +359,6 @@
   {
    "id": "s036",
    "text": "It's like all of this document is about everything and nothing at the same time.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s037",
-   "text": "Like use the word exactly together.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s038",
-   "text": "Because a lot of this is data and code, right?",
    "by": "caption machine",
    "answers": 0
   }
