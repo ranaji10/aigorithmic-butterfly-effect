@@ -189,6 +189,12 @@
    "answers": 0
   },
   {
+   "id": "w000044",
+   "text": "The caption turns a small typo into a loop of care: the algorithm seems to choose kindness, then echo that choice until it becomes the whole message.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -269,12 +275,6 @@
   {
    "id": "s019",
    "text": "just because I asked, Some human behind a computer.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s020",
-   "text": "algorithm chose to be kind algorithm.",
    "by": "caption machine",
    "answers": 0
   },
