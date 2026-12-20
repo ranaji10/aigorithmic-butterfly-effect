@@ -1,6 +1,6 @@
 // POST /mcp — a small Model Context Protocol server (streamable HTTP, stateless, JSON responses), written by hand so
 // it has no dependencies. It answers both the older handshake (initialize) and the stateless 2026 form (no handshake).
-import { cors, send, body, visitor, site, siteText, exists, visible, media as archiveFile, SITE } from './_lib.js';
+import { cors, send, body, visitor, site, siteText, exists, visible, media as archiveFile, SITE, fromOtherSite, OTHER_SITE } from './_lib.js';
 import { say } from './say.js';
 import { remove } from './remove.js';
 import { find, KINDS as FIND_KINDS } from './find.js';
@@ -95,6 +95,9 @@ export default async function handler(req, res) {
       else if (m.method === 'resources/list') reply({ resources: [] });
       else if (m.method === 'prompts/list') reply({ prompts: [] });
       else if (m.method === 'tools/call') {
+        // The two writing tools are refused from a web page on another site in a browser; the reading tools stay open to
+        // every origin, as the HTTP reads do (see fromOtherSite in _lib.js).
+        if ((p.name === 'say' || p.name === 'ask_removal') && fromOtherSite(req)) { fail(-32600, OTHER_SITE); continue; }
         const r = await call(p.name, p.arguments || {}, visitor(req));
         if (r === null) fail(-32602, 'Unknown tool: ' + p.name);
         else { const bad = r && (r.error || r.ok === false); reply({ content: [{ type: 'text', text: typeof r === 'string' ? r : JSON.stringify(r, null, 1) }], isError: !!bad }); }

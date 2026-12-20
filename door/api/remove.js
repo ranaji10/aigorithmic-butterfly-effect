@@ -7,7 +7,7 @@
 //   - a thing a steward has restored before is not hidden again without a steward;
 //   - one request hides at most MINUTES minutes of one recording, the one asked for among them.
 // No reason has to be argued.
-import { cors, send, body, visitor, tooFast, clean, exists, shelve, stuck, newId, storageReady, site, WHY, SITE } from './_lib.js';
+import { cors, send, body, visitor, tooFast, clean, exists, shelve, stuck, newId, storageReady, site, WHY, SITE, fromOtherSite, OTHER_SITE } from './_lib.js';
 
 export const MINUTES = 30; // MINUTES_PER_FLAG in tools/wingbeat.py: change them together
 const pad4 = (n) => String(n).padStart(4, '0');
@@ -51,6 +51,7 @@ export async function remove(raw, v) {
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST {"id":"...","why":"..."}. See ' + SITE + 'llms.txt'] });
+  if (fromOtherSite(req)) return send(res, 403, { ok: false, problems: [OTHER_SITE] });
   try { const raw = await body(req, res); if (raw === null) return;
     const [code, out] = await remove(raw, visitor(req)); send(res, code, out); }
   catch (e) { send(res, 500, { ok: false, problems: [stuck(e)] }); }

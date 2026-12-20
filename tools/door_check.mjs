@@ -90,6 +90,23 @@ try {
   const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(path.join(dir, e.name)) : [path.join(dir, e.name)]));
   const waiting = files(store).filter((f) => f.endsWith('.json')).map((f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } }).filter((x) => x && x.kind === 'remove');
   ok('the two requests wait at the door, and a list that named nothing was not kept', waiting.length === 2 && waiting.every((x) => !('seen' in x)), JSON.stringify(waiting).slice(0, 300));
+  // a write that carries the Origin of another site is a web page acting in somebody's browser without them: refused.
+  // A caller without an Origin (every program and agent) and the work's own page are not; reads stay open to all.
+  const elsewhere = { 'content-type': 'application/json', origin: 'https://not-the-work.example' };
+  const [so1] = await j('/api/say', { method: 'POST', headers: elsewhere, body: JSON.stringify({ hears: 's001', text: 'from another site', by: 'ai' }) });
+  ok('POST /api/say is refused from a web page on another site', so1 === 403, String(so1));
+  const [so2] = await j('/api/remove', { method: 'POST', headers: elsewhere, body: JSON.stringify({ id: rid + '.0001', why: 'other' }) });
+  ok('POST /api/remove is refused from a web page on another site', so2 === 403, String(so2));
+  const [so3] = await j('/api/claim', { method: 'POST', headers: elsewhere, body: JSON.stringify({ person: 'p-nobody', token: 'x' }) });
+  ok('POST /api/claim is refused from a web page on another site', so3 === 403, String(so3));
+  const [, mo1] = await j('/mcp', { method: 'POST', headers: elsewhere, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'say', arguments: { hears: 's001', text: 'x', by: 'ai' } } }) });
+  ok('the MCP say tool is refused from a web page on another site', !!(mo1 && mo1.error && mo1.error.code === -32600), JSON.stringify(mo1).slice(0, 160));
+  const [, mo2] = await j('/mcp', { method: 'POST', headers: elsewhere, body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'read_invitation', arguments: {} } }) });
+  ok('an MCP read tool stays open to every origin', !!(mo2 && mo2.result && !mo2.error), JSON.stringify(mo2).slice(0, 120));
+  const [so4] = await j('/api/inbox', { headers: { origin: 'https://not-the-work.example' } });
+  ok('GET /api/inbox stays open to every origin', so4 === 200, String(so4));
+  const [so5] = await j('/api/say', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ranaji10.github.io' }, body: JSON.stringify({ hears: 's001', text: "the work's own page", by: 'ai' }) });
+  ok("POST /api/say is not blocked from the work's own page", so5 !== 403, String(so5));
 } catch (e) { ok('the rehearsal runs', false, String(e).slice(0, 300)); }
 child.kill(); fs.rmSync(store, { recursive: true, force: true });
 console.log(bad ? bad + ' check(s) failed.' : 'The door works with the installed storage library.');

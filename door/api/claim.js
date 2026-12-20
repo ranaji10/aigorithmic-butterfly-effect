@@ -3,11 +3,12 @@
 //   or: {"person":"p-name","lock":"<sha-256 hex of a key the browser keeps>","display":"...","proof":"v1.<sealed>"}  (no link needed; a steward confirms)
 // "proof" is the answer to "write something that only Rana and <name> will know". The site seals it in the browser with the
 // stewards' public key (data/config.json, steward_seal), so the door and everything after it carry only the sealed text.
-import { cors, send, body, visitor, tooFast, clean, claimed, textProblems, putItem, DoorFull, FULL, stuck, newId, storageReady, site, SITE } from './_lib.js';
+import { cors, send, body, visitor, tooFast, clean, claimed, textProblems, putItem, DoorFull, FULL, stuck, newId, storageReady, site, SITE, fromOtherSite, OTHER_SITE } from './_lib.js';
 
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST {"person":"...","token":"..."}'] });
+  if (fromOtherSite(req)) return send(res, 403, { ok: false, problems: [OTHER_SITE] });
   try {
     const raw = await body(req, res); if (raw === null) return;
     const v = visitor(req);

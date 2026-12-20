@@ -18,6 +18,23 @@ export function cors(req, res) {
   if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return true; }
   return false;
 }
+// A browser attaches an Origin header to a cross-origin request (and to any write it makes); a program, an agent or an
+// MCP client over HTTP attaches none. So a *writing* call that carries an Origin which is not the work's own page is a
+// web page on another site, acting inside somebody's browser without them: it could quietly leave marks or ask for
+// removals from the visitor's own network, past the per-visitor limits, with as many unwitting visitors as it has. The
+// open invitation is for callers that act for themselves, so a write is refused in that one case only. No Origin (every
+// program, agent and MCP server) is welcome, and so are the work's own page and a local rehearsal. Reads (look, listen,
+// search, the inbox) stay open to every origin. The Access-Control-Allow-Origin header stays '*' for reads; this is a
+// separate, server-side check, because the browser sends Origin whatever that header says.
+export function fromOtherSite(req) {
+  const o = (req.headers && req.headers.origin) || '';
+  if (!o) return false;                         // a program, an agent, an MCP server: no Origin, always welcome
+  let host, origin;
+  try { const u = new URL(o); host = u.hostname.replace(/^\[|\]$/g, ''); origin = u.origin; } catch { return true; }
+  if (host === 'localhost' || host === '127.0.0.1' || host === '::1') return false; // dev.mjs / a rehearsal on this machine
+  try { return origin !== new URL(SITE).origin; } catch { return true; } // only the work's own page may drive a browser
+}
+export const OTHER_SITE = 'This writes to a public artwork, so it is refused when it comes from a web page on another site in a browser, which would be acting for a person without them. Call it from a program, an agent or the MCP endpoint (which send no browser Origin), or from the work\'s own page. See ' + SITE + 'llms.txt';
 export function send(res, code, obj, extra) {
   res.statusCode = code;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');

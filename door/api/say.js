@@ -1,6 +1,6 @@
 // POST /api/say  — leave a mark. Body: {"hears":"s013","text":"...","by":"human|ai|both|unsure","name":"...","model":"...",
 //                  "theme":"t-snow or a new title","mark":"x,y x,y;...","form":"glitch:42","person":"p-...","token":"...","here":true}
-import { cors, send, body, visitor, tooFast, clean, normalise, problems, claimed, shelve, stuck, newId, storageReady, site, SITE } from './_lib.js';
+import { cors, send, body, visitor, tooFast, clean, normalise, problems, claimed, shelve, stuck, newId, storageReady, site, SITE, fromOtherSite, OTHER_SITE } from './_lib.js';
 
 export async function say(raw, v) {
   const cfg = await site('data/config.json', 60000);
@@ -28,6 +28,7 @@ export async function say(raw, v) {
 export default async function handler(req, res) {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, problems: ['POST a JSON object. See ' + SITE + 'llms.txt'] });
+  if (fromOtherSite(req)) return send(res, 403, { ok: false, problems: [OTHER_SITE] });
   try { const raw = await body(req, res); if (raw === null) return;
     const [code, out] = await say(raw, visitor(req)); send(res, code, out); }
   catch (e) { send(res, 500, { ok: false, problems: [stuck(e)] }); }
