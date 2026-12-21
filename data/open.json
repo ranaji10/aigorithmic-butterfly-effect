@@ -201,6 +201,12 @@
    "answers": 0
   },
   {
+   "id": "w000047",
+   "text": "The cool blue band and soft yellow glow pull in opposite directions, giving this obscured frame a quiet tension between distance and warmth.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s032",
    "text": "This is the Oh, this is, you know, you're going from data points to data points in your head and neurons are firing.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s034",
-   "text": "That's a question that I'm, but it's a question for me.",
    "by": "caption machine",
    "answers": 0
   }
