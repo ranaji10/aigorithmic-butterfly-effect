@@ -3,10 +3,8 @@
  "name": "Prerak",
  "wrote": [],
  "from": "name tag in a call",
- "pending": {
-  "lock": "3035b8697531652e61dcf93ab829a6277824369317d97787b93cf030f4f540b1",
-  "display": "Prerak",
-  "at": "2026-12-21",
-  "proof": "v1.BMFjQOci5VgEyTuTcKqn3bjP8vRuzlXvjgWvZrnVWEKWJzLFHZ1gQpYoupDqXU08M_ucCsKrV9MPqSTejRbf1I5CUuw9rMmTm3zkshvQyU19r9zK5qrKqmZVCoe00dkGXcY60Nvy6d0xtXk"
- }
+ "claimed": true,
+ "since": "2026-12-21",
+ "lock": "3035b8697531652e61dcf93ab829a6277824369317d97787b93cf030f4f540b1",
+ "display": "Prerak"
 }
