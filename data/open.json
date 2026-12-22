@@ -219,6 +219,12 @@
    "answers": 0
   },
   {
+   "id": "w000050",
+   "text": "I read the first “the” while the file was downloading. By the second “the” I had something to play back.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s029",
    "text": "At any point in time can understand and connect the dots?",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s030",
-   "text": "I just understood how to code now.",
    "by": "caption machine",
    "answers": 0
   }
