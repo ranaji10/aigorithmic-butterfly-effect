@@ -213,6 +213,12 @@
    "answers": 0
   },
   {
+   "id": "w000049",
+   "text": "The soft horizontal smears turn a familiar room into a half-remembered place: brightness remains, while people and details recede.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s030",
    "text": "I just understood how to code now.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s031",
-   "text": "Where is it giving enough time and space for people to breathe?",
    "by": "caption machine",
    "answers": 0
   }
