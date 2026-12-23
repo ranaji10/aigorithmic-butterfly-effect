@@ -19,12 +19,18 @@ model is asked which language a piece is in, and a piece that may be Czech is wr
     {"id", "model", "mode": "cs", "pieces": [{"s", "e", "said", "p": {language: share}, "segs": [[start s, end s, text,
      avg_logprob, no_speech_prob, compression_ratio], ...]}, ...]}
 
+mode tag (sherpa-onnx, the sound tagger zipformer-small-audio-tagging, in the folder --model): every window of the first
+plan in pieces of ten seconds, each with the kinds of sound a tagger hears in it (speech, music, singing ...). It is how
+the stretches in which a published song plays are found: those keep their first hearing, because a better model would
+write the song's words down (relisten/keep_first.json of the archive, which a steward writes after reading).
+    {"id", "model", "mode": "tag", "clips": [[start s, end s, {kind: share}], ...]}
+
 A recording is written when it is finished and not before; a machine that runs out of time leaves the rest to another run.
 """
 import argparse, json, os, subprocess, sys, time, urllib.request
 
 ap = argparse.ArgumentParser()
-ap.add_argument('--mode', required=True, choices=['en', 'cs']); ap.add_argument('--plan', required=True); ap.add_argument('--out', required=True)
+ap.add_argument('--mode', required=True, choices=['en', 'cs', 'tag']); ap.add_argument('--plan', required=True); ap.add_argument('--out', required=True)
 ap.add_argument('--shard', default='0/1'); ap.add_argument('--only', default=''); ap.add_argument('--skip', default='')
 ap.add_argument('--model', default=''); ap.add_argument('--threads', type=int, default=4); ap.add_argument('--budget', type=float, default=17500)
 ap.add_argument('--audio', default='https://raw.githubusercontent.com/ranaji10/aigorithmic-butterfly-effect-archive/audio/')
@@ -130,6 +136,26 @@ if A.mode == 'en':
             wins.append([a, b, ws]); nw += len(ws)
         keep({'id': rid, 'model': NAME, 'mode': 'en', 'windows': wins, 'done': True}, os.path.join(A.out, rid + '.json'))
         print('done', rid, len(wins), 'windows,', nw, 'words,', round(time.time() - t), 's', flush=True)
+
+elif A.mode == 'tag':
+    import sherpa_onnx
+    d = A.model.rstrip('/') + '/'
+    T = sherpa_onnx.AudioTagging(sherpa_onnx.AudioTaggingConfig(
+        model=sherpa_onnx.AudioTaggingModelConfig(zipformer=sherpa_onnx.OfflineZipformerAudioTaggingModelConfig(model=d + 'model.int8.onnx'), num_threads=A.threads),
+        labels=d + 'class_labels_indices.csv', top_k=8))
+    for rid in mine:
+        if time.time() - T0 > A.budget: print('out of time before', rid, flush=True); break
+        t = time.time(); clips = []
+        for a, b in plan[rid]:
+            x = cut(rid, a, b); step = 10 * SR
+            for c0 in range(0, len(x), step):
+                y = x[c0:c0 + step]
+                if len(y) < 2 * SR: continue
+                s = T.create_stream(); s.accept_waveform(SR, loud(y))
+                ev = {e.name: round(float(e.prob), 2) for e in T.compute(s) if e.prob >= 0.05}
+                clips.append([round(a + c0 / SR, 1), round(a + (c0 + len(y)) / SR, 1), ev])
+        keep({'id': rid, 'model': 'zipformer-small-audio-tagging-2024-04-15 (sherpa-onnx, int8)', 'mode': 'tag', 'clips': clips, 'done': True}, os.path.join(A.out, rid + '.json'))
+        print('done', rid, len(clips), 'pieces,', round(time.time() - t), 's', flush=True)
 
 else:
     from faster_whisper import WhisperModel
