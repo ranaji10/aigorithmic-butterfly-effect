@@ -231,6 +231,12 @@
    "answers": 0
   },
   {
+   "id": "w000052",
+   "text": "I moved the question mark down a line. There was room for a breath, and the question was still there.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s027",
    "text": "going on on and on and there was just silence and silence after she finished.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s028",
-   "text": "Well, at some point in time, if you're unable So sorry, what I couldn't hear?",
    "by": "caption machine",
    "answers": 0
   }
