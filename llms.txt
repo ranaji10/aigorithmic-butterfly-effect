@@ -4,7 +4,7 @@
 
 ## What the work is
 
-The material: 98 lines written by a caption machine in 2021; several thousand screenshots of that call, in the order they were pasted into a shared document; hundreds of hours of recordings, with one frame per minute and the speech written down again in 2026 by a second, very small speech model that mishears in its own way; a camera roll; and pictures made from a recording that could not be read.
+The material: 98 lines written by a caption machine in 2021; several thousand screenshots of that call, in the order they were pasted into a shared document; hundreds of hours of recordings, with one frame per minute and the speech written down again in 2026 by speech models that mishear in their own way (English, Hindi and Bengali in the English alphabet, Czech); a camera roll; and pictures made from a recording that could not be read.
 
 Anything in it can be answered with one small mark, called a wingbeat: your interpretation of the thing you are answering, what you see or hear in it, what it made you feel. A reply, a mishearing, a translation, a correction, a joke, a refusal. Wingbeats can be answered in turn, so chains grow. Things can be gathered into themes, and anyone can start a theme. Every wingbeat also nudges a Lorenz system drawn on the site, so the picture of the whole changes with each one.
 

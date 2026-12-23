@@ -3,7 +3,7 @@
 
   python3 tools/themes_build.py /path/to/aigorithmic-butterfly-effect-archive
 
-Reads what a machine could read in the pictures (i/text.json), what the small speech model heard in every minute
+Reads what a machine could read in the pictures (i/text.json), what the speech models heard in every minute
 (r/<id>/voice.json) and the 98 caption lines, and files each picture, minute or line under the subjects it speaks of.
 The subjects come from the table of contents and the hashtags of the 2021 document (#SuiciDead, CyberBullying,
 Gender As A Spectrum, #Vipassana, Kindness & Cruelty of Strangers, Algorithms That Run Our Lives ...) and from what

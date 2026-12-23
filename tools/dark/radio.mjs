@@ -154,10 +154,11 @@ for (const prof of ['desktop', 'android', 'android-sleepy', 'iphone-sleepy', 'an
   });
 }
 /* a picture whose words were all said under the one before it: found in the archive, the first three with a neighbour after them */
+const nextSays = (prev, e) => { const [rid, from, until] = refStretch(e); return !refAfter(prev, rid, from, until, segs(rid)).said };
 const SAID = (() => { const doc = IMGS.filter(n => n <= DOCN), out = []; let prev = null, pn = 0;
   for (let i = 0; i < doc.length && out.length < 3; i++) { const n = doc[i], e = snd.at[n]; if (!e || !hasAud(R[e[0]], Math.max(0, e[1] - .6))) { prev = null; continue }
     const [rid, from, until] = refStretch(e), w = refAfter(prev, rid, from, until, segs(rid));
-    if (w.said) { if (pn == doc[i - 1] && snd.at[doc[i + 1]] && doc[i + 1] == n + 1 && !out.some(o => Math.abs(o.n - n) < 40) && e.length < 5 && snd.at[pn].length < 5 && snd.at[doc[i + 1]].length < 5 /* three pictures placed by their words: one placed by its clock (a fifth value, since 14 December 2026) can stand a few seconds before its neighbour in the document, and the scenario begins play at the picture before */) out.push({ before: pn, n, next: doc[i + 1], prev: { ...prev } }); continue }
+    if (w.said) { if (pn == doc[i - 1] && snd.at[doc[i + 1]] && doc[i + 1] == n + 1 && !out.some(o => Math.abs(o.n - n) < 40) && e.length < 5 && snd.at[pn].length < 5 && snd.at[doc[i + 1]].length < 5 /* three pictures placed by their words: one placed by its clock (a fifth value, since 14 December 2026) can stand a few seconds before its neighbour in the document, and the scenario begins play at the picture before */ && nextSays(prev, snd.at[doc[i + 1]]) /* and the picture after it has something left to say: the scenario waits for its sound (since the hearing of 23 December 2026 the second case found, m00174, was followed by another picture with nothing left to say) */) out.push({ before: pn, n, next: doc[i + 1], prev: { ...prev } }); continue }
     prev = { rid, a: w.follows ? prev.a : from, b: until }; pn = n }
   return out })();
 for (const [k, c] of SAID.entries()) for (const dark of k == 0 ? [false, true] : [false]) {

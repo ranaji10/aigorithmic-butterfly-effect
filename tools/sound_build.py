@@ -5,7 +5,7 @@ sound of that moment under the picture instead of having a machine read the capt
     python3 tools/sound_build.py <folder of the archive repository>      writes <archive>/i/sound.json
 
 Standard library only. It compares two machines' hearings of the same speech: the captions the 2021 caption machine
-wrote (read off the screenshots, i/text.json) and what the small speech model made of the recordings in 2026
+wrote (read off the screenshots, i/text.json) and what the speech models made of the recordings in 2026
 (r/<id>/voice.json). Both mishear, differently, but a run of a few shared words in the same order is rare enough to
 find the place. A match is kept only if enough of the caption is found there, and if it agrees with its neighbours
 in the document (screenshots were pasted more or less in the order they were taken) or is very strong by itself.
@@ -216,7 +216,7 @@ def main(arch, check=False):
                 lines[s['id']] = e
     out = {
         'note': ('Where in the recordings each screenshot of the call was taken, found by comparing two hearings of the same speech: the captions '
-                 'of 2021 (i/text.json) and the small speech model of 2026 (r/<id>/voice.json). n: [recording, start s, end s, [[word, s], ...]]: '
+                 'of 2021 (i/text.json) and the speech models of 2026 (r/<id>/voice.json). n: [recording, start s, end s, [[word, s], ...]]: '
                  'the stretch in which the words on the picture are spoken, and at which second the caption has reached which of its words '
                  '(words as split at spaces). "lines": the same for the lines of 2021. Made by tools/sound_build.py in the main repository. '
                  'A picture that is not listed was not found, or was not found surely enough; nothing is played for it. A fifth value says that '

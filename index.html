@@ -983,7 +983,7 @@ body.mini .ov,body.exhibit .ov{display:none}
         <div><div class="num" id="a5">…</div><div class="meta" id="a5m">first names of people in the calls</div></div>
         <div><div class="num" id="a6">…</div><div class="meta">themes the talk keeps coming back to</div></div>
         <div><div class="num" id="a7">…</div><div class="meta" id="a7m">Instagram stories</div></div>
-        <div><div class="num" id="a8">3</div><div class="meta">languages heard: English, Hindi, Bengali</div></div>
+        <div><div class="num" id="a8">4</div><div class="meta">languages heard: English, Hindi, Bengali, Czech</div></div>
       </div>
       <p class="note" style="max-width:760px;margin-top:12px">These count what is public. Nothing a visitor does changes them.</p>
       <section class="afig" id="dfly">
@@ -1226,8 +1226,8 @@ async function docBox(mid,tok){const box=$('#docbox'),n=mid?+mid.slice(1):0;if(!
   $('#dtext').textContent=prose?c.t:'';$('#dtext').hidden=!prose;$('#dtext').classList.toggle('open',dtextOpen);dmoreSync();
   $('#dcom').hidden=!c.com.length;$('#dcom').open=dcomOpen;$('#dcom summary').textContent=c.com.length+(c.com.length==1?' comment':' comments')+' from 2021';
   $('#dcomb').innerHTML=c.com.map(t=>'<li>'+esc(t)+'</li>').join('');box.hidden=false}
-/* where the second hearing heard Hindi or Bengali, written in the English alphabet: a screen reader is told so */
-const segLang=(v,t)=>{for(const g of(v&&v.lang)||[])if(t>=g[0]-.05&&t<g[1])return g[2]=='hi'?'hi-Latn':g[2]=='bn'?'bn-Latn':'';return''};
+/* where Hindi or Bengali was heard, written in the English alphabet, and where Czech was heard, written as Czech: a screen reader is told so */
+const segLang=(v,t)=>{for(const g of(v&&v.lang)||[])if(t>=g[0]-.05&&t<g[1])return g[2]=='hi'?'hi-Latn':g[2]=='bn'?'bn-Latn':g[2]=='cs'?'cs':'';return''};
 async function voice(rid){
   if(!voiceCache[rid]){
     const v=await jq(MEDIA+'r/'+rid+'/voice.json',{segs:[],chat:[],heard_hours:[]});
@@ -2129,7 +2129,7 @@ async function syncRec(id,tok){
   $('#voice').innerHTML=rows.map(s=>{const lg=s[1]?'':segLang(v,s[0]);return'<button type="button" data-s="'+esc(s[0])+'"'+(lg?' lang="'+lg+'"':'')+' class="'+(Math.floor(s[0]/60)==min?'now':'')+(s[1]?' chat':'')+'"><span class="meta" lang="en">'+clock(s[0],r.sec>=3600)+'</span>'+(s[1]?'<b>'+esc(s[1])+' wrote:</b> ':'')+esc(s[2])+'</button>'}).join('')||'<span class="meta">'+((v.heard_hours||[]).includes(Math.floor(min/60))?'Nothing was said around this minute.':'Not listened to yet.')+'</span>';
   const n=$('#voice .now');if(n)$('#voice').scrollTop=n.offsetTop-$('#voice').offsetTop-60;
   const snd=(r.aud||[]).includes(Math.floor(min/60));
-  $('#recnote').textContent=r.kind=='call'?'Words by a small speech model, 2026. It mishears.':'';
+  $('#recnote').textContent=r.kind=='call'?'Words by a speech model, 2026. It mishears.':'';
   if((r.kind=='call'||!r.clip)&&r.video&&RAW)iaUrl(r).then(u=>{if(tok==showing&&u==='')$('#recnote').textContent+=' One frame a minute: the full video of this recording is not at the Internet Archive.'})}
 $('#voice').onclick=async e=>{const d=e.target.closest('[data-s]');if(!d)return;await seek(+d.dataset.s);if(!playing&&RAW&&!drawing)startPlay()};
 
@@ -2765,11 +2765,11 @@ function tBuild(t,q){const out=[];let g=null;
   const dayOf=g=>{const d=g.k=='i'&&g.n>DOCN&&imgIdx&&imgIdx[g.n]?imgIdx[g.n][4]||'':'';return/^\d{4}-\d\d-\d\d$/.test(d)?Date.parse(d+'T11:00:00Z'):0};
   for(const g of out){g.ms=idMs(g.ids[0]);if(!g.ms){g.ms=dayOf(g);g.nt=!!g.ms}let best='';for(const i of g.ids){const s=q[i]||(N[i]&&N[i].text)||'';if(s.length>best.length)best=s}g.q=best}
   return{lines:out.filter(g=>g.k=='l'),dated:out.filter(g=>g.k!='l'&&g.ms).sort((a,b)=>a.ms-b.ms),und:out.filter(g=>g.k!='l'&&!g.ms)}}
-function moHTML(g,lead){const lg=(l=>l=='hi'||l=='bn'?l:'')((qlang[openTheme]||{})[g.ids.find(i=>(quotes[openTheme]||{})[i]==g.q)||g.ids[0]]),id=g.ids[0],r=g.k=='r'?recById[g.rid]:null,m=g.k=='i'?(imgIdx&&imgIdx[+id.slice(1)])||[]:[],n=g.ids.length;
+function moHTML(g,lead){const lg=(l=>l=='hi'||l=='bn'||l=='cs'?l:'')((qlang[openTheme]||{})[g.ids.find(i=>(quotes[openTheme]||{})[i]==g.q)||g.ids[0]]),id=g.ids[0],r=g.k=='r'?recById[g.rid]:null,m=g.k=='i'?(imgIdx&&imgIdx[+id.slice(1)])||[]:[],n=g.ids.length;
   const what=g.k=='i'?(n>1?n+' screenshots of this moment':m[2]=='p'?'a photograph':m[2]=='i'?'an Instagram story':m[2]=='x'?'made in 2026 from a recording that broke':'a screenshot'):r&&r.kind=='story'?(r.ig?'an Instagram story':r.screen?'a screen recording':'a phone video'):n>1?n+' minutes of the call':'a minute of the call';
   const sec=g.k=='i'&&!g.ms&&docJ?(s=>s>=0?'under “'+docJ.sections[s][1]+'” in the document':'')(secOf(+id.slice(1))):'';
   if(!g.q)return g.k=='i'?jTile(+id.slice(1)):(a=>'<button class="jt ph" data-id="'+esc(id)+'" style="flex-grow:'+Math.round(a*100)+';flex-basis:'+Math.round(a*190)+'px;aspect-ratio:'+a+'">'+pic(id,a>1)+'<span class="tag">'+esc(id)+'</span></button>')(r&&r.kind=='story'&&!r.screen?.5625:1.6);
-  return'<button class="'+(lead?'mo'+(tFlip++%2?' fl':''):'mc')+'" data-id="'+esc(id)+'"><span class="ph">'+pic(id,lead)+'</span><span class="mx"><q'+(lg?' lang="'+lg+'-Latn"':'')+'>'+esc(g.q)+'</q><span class="note">'+esc([g.ms&&!g.nt?prague(g.ms).slice(11):'',what,sec].filter(Boolean).join(', '))+'</span></span></button>'}
+  return'<button class="'+(lead?'mo'+(tFlip++%2?' fl':''):'mc')+'" data-id="'+esc(id)+'"><span class="ph">'+pic(id,lead)+'</span><span class="mx"><q'+(lg?' lang="'+lg+(lg=='cs'?'':'-Latn')+'"':'')+'>'+esc(g.q)+'</q><span class="note">'+esc([g.ms&&!g.nt?prague(g.ms).slice(11):'',what,sec].filter(Boolean).join(', '))+'</span></span></button>'}
 const qlang={};
 async function openT(id,o){o=o||{};const t=T[id];if(!t)return;const h0=o.push&&!EX&&openTheme!=id?hSnap():null;openTheme=id;await tInit();await Promise.all([needRecs(),needImgs(),needSound(),needDoc()]);
   if(!quotes[id]){const tj=await jq('themes/'+id+'.json',{});quotes[id]=tj.quotes||{};qlang[id]=tj.langs||{};if(missed(tj))setTimeout(()=>{delete quotes[id]},3e4)}

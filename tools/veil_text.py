@@ -14,7 +14,8 @@ that a thing which is shown again gets its words back. Then commit and push the 
 Touched: i/text.json (words read in pictures), i/doc.json (which words of the 2021 document stand beside a picture),
 i/sound.json (where a picture was found in the recordings), i/names.json (where a listed first name was read, and the
 recordings and pictures the author named somebody in), and
-r/<id>/voice.json (what was heard and what was typed in the chat, per minute), and r/find.json, the copy of the voice
+r/<id>/voice.json (what was heard and what was typed in the chat, per minute; and r/<id>/voice1.json, the hearing before
+that of December 2026, where it is kept), and r/find.json, the copy of the voice
 files that Find on the site searches (made again by tools/search_build.py at the end). The picture and frame files themselves
 are not touched: whether they leave the archive is the author's decision when he settles the request.
 """
@@ -52,7 +53,7 @@ def main():
         if m:
             mins.setdefault(m.group(1), set()).add(int(m.group(2)))
     aside = load(aside_path) if os.path.exists(aside_path) else {}
-    for k in ("text", "doc", "sound", "names", "named", "named_pics", "voice"):
+    for k in ("text", "doc", "sound", "names", "named", "named_pics", "voice", "voice1"):
         aside.setdefault(k, {})
     n = {"text": 0, "doc": 0, "sound": 0, "names": 0, "voice": 0, "restored": 0}
     hidden_min = lambda rid, sec: rid in recs or int(sec // 60) in mins.get(rid, ())
@@ -146,27 +147,30 @@ def main():
     save(p, N)
 
     # --- recordings: what was heard, what was typed ---
-    for rid in sorted(recs | set(mins) | set(aside["voice"])):
-        p = os.path.join(arch, "r", rid, "voice.json")
-        if not os.path.exists(p):
-            continue
-        V = load(p)
-        kept = aside["voice"].setdefault(rid, {"segs": [], "chat": []})
-        for key in ("segs", "chat"):
-            rows = V.get(key, [])
-            sec = lambda row: float(row[0]) if key == "segs" else float(row[1] if isinstance(row[1], (int, float)) else row[0])
-            out = [row for row in rows if hidden_min(rid, sec(row))]
-            if out:
-                kept[key] += out
-                V[key] = [row for row in rows if not hidden_min(rid, sec(row))]
-                n["voice"] += len(out)
-            if restore:
-                back = [row for row in kept[key] if not hidden_min(rid, sec(row))]
-                if back:
-                    V[key] = sorted(V.get(key, []) + back, key=sec)
-                    kept[key] = [row for row in kept[key] if hidden_min(rid, sec(row))]
-                    n["restored"] += len(back)
-        save(p, V)
+    # voice1.json is the hearing as it stood before 23 December 2026, kept beside the new one (tools/hear_merge.py): the words
+    # of a hidden thing leave it too, and are kept aside under a key of their own so that each file gets its own words back
+    for name, key0 in (("voice.json", "voice"), ("voice1.json", "voice1")):
+        for rid in sorted(recs | set(mins) | set(aside[key0])):
+            p = os.path.join(arch, "r", rid, name)
+            if not os.path.exists(p):
+                continue
+            V = load(p)
+            kept = aside[key0].setdefault(rid, {"segs": [], "chat": []})
+            for key in ("segs", "chat"):
+                rows = V.get(key, [])
+                sec = lambda row: float(row[0]) if key == "segs" else float(row[1] if isinstance(row[1], (int, float)) else row[0])
+                out = [row for row in rows if hidden_min(rid, sec(row))]
+                if out:
+                    kept[key] += out
+                    V[key] = [row for row in rows if not hidden_min(rid, sec(row))]
+                    n["voice"] += len(out)
+                if restore:
+                    back = [row for row in kept[key] if not hidden_min(rid, sec(row))]
+                    if back:
+                        V[key] = sorted(V.get(key, []) + back, key=sec)
+                        kept[key] = [row for row in kept[key] if hidden_min(rid, sec(row))]
+                        n["restored"] += len(back)
+            save(p, V)
     os.makedirs(os.path.dirname(os.path.abspath(aside_path)), exist_ok=True)
     save(aside_path, aside)
     print("taken out: %(text)d picture texts, %(doc)d document places, %(sound)d moments, %(names)d name readings, "
