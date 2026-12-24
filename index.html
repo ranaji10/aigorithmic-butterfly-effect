@@ -564,7 +564,10 @@ h3.sh{font:400 clamp(21px,2.2vw,27px)/1.2 var(--serif);letter-spacing:0;text-tra
 .pgin{padding:0 0 16px 74px}.pgin .grid{margin-top:8px}
 @media(max-width:600px){.pgin{padding-left:0}.pstrip .tile{flex-basis:84px}}.pcount .num{font-size:var(--t-title)}.pcount>div{min-width:90px}
 #pk{min-height:70px;font-size:var(--t-body)}
-#sdb .quote{margin:10px 0;overflow-wrap:anywhere}#sdkey{min-height:64px;font:var(--t-note)/1.4 var(--mono)}
+#sdb .quote{margin:10px 0;overflow-wrap:anywhere}#sdb .note{overflow-wrap:anywhere}
+.rv{border-top:1px solid var(--edge);margin-top:16px;padding-top:12px}.rv img,.rv video{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;margin:8px 0}.rvt{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.rvt input{width:20px;height:20px}
+.rvg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.rvg img{display:block;width:100%}.rvb{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}.rvb [hidden]{display:none}
+#sdkey{min-height:64px;font:var(--t-note)/1.4 var(--mono)}
 .box{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--panel)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:22px}
 .num{font:400 var(--t-title)/1.1 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -3089,8 +3092,66 @@ async function openSeal(pid,key=store.get('abe-steward','')){
     if(txt==null){return keyForm('That key does not open this answer. Paste the stewards’ key again.')}
     box.innerHTML='<p>Asked on '+esc(pend.at||'')+'. Name to show: “'+esc(pend.display||p.name)+'”.</p><p class="meta">Something only Rana and '+esc(p.name)+' will know</p><p class="quote" id="sdtxt"></p>'+links;$('#sdtxt').textContent=txt}
 }
+/* For a steward: look at what a removal request asks for, and answer it (#review=x00277; Amendment 37). What is hidden is hidden
+   from every other part of the page, so a steward had nothing to judge by. This reads the request and its things straight from
+   their files, past `gone`, and only here, in this dialog: nothing of it is put into `N`, `recById` or `voiceCache`. It opens for
+   whoever pastes the stewards' key, which is held against the public half (SEAL) and not kept. That is a door and not a lock: the
+   files stay public in the archive repository until a steward takes them out there, as they always did. */
+async function keyFits(key){try{const w=await crypto.subtle.exportKey('jwk',await crypto.subtle.importKey('pkcs8',ub64(String(key).trim().replace(/^abe-steward-v1\./,'')),EC,true,['deriveKey'])),p=ub64(SEAL);return w.x==b64u(p.slice(1,33))&&w.y==b64u(p.slice(33,65))}catch(e){return false}}
+let rvSnd=null;const rvStop=()=>{if(rvSnd){rvSnd.stop();rvSnd=null}};
+async function openReview(xid,key=store.get('abe-steward','')){
+  const view=++sealView,box=$('#sdb'),d=$('#sd'),here=()=>view===sealView&&d.open;rvStop();if(playing)stopPlay();if(!d.open)d.showModal();
+  $('#sdlegacy').hidden=!store.get('abe-steward','');
+  const keyForm=why=>{box.innerHTML='<p>'+esc(why)+'</p><textarea id="sdkey" spellcheck="false" autocomplete="off" aria-label="The stewards’ key" placeholder="abe-steward-v1.…"></textarea><p style="margin-top:10px"><button class="btn go sm" id="sdsave">Open this request</button></p><p class="note">The key is in the file the author keeps (“STEWARD KEY”). This page uses it for this request and does not keep it.</p>';
+    $('#sdsave').onclick=()=>{const v=$('#sdkey').value.trim();if(!v){$('#sdkey').focus();return}$('#sdkey').value='';openReview(xid,v)}};
+  if(!key)return keyForm('To see what removal request '+xid+' asks for, paste the stewards’ key.');
+  box.innerHTML='<p class="meta">Reading…</p>';const fits=await keyFits(key);if(!here())return;
+  if(!fits)return keyForm('That is not the stewards’ key. Paste it again.');
+  let x=null;try{x=await j('removals/'+xid+'.json')}catch(e){}if(!here())return;
+  if(!x){box.innerHTML='<p>Request '+esc(xid)+' could not be read. If it has only just arrived, the site needs a minute or two to catch up: close this and open the link again.</p>';return}
+  if(x.state!='veiled'&&x.state!='requested'){box.innerHTML='<p>Request '+esc(xid)+' (<b>'+esc(x.id)+'</b>) is settled already: '+(x.state=='restored'?'shown again':'removed')+(x.resolved_at?', '+esc(x.resolved_at):'')+'.</p>';return}
+  const ids=[x.id,...(x.with||[])].sort(),mins=ids.every(isMin),many=mins&&ids.length>1,rid=isMin(x.id)||isRec(x.id)?x.id.slice(0,4):'';
+  let r=null,V=null;if(rid){const[ix,v]=await Promise.all([j(MEDIA+'r/index.json').catch(()=>null),j(MEDIA+'r/'+rid+'/voice.json').catch(()=>null)]);V=v;r=((ix||{}).recordings||[]).find(y=>y.id==rid)||null;if(r)r.t0=Date.parse(r.start)||0}
+  if(!here())return;
+  const pic=(src,alt)=>'<a href="'+esc(src)+'" target="_blank" rel="noopener" title="Open it large"><img src="'+esc(src)+'" alt="'+esc(alt)+'"></a>',
+    frame=m=>r&&r.frames?MEDIA+'r/'+rid+'/f/'+pad(Math.floor(m*60/(r.step||60)),5)+'.webp':r&&r.wave?waveUrl(rid):'',
+    at=m=>clock(m*60,true)+(r&&r.t0?' · '+niceDay(r.t0+m*6e4)+', '+prague(r.t0,m*60).slice(11,16)+' Prague time':''),
+    words=m=>{if(!V)return'<p class="note">The words could not be fetched.</p>';const on=s=>s[0]>=m*60&&s[0]<m*60+60,a=(V.segs||[]).filter(on).map(s=>s[2]),c=(V.chat||[]).filter(on);
+      return(a.length?'<p class="quote">'+esc(a.join(' '))+'</p>':'<p class="note">No words stand here: nothing was heard, or they were set aside already.</p>')+c.map(s=>'<p class="note">Typed in the chat, '+esc(s[1])+': '+esc(s[2])+'</p>').join('')},
+    sound=m=>!!(r&&!r.clip&&AUD&&(r.aud||[]).includes(Math.floor(m/60)));
+  let h='<p><b>'+esc(xid)+'</b> · asked on '+esc(x.at||'')+' · reason given: '+esc(x.why||'none')+'</p><p class="note">'+(x.state=='veiled'?'Hidden from everybody until you answer.':'Still visible: '+esc(x.because||'the day’s limit on hiding was reached')+'.')+(rid&&r?' From '+esc(kindName(r).toLowerCase())+' '+rid+', '+clock(r.sec,true)+' long.':'')+'</p>';
+  if(rid&&!r)h+='<p class="warn">The recording’s entry could not be fetched. Close this and open the link again before you decide.</p>';
+  if(r&&r.clip)h+='<div class="rv"><video id="rvclip" controls playsinline preload="metadata"></video></div>';
+  if(mins)h+=ids.map(id=>{const m=+id.slice(5),f=frame(m);return'<section class="rv" data-m="'+id.slice(5)+'"><p class="meta"><b>'+esc(id)+'</b>'+(id==x.id&&many?' · the one asked for':'')+'<br>'+esc(at(m))+'</p>'+(f?pic(f,'The frame of '+id):'')+(sound(m)?'<p><button class="btn sm rvp" data-m="'+m+'">Play this minute</button></p>':'')+words(m)+(many?'<label class="rvt"><input type="checkbox" checked value="'+id.slice(5)+'"> Remove this minute</label>':'')+'</section>'}).join('')
+    +'<p class="note">Around it, on the site: '+[+ids[0].slice(5)-1,+ids[ids.length-1].slice(5)+1].filter(m=>m>=0&&(!r||m<r.min)).map(m=>'<a href="#'+rid+'.'+pad(m,4)+'" target="_blank" rel="noopener">'+rid+'.'+pad(m,4)+'</a>').join(' and ')+'.</p>';
+  else if(isRec(x.id))h+=(r&&r.frames&&!r.clip?'<div class="rvg">'+[...new Set([0,.2,.4,.6,.8].map(k=>Math.floor(k*r.min)))].map(m=>pic(frame(m),'The frame at '+clock(m*60,true))).join('')+'</div>':'')+'<p class="note">The whole recording is asked for. '+(gone[x.id]?'':'It is still <a href="#'+x.id+'" target="_blank" rel="noopener">on the site</a>.')+'</p>';
+  else if(isImg(x.id))h+='<div class="rv">'+pic(MEDIA+'i/w/'+x.id+'.webp','The picture '+x.id)+(seedByShot[+x.id.slice(1)]?'<p class="quote">'+esc(seedByShot[+x.id.slice(1)].text)+'</p>':'')+'</div>';
+  else{let o=null;try{o=/^w/.test(x.id)?await j('wingbeats/'+x.id+'.json'):isTheme(x.id)?await j('themes/'+x.id+'.json'):isPerson(x.id)?await j('people/'+x.id+'.json'):(await j('data/seeds-2021.json')).find(s=>s.id==x.id)}catch(e){}if(!here())return;
+    h+='<div class="rv"><p class="meta">'+esc(x.id)+'</p>'+(o?'<p class="quote">'+esc(o.text||o.title||(isPerson(x.id)?o.name:'')||'[a mark without words]')+'</p>'+(o.note?'<p class="note">'+esc(o.note)+'</p>':'')+(/^w/.test(x.id)?'<p class="note">Left by '+esc((o.name||'anonymous')+' ('+(o.by||'unsure')+')')+' on '+esc(o.hears)+(o.mark?', with a drawing':'')+'.</p>':''):'<p class="note">It could not be read.</p>')+'</div>'}
+  if((x.waits||[]).length)h+='<p class="note">Also asked for, but kept by a steward before and still visible: '+x.waits.map(i=>'<a href="#'+esc(i)+'" target="_blank" rel="noopener">'+esc(i)+'</a>').join(', ')+'.</p>';
+  h+='<p class="rvb"><a class="btn go" id="rvyes" target="_blank" rel="noopener"></a> <a class="btn" id="rvno" target="_blank" rel="noopener" href="'+REPO+'/issues/new?title=deny+'+xid+'">Deny: '+(x.state=='veiled'?'show '+(many?'all of it':'it')+' again':'leave it as it is')+'</a></p><p class="note" id="rvsay"></p><p class="note">Each opens a new issue on GitHub; press Create and it is done. If whoever asked is in it, or it holds their private information, the charter says: approve.</p>';
+  box.innerHTML=h;
+  const paint=()=>{const all=[...box.querySelectorAll('.rvt input')],on=all.filter(c=>c.checked).map(c=>c.value),y=$('#rvyes'),part=many&&on.length&&on.length<all.length;
+    y.hidden=many&&!on.length;y.href=REPO+'/issues/new?title=approve+'+xid+(part?'+'+on.join('+'):'');y.textContent=!many?'Approve: remove it':part?'Approve: remove '+on.length+' of '+all.length+' minutes':'Approve: remove all '+all.length+' minutes';
+    $('#rvsay').textContent=part?'The other '+(all.length-on.length==1?'minute is':all.length-on.length+' minutes are')+' shown again.':many&&!on.length?'Nothing is ticked for removal: that is Deny.':''};
+  paint();box.querySelectorAll('.rvt input').forEach(c=>c.onchange=paint);
+  if(r&&r.clip){const v=$('#rvclip'),u=(r.at&&CLIPS?CLIPS:MEDIA)+r.clip,s=mins?+ids[0].slice(5)*60:0;v.addEventListener('loadedmetadata',()=>{if(s)v.currentTime=s},{once:true});if(r.at&&CLIPS)clipGet(u).then(b=>{if(here()&&b)v.src=b});else v.src=u}
+  const btns=[...box.querySelectorAll('.rvp')];if(!btns.length)return;
+  /* the sound: the ten-minute piece the minute lies in, from its beginning to the minute's end, and on into the next minute if that is asked for too */
+  const a=new Audio(),urls=new Map();a.preload='auto';let m=-1,c0=-1,tok=0;
+  const url=c=>{if(!urls.has(c))urls.set(c,chunkGet(rid,c).then(b=>{if(!b){urls.delete(c);return''}return URL.createObjectURL(new Blob([b],{type:'audio/webm'}))}));return urls.get(c)},
+    say=()=>btns.forEach(b=>b.textContent=+b.dataset.m==m?'Stop':'Play this minute'),
+    stop=()=>{tok++;a.pause();m=-1;say()},
+    start=async n=>{const t=++tok;a.pause();m=n;say();const c=Math.floor(n/10),u=await url(c),b=btns.find(y=>+y.dataset.m==n);if(t!=tok)return;if(!u){m=-1;say();b.textContent='The sound did not arrive. Try again';return}
+      if(c!=c0){a.src=u;c0=c}a.currentTime=(n%10)*60;try{await a.play()}catch(e){if(t==tok)stop()}};
+  const over=()=>{if(m<0||a.paused&&!a.ended||a.currentTime<(m%10)*60+59.9&&!a.ended)return;const n=m+1;if(!btns.some(b=>+b.dataset.m==n))return stop();if(Math.floor(n/10)!=c0)return start(n);m=n;say()};
+  a.addEventListener('timeupdate',over);a.addEventListener('ended',over);
+  btns.forEach(b=>b.onclick=()=>+b.dataset.m==m?stop():start(+b.dataset.m));
+  url(Math.floor(+btns[0].dataset.m/10)); /* asked for ahead, so that the press is answered at once (a phone refuses a sound that begins long after it) */
+  rvSnd={a,stop:()=>{stop();for(const p of urls.values())p.then(u=>u&&URL.revokeObjectURL(u))}};
+}
 $('#sdforget').onclick=()=>{try{localStorage.removeItem('abe-steward')}catch(e){}$('#sd').close()};
-$('#sd').addEventListener('close',()=>{sealView++;$('#sdb').textContent=''});
+$('#sd').addEventListener('close',()=>{sealView++;rvStop();$('#sdb').textContent=''});
 $('#sdx').onclick=()=>$('#sd').close();
 const sha256=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let myLock='';
@@ -3254,6 +3315,7 @@ async function route(first){
   let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch(e){} /* a mangled address opens the work somewhere, like any other visit */
   if(h=='log'){h='';if(!EX){hRep(location.pathname+location.search);if(introOpen()){document.documentElement.classList.add('in');introInert()}lgOpen()}} /* the notebook (Amendment 27): the address opens it and is gone from the bar */
   const sm=/^seal=(p-[a-z0-9-]{1,40})$/.exec(h);if(sm){h='people/'+sm[1];if(!EX){hRep('#'+h);if(introOpen()){document.documentElement.classList.add('in');introInert()}openSeal(sm[1])}}
+  const xm=/^review=(x\d{5})$/.exec(h);if(xm){h='';if(!EX){hRep(location.pathname+location.search);if(introOpen()){document.documentElement.classList.add('in');introInert()}openReview(xm[1])}} /* a steward looks at a removal request (Amendment 37) */
   const sayRaw=/^say=/.test(location.hash.slice(1)),say=sayRaw&&!EX?sayRead(location.hash.slice(1)):null;if(sayRaw)h=say?say.id:'';
   const[a,b,c]=h.split('/');let v='stage',id='';
   if(a=='find'){v='find';const q=h.slice(5).trim().replace(/\s+/g,' ').slice(0,80);if(q!=FQ||first){FQ=q;fWant=true}}

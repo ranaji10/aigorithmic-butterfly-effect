@@ -9,7 +9,7 @@ Standard library only; talks to GitHub through the `gh` program that every GitHu
 
 The sweep opens an issue titled "for the stewards, <day>" when a person has to decide something: somebody pressed
 "This is me" on a name, or asked for something to be removed. The steward decides (an issue titled `confirm p-name` or
-`deny p-name`, or `python3 tools/wingbeat.py resolve N removed|restored`), and until 22 November 2026 the issue that
+`deny p-name`, `approve x00012` or `deny x00012`, or `python3 tools/wingbeat.py resolve N removed|restored`), and until 22 November 2026 the issue that
 asked stayed open until somebody closed it by hand. This reads each open issue of that kind and closes it, with one
 comment that says what was decided, when every line in it that asked for a decision has one:
 

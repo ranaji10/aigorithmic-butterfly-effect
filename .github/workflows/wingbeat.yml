@@ -1,6 +1,7 @@
 name: wingbeat
 # Turns an issue titled "wingbeat ..." into a mark in the work, an issue titled "remove <id>" or
-# "take back <id>" into a removal, and a steward's issue titled "confirm p-name" / "deny p-name" into a settled claim. No third-party actions beyond checkout (pinned to a commit); no secrets
+# "take back <id>" into a removal, and a steward's issue titled "confirm p-name" / "deny p-name" into a settled claim, and a steward's
+# "approve x00277" / "deny x00277" into a settled removal request. No third-party actions beyond checkout (pinned to a commit); no secrets
 # beyond the built-in token. Nothing a stranger wrote is ever pasted into a shell line here: it travels in environment variables.
 on:
   issues:
@@ -13,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   intake:
-    if: ${{ !github.event.issue.pull_request && github.event.issue.state == 'open' && (startsWith(github.event.issue.title, 'wingbeat') || startsWith(github.event.issue.title, 'remove ') || startsWith(github.event.issue.title, 'take back ') || startsWith(github.event.issue.title, 'confirm ') || startsWith(github.event.issue.title, 'deny ') || startsWith(github.event.issue.title, 'unclaim ')) }}
+    if: ${{ !github.event.issue.pull_request && github.event.issue.state == 'open' && (startsWith(github.event.issue.title, 'wingbeat') || startsWith(github.event.issue.title, 'remove ') || startsWith(github.event.issue.title, 'take back ') || startsWith(github.event.issue.title, 'confirm ') || startsWith(github.event.issue.title, 'deny ') || startsWith(github.event.issue.title, 'approve x') || startsWith(github.event.issue.title, 'unclaim ')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
