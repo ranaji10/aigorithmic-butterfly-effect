@@ -13,6 +13,9 @@ stewards' key: <recording>.json. For every recording in HEARD_EN_DIR:
     such pieces, seven chances in ten and a clearer hearing) and wrote something that is no loop and none of the sentences
     such a model writes into silence; it is written as Czech, and "lang" says where: [start s, end s, "cs"]. Czech stands
     also where November had to write it as Hindi or Bengali, because those were the only languages it was allowed;
+    a piece heard several times (mode cs2 of tools/hear_again.py: from the full-length original, with a voice detector
+    and three times without one, and by a model of another kind) is written only where two hearings agree, see czech2()
+    below: a model that hears a whole quiet piece also writes fluent sentences nobody said, and nobody listens to check;
   - a stretch listed in ARCHIVE/relisten/keep_first.json (a published song is playing) keeps the first hearing: a better
     model would write the song's words down, and those are not written here;
   - everything else is what the better English model heard: its words, set into lines that end where a sentence ends
@@ -34,7 +37,7 @@ prints. The scrub takes lines out, so count again after it:
 Afterwards: tools/sound_build.py, tools/themes_build.py, tools/search_build.py, tools/wingbeat.py build, and commit the
 archive first.
 """
-import collections, glob, json, os, re, sys, zlib
+import collections, difflib, glob, json, os, re, sys, unicodedata, zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 args = [a for a in sys.argv[1:] if not a.startswith('--')]; DRY = '--dry' in sys.argv
 
@@ -121,6 +124,79 @@ def czech(pc, much):
     return sl >= (0.5 if much else 0.7) and sl >= 2 * p.get('en', 0) and sl >= 2 * sum(p.get(l, 0) for l in HI)
 
 
+AGREE, AGREE_WORDS, AGREE_LINE = 0.25, 4, 0.25   # see czech2()
+fold = lambda t: ''.join(c for c in unicodedata.normalize('NFD', t.lower()) if unicodedata.category(c) != 'Mn')
+ftok = lambda t: tok(fold(t))
+
+
+def heard_too(words, other):
+    """Which of `words` (a list) another hearing has too, in the same order and in runs of two or more: a set of places.
+    Runs, because "a", "to", "je" and "že" stand in any two Czech sentences."""
+    if not words or not other: return set()
+    got = set()
+    for b in difflib.SequenceMatcher(None, words, other, autojunk=False).get_matching_blocks():
+        if b.size >= 2: got.update(range(b.a, b.a + b.size))
+    return got
+
+
+def sound_lines(segs, much):
+    """The lines of one hearing that are no loop, no stock sentence, not said three times running, and sure enough."""
+    said = [re.sub(r'\W+', ' ', x[2].lower()).strip() for x in segs]; out = []
+    again = {i for i in range(len(said)) for j in (i - 2, i - 1, i) if j >= 0 and j + 2 < len(said) and said[j] == said[j + 1] == said[j + 2]}
+    for i, x in enumerate(segs):
+        if i in again: tally['Czech: a line said three times running by the model, not taken'] += 1; continue
+        if loop(x[2]) or x[3] <= (-1.0 if much else -0.6) or (x[4] > 0.8 and x[3] < -0.6) or x[5] > 2.4 or STOCK.match(x[2].strip()):
+            tally['Czech: a line not taken (loop, or unsure it was speech)'] += 1; continue
+        if out and said[i] and said[i] == re.sub(r'\W+', ' ', out[-1][2].lower()).strip(): tally['Czech: a line said twice running, taken once'] += 1; continue
+        out.append(x)
+    return out
+
+
+def czech2(pc, much):
+    """A piece heard several times (mode cs2): the lines that stand, and which hearing they are from.
+
+    The sound is the full-length original with its loud and its quiet evened out. "segs" is what the model wrote with a
+    voice detector before it: careful, but a voice detector takes talk far from the microphone for no voice at all, and
+    most of such a piece is then never heard. "nv" under "more" is the same model without the detector: it hears the far
+    talk, and where there is none it writes fluent sentences anyway. On the sample of 23 December 2026 it wrote 1,411
+    words where the careful hearing wrote 981, and some whole pieces of it were invention (an English sentence heard by
+    the other model, six Czech ones written). Nobody listens to these hours. So a hearing is believed only as far as
+    another one bears it out: "dn" (the same model on sound whose steady noise was taken down), "v2" (the model before
+    it) or "w2" (a model of another kind, which tends to hear English where it is unsure and so cannot be the only
+    witness). A hearing stands if at least AGREE of its words, and AGREE_WORDS of them, are found in one other hearing in
+    runs of two or more; of a hearing that stands, a line is written if AGREE_LINE of its words are so found in any of
+    the others. The hearing without the detector is taken where it stands and holds at least as many borne-out words as
+    the careful one; otherwise the careful one, if it stands; otherwise nothing is written, and the piece is left to
+    whatever the English model made of it.
+    """
+    more = pc.get('more') or {}
+    wit = {k: ftok(' '.join(x[2] for x in more.get(k) or [] if not STOCK.match(x[2].strip()))) for k in ('dn', 'v2')}
+    wit['w2'] = ftok(pc.get('w2') or '')
+    best = None
+    for name, segs in (('nv', more.get('nv') or []), ('vad', pc.get('segs') or [])):
+        ls = sound_lines(segs, much)
+        if not ls: continue
+        words = []; where = []                       # the words of all lines in a row, and which line each is of
+        for i, x in enumerate(ls):
+            w = ftok(x[2]); words += w; where += [i] * len(w)
+        if not words: continue
+        got = set(); top = 0
+        for k, o in wit.items():
+            g = heard_too(words, o); got |= g
+            if len(g) >= AGREE_WORDS and len(g) / len(words) >= AGREE: top = max(top, len(g))
+        if not top: continue
+        per = collections.Counter(where); hit = collections.Counter(where[j] for j in got)
+        keep = [x for i, x in enumerate(ls) if per[i] and hit[i] / per[i] >= AGREE_LINE]
+        tally['Czech: a line no other hearing bears out, not taken'] += len(ls) - len(keep)
+        borne = sum(hit[i] for i, x in enumerate(ls) if per[i] and hit[i] / per[i] >= AGREE_LINE)
+        if keep and (best is None or borne > best[2]): best = (name, keep, borne)
+    if best is None:
+        if any(sound_lines(x, much) for x in (more.get('nv') or [], pc.get('segs') or [])): tally['Czech plan: heard by one hearing only, not written'] += 1
+        return '', []
+    tally['Czech: pieces written from the hearing ' + ('without a voice detector' if best[0] == 'nv' else 'with a voice detector')] += 1
+    return best[0], best[1]
+
+
 def lines(words):
     """Words [[start, end, word, sureness], ...] of one unbroken run, as lines [start, end, text]."""
     out = []; cur = []
@@ -160,20 +236,22 @@ for f in sorted(glob.glob(os.path.join(H_EN, 'r*.json'))):
     old = base.get('segs', [])
     # Czech
     CZ = []; cz = []
-    fc = os.path.join(H_CS, rid + '.json')
-    if os.path.exists(fc):
-        pcs = json.load(open(fc, encoding='utf-8')).get('pieces', [])
-        much = sum(pc['e'] - pc['s'] for pc in pcs if czech(pc, True) and pc['segs']) >= 180
+    # one file for a recording (mode cs), or one for each stretch of it that was heard (mode cs2: r076_016298.json)
+    fcs = sorted(glob.glob(os.path.join(H_CS, rid + '.json')) + glob.glob(os.path.join(H_CS, rid + '_*.json')))
+    if fcs:
+        pcs = sorted((pc for fc in fcs for pc in json.load(open(fc, encoding='utf-8')).get('pieces', [])), key=lambda pc: (pc['s'], pc['e']))
+        for i in range(len(pcs) - 1, 0, -1):          # a piece that stands in two files is taken once
+            if (pcs[i]['s'], pcs[i]['e']) == (pcs[i - 1]['s'], pcs[i - 1]['e']): del pcs[i]
+        some = lambda pc: pc['segs'] or (pc.get('more') or {}).get('nv')
+        much = sum(pc['e'] - pc['s'] for pc in pcs if czech(pc, True) and some(pc)) >= 180
         for pc in pcs:
             tally['Czech plan: pieces'] += 1
             if not czech(pc, much): tally['Czech plan: not Czech, or not surely'] += 1; continue
-            good = []; said = [re.sub(r'\W+', ' ', s[2].lower()).strip() for s in pc['segs']]
-            again = {i for i in range(len(said)) for j in (i - 2, i - 1, i) if j >= 0 and j + 2 < len(said) and said[j] == said[j + 1] == said[j + 2]}
-            for i, s in enumerate(pc['segs']):
+            if 'more' in pc: heard = czech2(pc, much)[1]          # heard several times: only what two hearings agree on
+            else: heard = sound_lines(pc['segs'], much)          # heard once (mode cs, the morning of 23 December 2026)
+            good = []
+            for s in heard:
                 m = (s[0] + s[1]) / 2
-                if i in again: tally['Czech: a line said three times running by the model, not taken'] += 1; continue
-                if loop(s[2]) or s[3] <= (-1.0 if much else -0.6) or (s[4] > 0.8 and s[3] < -0.6) or s[5] > 2.4 or STOCK.match(s[2].strip()):
-                    tally['Czech: a line not taken (loop, or unsure it was speech)'] += 1; continue
                 if inside(m, K) or hidden(m): continue
                 t = clean(s[2])
                 if t: good.append([round(s[0], 1), round(max(s[1], s[0] + 0.2), 1), t])

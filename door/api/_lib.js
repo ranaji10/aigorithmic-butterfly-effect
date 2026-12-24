@@ -28,16 +28,21 @@ export function send(res, code, obj, extra) {
 // Whatever arrives, the answer is an object: a body of `null`, a number or a bare string is an empty request, not a crash.
 const obj = (x) => (x && typeof x === 'object' ? x : {});
 const MAX_BODY_BYTES = 20000;
-export async function body(req, res) {
+// With `strict`, a body that cannot be read as JSON is answered as UNREADABLE and not as an empty request: the MCP endpoint
+// has to say "Parse error" (JSON-RPC 2.0), every other endpoint is content with an empty request and its own refusal.
+export const UNREADABLE = Symbol('unreadable');
+export async function body(req, res, strict) {
   function tooLarge() {
     send(res, 413, { ok: false, problems: ['This request is too large for the door.'] });
     return null;
   }
   if (Number(req.headers?.['content-length']) > MAX_BODY_BYTES) return tooLarge();
-  if (req.body != null && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
-    return Buffer.byteLength(JSON.stringify(req.body)) > MAX_BODY_BYTES ? tooLarge() : req.body;
+  let parsed;
+  try { parsed = req.body; } catch { return strict ? UNREADABLE : {}; } // a hosting service that reads the body itself throws here when it is not JSON
+  if (parsed != null && typeof parsed === 'object' && !Buffer.isBuffer(parsed)) {
+    return Buffer.byteLength(JSON.stringify(parsed)) > MAX_BODY_BYTES ? tooLarge() : parsed;
   }
-  let raw = req.body;
+  let raw = parsed;
   if (raw == null) {
     const chunks = [];
     let bytes = 0;
@@ -49,7 +54,7 @@ export async function body(req, res) {
     raw = Buffer.concat(chunks).toString('utf8');
   }
   if (Buffer.byteLength(raw) > MAX_BODY_BYTES) return tooLarge();
-  try { return obj(JSON.parse(raw)); } catch { return {}; }
+  try { return obj(JSON.parse(raw)); } catch { return strict ? UNREADABLE : {}; }
 }
 // Characters nobody can see (controls, bidi overrides, zero-width marks, blank fillers, the Unicode "tag" block) are dropped
 // on arrival: they hide words from people while showing them to machines, or slip a link past the rules. Same list as
@@ -146,10 +151,14 @@ export async function exists(id) {
 }
 
 // ---- the same reading rules as tools/wingbeat.py (which has the last word) ----
-const URLISH = /(:\/\/|www\.|\b[\w-]+\.(com|org|net|io|ly|me|co|app|xyz|ru|cn|info|dev|ai|gg|tv|biz|shop|top)\b)/i;
-const EMAIL = /[\w.+-]+@[\w-]+\.[\w.]+/;
+// Letters and digits of every script, as the sweep reads them (in Python \w and \d are not Latin only): until 23 December
+// 2026 the door read Latin ones, took a number written in Devanagari, Bengali or Arabic digits and an address or a mail
+// address in another alphabet, said "Heard", and the sweep then refused the mark without a word to anybody.
+const W = '\\p{L}\\p{N}_';
+const URLISH = new RegExp('(:\\/\\/|www\\.|(?<![' + W + '])[' + W + '-]+\\.(com|org|net|io|ly|me|co|app|xyz|ru|cn|info|dev|ai|gg|tv|biz|shop|top)(?![' + W + ']))', 'iu');
+const EMAIL = new RegExp('[' + W + '.+-]+@[' + W + '-]+\\.[' + W + '.]+', 'u');
 const HANDLE = /(^|[^\p{L}\p{N}_])@[\p{L}\p{N}_]+/u;
-const DIGITS = /(\d[\s().-]?){7,}/;
+const DIGITS = /(\p{Nd}[\s().-]?){7,}/u;
 export function textProblems(field, v) {
   const bad = [];
   if (!v) return bad;
@@ -173,12 +182,15 @@ export async function problems(w) {
   const length = Array.from(w.text).length;
   if (length > 280) bad.push(`The line is ${length} characters; the limit is 280.`);
   if (!KINDS.includes(w.by)) bad.push('"by" must be one of: ' + KINDS.join(', ') + '. Say truthfully who is answering.');
-  const ok = await exists(w.hears);
+  const ok = /^p-/.test(w.hears) ? false : await exists(w.hears); // a person can be looked at, not answered: the sweep takes no mark on one
   if (ok === false) bad.push(`"hears" must be the id of something in the work (got "${w.hears}"). Ids look like s013, w000042, m00123, r026, r026.0431 or t-snow.`);
   for (const f of ['text', 'name', 'model', 'theme']) bad.push(...textProblems(f, w[f] || ''));
   if (w.mark && (w.mark.length > 3000 || !/^[0-9,; ]+$/.test(w.mark))) bad.push('"mark" must be strokes written as "x,y x,y;x,y x,y" with whole numbers from 0 to 999.');
   if (w.form && !new RegExp('^(' + FORMS.join('|') + ')(:\\d{1,9})?$').test(w.form)) bad.push('"form" must be one of: ' + FORMS.join(', ') + ', optionally followed by ":number".');
-  if (w.theme && w.theme.length > 48 && !/^t-/.test(w.theme)) bad.push('A new theme title can be at most 48 characters.');
+  if (w.theme && /^t-[a-z0-9-]{1,60}$/.test(w.theme)) { // what looks like a theme's id has to be one, as at the sweep
+    const th = await site('data/themes.json');
+    if (th && Array.isArray(th.themes) && !th.themes.some((t) => t.id === w.theme)) bad.push('"theme" must be an existing theme id (they are in data/themes.json), or a new title of at most 48 characters that does not look like one.');
+  } else if (w.theme && Array.from(w.theme).length > 48) bad.push('A new theme title can be at most 48 characters.');
   return bad;
 }
 // A friend from the 2021 calls proves who they are with the private link the author sent them.

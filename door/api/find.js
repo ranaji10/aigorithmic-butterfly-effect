@@ -21,6 +21,7 @@ const exact = (ws) => new RegExp(PRE + '(' + ws.map((w) => [...w].map((c) => (FO
 // by ear, only where Hindi or Bengali was heard: a doubled letter or none, h after a consonant or none, a for o, i for ee …
 function loose(ws) {
   if (!ws.some((w) => w.replace(/(.)\1+/g, '$1').length >= 4)) return null; // four letters once doubled ones count once
+  if (ws.some((w) => w.replace(/(.)\1+/g, '$1').length > 24)) return null; // no word heard by ear is that long; forty vowels, each readable several ways, against a long run of vowels would be tried for minutes (the same line stands in fLoose() of index.html)
   const one = (w) => { let o = ''; w = w.replace(/(.)\1+/g, '$1');
     for (let i = 0; i < w.length; i++) { const c = w[i];
       if ('kgcjtdpbs'.includes(c)) { o += c + '{1,2}h?'; if (w[i + 1] === 'h') i++; }

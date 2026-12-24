@@ -1,0 +1,27 @@
+name: Check charter
+# The summary at the head of CHARTER.md ("In short") is read again with every amendment (section 9; Amendment 36).
+# This runs tools/test_charter.py on every change to the charter, also on a push straight to main, where no other
+# check stands: a red run here means an amendment was added and the summary was not read against it.
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHARTER.md
+      - tools/test_charter.py
+      - .github/workflows/charter-check.yml
+  pull_request:
+    paths:
+      - CHARTER.md
+      - tools/test_charter.py
+      - .github/workflows/charter-check.yml
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - run: python3 tools/test_charter.py

@@ -69,6 +69,8 @@ Motion: `--fast` 150 ms for a state and for the change of a view, `--slow` 700 m
 
 States for all: hover (a brighter border or brighter words), focus (2 px yellow ring, 2 px away), chosen (yellow border or `aria-current`, never colour alone), disabled (35% and no pointer), busy (`aria-busy`, the label says what is happening). Nothing pressed is smaller than 24 px in either direction, and 44 under a finger. A row of many small things (a strip of frames, the calendar, an hour's pictures) is one stop for the Tab key; the arrows move inside it.
 
+Where a system paints its own colours (forced colours, Windows high contrast), borders and grounds no longer tell anything apart. There, and only there, what is chosen or pressed has a filled ground in the system's highlight, the current tab is underlined, and the small squares of the colour keys keep their colour (one block, `@media (forced-colors:active)`, since 23 December 2026).
+
 On the wide stage, with a mouse, the controls that lie on the picture rest at 45% and come up under the pointer or the keyboard. While the picture is censored, and under a finger, they are at full strength.
 
 In full screen, seen as it was, only the picture and the words stay: the controls and the ruler lie over the foot of the picture on `--scrim-2` and leave it after three seconds without a move of the mouse, a key or a tap (`--fast`, no motion under `prefers-reduced-motion`); the pointer goes with them. Any of the three brings them back, and the press that does so does nothing else. Censored, full screen keeps the plain column with everything in sight.

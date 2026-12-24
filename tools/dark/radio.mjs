@@ -210,6 +210,11 @@ for (const prof of ['desktop', 'android', 'iphone', 'android-sleepy', 'iphone-sl
       await T.page.evaluate(id => window.__t.go(id, { drift: 1, play: 1 }), id); await sleep(1800);
       const tD = Date.now(); await T.hide();
       const t0 = Date.now(); while (Date.now() - t0 < 40000 && !T.asleep) await sleep(400);
+      /* One picture in forty has a sound of 36 seconds or more (the longest is 75), and a sentence that is being said is heard to
+         its end: when the wander's first step lands on such a picture, forty seconds show one thing and not two, and this
+         scenario failed about one run of the whole file in three for that alone (found on 23 December 2026). It is then given
+         the time to reach a second thing; everything else is asked of it as before. */
+      if (what == 'a photograph') { const t1 = Date.now(); while (Date.now() - t1 < 45000 && !T.asleep && things((await rows(T)).filter(x => x[0] >= tD)).filter(x => x.id != id).length < 2) await sleep(1000) }
       ck('the device never found the page silent long enough to put it to sleep', T.slept == 0, T.slept ? `asleep ${((Date.now() - tD) / 1000).toFixed(0)} s after the screen went dark` : '');
       if (T.asleep) { await T.show(); await sleep(400) }
       const L = (await rows(T)).filter(x => x[0] >= tD), X = things(L).filter(x => x.id != id), first = L.find(x => x[4]);

@@ -68,6 +68,15 @@ try {
   ok('GET /api/inbox shows it waiting', s2 === 200 && JSON.stringify(b2).includes('A rehearsal mark'), s2 + ' ' + JSON.stringify(b2).slice(0, 200));
   const [s3, b3] = await j('/api/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hears: 's001', text: 'see https://example.com', by: 'ai' }) });
   ok('POST /api/say still refuses a link', s3 === 422 && b3 && b3.ok === false, s3 + ' ' + JSON.stringify(b3).slice(0, 200));
+  // what the sweep refuses, the door refuses too (23 December 2026): digits and letters of any script, a person as the thing answered, a theme id that is none
+  for (const [what, m] of [['a number in Devanagari digits', { hears: 's001', text: 'call \u0966\u0967\u0968\u0969\u096a\u096b\u096c\u096d\u096e\u096f', by: 'ai' }], ['a number in Bengali digits', { hears: 's001', text: '\u09e6\u09e7\u09e8 \u09e9\u09ea\u09eb \u09ec\u09ed\u09ee\u09ef', by: 'ai' }],
+    ['an address in another alphabet', { hears: 's001', text: 'see \u043f\u0440\u0438\u043c\u0435\u0440.com', by: 'ai' }], ['a person as the thing answered', { hears: 'p-' + JSON.parse(fs.readFileSync(path.join(root, 'data/people.json'), 'utf8')).people[0].id.slice(2), text: 'x', by: 'ai' }],
+    ['a theme id that is none', { hears: 's001', text: 'x', by: 'ai', theme: 't-no-such-theme' }]]) {
+    const [sx, bx] = await j('/api/say', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) });
+    ok('POST /api/say refuses ' + what, sx === 422 && bx && bx.ok === false, sx + ' ' + JSON.stringify(bx).slice(0, 160));
+  }
+  const [sy, by] = await j('/api/say', { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.9.8.7' }, body: JSON.stringify({ hears: 's001', text: 'In 2021 it was \u09e8\u09e6\u09e8\u09e7; \u0928\u092e\u0938\u094d\u0924\u0947, ahoj.', by: 'ai', theme: 'A new theme for the check' }) });
+  ok('POST /api/say still takes words and a few digits of any script, and a new theme title', sy === 202 && by && by.ok === true, sy + ' ' + JSON.stringify(by).slice(0, 160));
   // the search: a word of the first line of 2021 must be found among the lines (the archive's text is not read in a rehearsal)
   const word = (JSON.parse(fs.readFileSync(path.join(root, 'data/seeds-2021.json'), 'utf8'))[0].text.match(/[A-Za-z]{4,}/) || ['the'])[0];
   const [s5, b5] = await j('/api/find', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: word, kind: 'lines' }) });
@@ -76,6 +85,21 @@ try {
   ok('GET /api/find is refused (a question never stands in an address)', s6 === 405, String(s6));
   const [s4] = await j('/mcp/server-card');
   ok('GET /mcp/server-card answers', s4 === 200, String(s4));
+  // the MCP endpoint keeps to its protocol where a client depends on it (23 December 2026): an answer with id null to what cannot be read, 405 to a client that asks for an event stream, the drawing in the tool's schema
+  const rpc = (b, h) => j('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', ...(h || {}) }, body: typeof b === 'string' ? b : JSON.stringify(b) });
+  const [m1, n1] = await rpc('{"jsonrpc":"2.0","id":1,"method":"ping"');
+  ok('POST /mcp answers a body that is not JSON with "Parse error" and id null', m1 === 200 && n1 && n1.id === null && n1.error && n1.error.code === -32700, m1 + ' ' + JSON.stringify(n1));
+  const [m2, n2] = await rpc({});
+  ok('POST /mcp answers an empty request with "Invalid Request" and id null', m2 === 200 && n2 && n2.id === null && n2.error && n2.error.code === -32600, m2 + ' ' + JSON.stringify(n2));
+  const [m3, n3] = await rpc({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  ok('POST /mcp still answers a notification with 202 and nothing', m3 === 202 && n3 === null, m3 + ' ' + JSON.stringify(n3));
+  const [m4] = await j('/mcp', { headers: { accept: 'text/event-stream' } });
+  ok('GET /mcp refuses a client that asks for an event stream (405)', m4 === 405, String(m4));
+  const [m5, n5] = await j('/mcp');
+  ok('GET /mcp still describes the server to anybody else', m5 === 200 && n5 && n5.mcp === true, String(m5));
+  const [, n6] = await rpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  const sayTool = n6 && n6.result && n6.result.tools.find((t) => t.name === 'say');
+  ok('the say tool names the drawing among what it takes', !!sayTool && !!sayTool.inputSchema.properties.mark && n6.result.tools.length === 6, JSON.stringify(sayTool && Object.keys(sayTool.inputSchema.properties)));
   // removal (charter, section 6 and Amendment 13): a minute with the minutes seen beside it; a whole recording waits for a steward
   const rid = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data/archive.json'), 'utf8')).recordings).find((k) => !JSON.parse(fs.readFileSync(path.join(root, 'data/veiled.json'), 'utf8')).ids[k]);
   const post = (b) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
