@@ -13,7 +13,8 @@ Standard library only, on purpose: this has to keep running for decades.
   python3 tools/wingbeat.py deny p-name        (steward) refuse the pending request for this name (the name can be asked for again)
   python3 tools/wingbeat.py unclaim p-name     (steward) undo a confirmed claim
   python3 tools/wingbeat.py veil ID [why]      (steward) hide any line, picture, recording or minute at once
-  python3 tools/wingbeat.py resolve N removed|restored   (steward) settle removal request N
+  python3 tools/wingbeat.py resolve N removed|restored   (steward) settle removal request N (without a computer: an issue
+                                                titled `approve x00277` or `deny x00277`; see settle_request)
   python3 tools/wingbeat.py ring YEAR          (GitHub Actions, or a steward) check the work and print what the release of ring-YEAR says
 
 A wingbeat is one small mark that answers ("hears") something already in the work: a line, a picture,
@@ -495,7 +496,15 @@ def request_words(x):
     if x.get("waits"):
         s += (". Asked for with it, restored by a steward before and therefore left visible: %s (to hide one: "
               "`python3 tools/wingbeat.py veil <id>`)" % ", ".join("`%s`" % i for i in x["waits"]))
-    return s
+    return s + ". " + settle_links(x["n"])
+
+
+def settle_links(n):
+    """How a steward looks at a request and answers it, from any device: three links, nothing to type."""
+    new = "%s/issues/new?title=" % SITE_REPO
+    return ("[Look at what is asked for](%s#review=x%05d) (it asks for the stewards' key). Then [approve](%sapprove+x%05d): it is "
+            "removed; or [deny](%sdeny+x%05d): it is shown again. Each opens a new issue; press Create and it is done"
+            % (SITE, n, new, n, new, n))
 
 
 # ---------- building the public indexes ----------
@@ -791,7 +800,24 @@ def intake():
                      "automatically, because the limit on automatic hiding was reached today (charter, section 6).")
         if state != "veiled":
             words += " This issue stays open until a steward has settled it."
+        words += "\n\nFor the stewards: " + settle_links(x["n"]) + "."
         set_output(accepted="yes", id="x%05d" % x["n"], message=words, open="" if state == "veiled" else "yes")
+        return
+
+    m = re.match(r"^(approve|deny)\s+x(\d{1,5})\b(.*)$", title)
+    if m:
+        if not steward:
+            set_output(accepted="no", message="Only a steward of the work can settle a removal request.")
+            return
+        rest = m.group(3).replace(",", " ").split()
+        if not all(re.fullmatch(r"\d{4}", i) for i in rest):
+            set_output(accepted="no", message="Not understood, and nothing was changed. It reads `approve x00277`, `deny x00277`, or, to "
+                       "remove only some of the minutes asked for and show the others again, `approve x00277 0431 0433`.")
+            return
+        done, words = settle_request(int(m.group(2)), m.group(1), rest, "steward:" + login)
+        if done:
+            build()
+        set_output(accepted="yes" if done else "no", id="%s x%05d" % (m.group(1), int(m.group(2))), message=words)
         return
 
     m = re.match(r"^(confirm|deny|unclaim)\s+(p-[a-z0-9-]+)", title)
@@ -1105,6 +1131,57 @@ def ring(year):
 
 
 # ---------- steward tools ----------
+
+def settle_request(n, what, minutes=(), via="steward"):
+    """A steward's answer to removal request n: `approve` (removed) or `deny` (restored: shown again, and kept). With `minutes`
+    (four digits each), `approve` removes those of the minutes asked for and shows the others again; the others then get a
+    request file of their own, restored, so that every file still has one state and covered() stays true of all of them.
+    Returns (done?, words). A request that is settled already is left as it is."""
+    p = "removals/x%05d.json" % n
+    x = load(p, {})
+    if not x:
+        return False, "There is no removal request x%05d. Nothing was changed." % n
+    if x.get("state") not in ("veiled", "requested"):
+        return False, ("x%05d is settled already (%s%s), and nothing was changed. To change it, use "
+                       "`python3 tools/wingbeat.py resolve %d removed` or `restored`."
+                       % (n, x.get("state"), ", " + x["resolved_at"] if x.get("resolved_at") else "", n))
+    ids = covered(x)
+    if minutes and what == "deny":
+        return False, "`deny` answers the whole request. To show only some minutes again, approve the others: `approve x%05d 0431`. Nothing was changed." % n
+    gone = ids if what == "approve" else []
+    if minutes:
+        gone = [i for i in ids if ID_MIN.match(i) and i[5:] in minutes]
+        strange = sorted(set(minutes) - {i[5:] for i in gone})
+        if strange:
+            return False, "x%05d does not ask for %s. It asks for %s. Nothing was changed." % (
+                n, ", ".join("`%s`" % i for i in strange), ", ".join("`%s`" % i for i in ids))
+    back = [i for i in ids if i not in gone]
+    x["resolved_at"] = today()
+    mine, others = (gone, back) if x["id"] in gone else (back, gone)
+    x["state"] = "removed" if mine is gone else "restored"
+    if others:
+        x["with"] = [i for i in mine if i != x["id"]]
+        if not x["with"]:
+            del x["with"]
+    save(p, x)
+    if others:
+        veil(others[0], x.get("why"), state="removed" if others is gone else "restored", via=via,
+             extra={"with": others[1:], "of": n, "resolved_at": today()})
+    if x["state"] == "removed" and ID_WING.match(x["id"]):
+        tombstone(x["id"], "removed on request")
+    names = lambda l: ", ".join("`%s`" % i for i in sorted(l))
+    words = "x%05d is settled." % n
+    if gone:
+        words += (" Removed: %s. It stays off the site for good. Its files still lie in the archive repository and, for a recording, at "
+                  "the Internet Archive, until a steward takes them out there (charter, section 6)." % names(gone))
+    if back:
+        still = [i for i in back if i in {j for y in removals() if y.get("state") in ("veiled", "removed") for j in covered(y)}]
+        words += (" Shown again within a few minutes: %s. A new request about it waits for a steward and does not hide it (Amendment 13)."
+                  % names(i for i in back if i not in still)) if len(still) < len(back) else ""
+        if still:
+            words += " Still hidden, because another request holds it: %s." % names(still)
+    return True, words
+
 
 def settle_claim(pid, what):
     p = load("people/%s.json" % pid, {})

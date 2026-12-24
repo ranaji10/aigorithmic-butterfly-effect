@@ -47,6 +47,59 @@ class PublicationTest(unittest.TestCase):
         self.assertIn(self.lines[0]['text'], Path(work.path('feed.xml')).read_text())
         self.assertEqual(work.load('data/themes.json')['themes'][0]['items'], ['r001.0000', 's003'])
 
+    def test_a_steward_settles_a_request(self):
+        def asked(n):
+            work.save('removals/x%05d.json' % n, {'n': n, 'id': 'r001.0002', 'why': 'other', 'state': 'veiled',
+                                                  'via': 'door:0000000000', 'at': '2026-12-24', 'with': ['r001.0001', 'r001.0003']})
+        def hidden():
+            work.build()
+            v = work.load('data/veiled.json')
+            return set(v['ids']), set(v['kept'])
+        three = {'r001.0001', 'r001.0002', 'r001.0003'}
+        cases = [('approve', [], three), ('deny', [], set()), ('approve', ['0002'], {'r001.0002'}),
+                 ('approve', ['0001', '0003'], {'r001.0001', 'r001.0003'}), ('approve', ['0001', '0002', '0003'], three)]
+        for what, minutes, gone in cases:
+            with self.subTest(what=what, minutes=minutes):
+                for f in Path(work.path('removals')).glob('*.json'):
+                    f.unlink()
+                asked(1)
+                done, words = work.settle_request(1, what, minutes)
+                self.assertTrue(done, words)
+                self.assertEqual(hidden(), (gone, three - gone))
+                self.assertTrue(all(x['state'] in ('removed', 'restored') for x in work.removals()))
+                self.assertFalse(work.settle_request(1, 'deny')[0], 'a settled request is left as it is')
+                self.assertEqual(hidden(), (gone, three - gone))
+        for f in Path(work.path('removals')).glob('*.json'):
+            f.unlink()
+        asked(1)
+        for what, minutes in [('approve', ['0009']), ('deny', ['0001'])]:
+            self.assertFalse(work.settle_request(1, what, minutes)[0])
+        self.assertFalse(work.settle_request(7, 'approve')[0])
+        self.assertEqual(hidden(), (three, set()))
+
+    def test_only_a_steward_settles_by_issue(self):
+        import json, os
+        work.save('data/config.json', {'open': True, 'stewards': ['keeper']})
+        def issue(login, title):
+            work.save('removals/x00001.json', {'n': 1, 'id': 's001', 'why': 'other', 'state': 'veiled', 'via': 'door:0', 'at': '2026-12-24'})
+            work.save('event.json', {'issue': {'user': {'login': login}, 'title': title, 'number': 1, 'body': ''}, 'sender': {'login': login}})
+            out = {}
+            with patch.dict(os.environ, {'GITHUB_EVENT_PATH': work.path('event.json')}), patch.object(work, 'set_output', lambda **k: out.update(k)):
+                work.intake()
+            return out['accepted'], work.load('removals/x00001.json')['state']
+        self.assertEqual(issue('stranger', 'approve x00001'), ('no', 'veiled'))
+        self.assertEqual(issue('stranger', 'deny x00001'), ('no', 'veiled'))
+        self.assertEqual(issue('keeper', 'approve x00001 please'), ('no', 'veiled'))
+        self.assertEqual(issue('keeper', 'Approve x00001'), ('yes', 'removed'))
+        self.assertEqual(issue('keeper', 'deny x00001'), ('yes', 'restored'))
+
+    def test_the_note_to_the_stewards_is_understood(self):
+        import settled
+        x = work.veil('s001', 'other', via='door:0')
+        asked, done, other, _ = settled.read('- ' + work.request_words(x))
+        self.assertEqual((asked, other), (1, False))
+        self.assertIn('#review=x00001', work.request_words(x))
+
     def test_daily_invitation(self):
         def read(day, is_open):
             work.daily_invitation(self.lines, day, is_open)
