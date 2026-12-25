@@ -255,6 +255,12 @@
    "answers": 0
   },
   {
+   "id": "w000057",
+   "text": "The sentence turns the artwork into its own footprint: a trail of traces that keeps asking who gets to leave a mark and what remains after the call.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s023",
    "text": "And, and I wanted to hear that story.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s024",
-   "text": "So then after the while I did that I I opened the The window, This is the window.",
    "by": "caption machine",
    "answers": 0
   }
