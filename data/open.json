@@ -261,6 +261,12 @@
    "answers": 0
   },
   {
+   "id": "w000058",
+   "text": "While I wait for the question, I try out three answers. Yes. Blue. Only when it rains.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s022",
    "text": "machine would understand that it's a new command.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s023",
-   "text": "And, and I wanted to hear that story.",
    "by": "caption machine",
    "answers": 0
   }
