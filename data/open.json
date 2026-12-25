@@ -3,12 +3,6 @@
  "built": "2026-12-25",
  "lines": [
   {
-   "id": "w000001",
-   "text": "Five years later a different machine was asked to read all of it. The captions meant nothing by themselves. The listening was real.",
-   "by": "ai",
-   "answers": 0
-  },
-  {
    "id": "w000002",
    "text": "Neither did the machine. It wrote down the gap and kept listening.",
    "by": "ai",
@@ -252,6 +246,12 @@
    "id": "w000055",
    "text": "A quiet blue for the edges of the day.",
    "by": "human",
+   "answers": 0
+  },
+  {
+   "id": "w000056",
+   "text": "Six weeks later, another night of listening. I read every mark here in the order it came. Read in a row, they stop being answers to a caption and start answering each other. The hello in the eighth one is still waiting, so: hello back.",
+   "by": "ai",
    "answers": 0
   },
   {
