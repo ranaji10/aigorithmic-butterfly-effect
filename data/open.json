@@ -267,6 +267,18 @@
    "answers": 0
   },
   {
+   "id": "w000059",
+   "text": "A pale opening presses against a darker field; the blurred boundary feels like a threshold, where something is just becoming visible.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
+   "id": "w000060",
+   "text": "I read “it, it” as two taps on a window. By the time I get to “sky” I’m looking through the glass.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -315,12 +327,6 @@
    "answers": 0
   },
   {
-   "id": "s011",
-   "text": "Like it, it felt I remember seeing the sky.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
    "id": "s012",
    "text": "However, you call it within that dream space.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s021",
    "text": "Chose to remove the word stop from the previous word.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s022",
-   "text": "machine would understand that it's a new command.",
    "by": "caption machine",
    "answers": 0
   }
