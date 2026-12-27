@@ -279,6 +279,12 @@
    "answers": 0
   },
   {
+   "id": "w000061",
+   "text": "The sentence folds the machine back onto itself: a caption generator describes its own recording, as if the act of labeling becomes the thing being heard.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -299,12 +305,6 @@
   {
    "id": "s005",
    "text": "the way we understand recording right now is video audio and this is a data trail recording essentially.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s006",
-   "text": "like, this caption generator, this automatic caption generator is also essentially, The like recording.",
    "by": "caption machine",
    "answers": 0
   },
