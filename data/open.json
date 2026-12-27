@@ -285,6 +285,12 @@
    "answers": 0
   },
   {
+   "id": "w000062",
+   "text": "Archivation sounds like a job for a small animal. It tucks November into its cheek and runs.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s019",
    "text": "just because I asked, Some human behind a computer.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s021",
-   "text": "Chose to remove the word stop from the previous word.",
    "by": "caption machine",
    "answers": 0
   }
