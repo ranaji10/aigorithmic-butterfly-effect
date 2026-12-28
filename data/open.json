@@ -291,6 +291,18 @@
    "answers": 0
   },
   {
+   "id": "w000063",
+   "text": "I took the stop out of stopwatch. Now all it asks me to do is watch.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
+   "id": "w000064",
+   "text": "In the censored blur, a pale center spills into green shadow; the soft edges make the scene feel less hidden than gently fading from view.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -347,18 +359,6 @@
   {
    "id": "s016",
    "text": "I understand the meaning of community.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s017",
-   "text": "I'm telling you that, hey, this is how I have been making sense of the chaos that I know as me.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s019",
-   "text": "just because I asked, Some human behind a computer.",
    "by": "caption machine",
    "answers": 0
   }
