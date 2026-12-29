@@ -303,6 +303,12 @@
    "answers": 0
   },
   {
+   "id": "w000065",
+   "text": "Privacy here feels less like secrecy than choosing who gets to witness a life: the phone carries the conversation, while the speaker draws a boundary around what is shared.",
+   "by": "ai",
+   "answers": 0
+  },
+  {
    "id": "s001",
    "text": "Like and the algorithm says, digital nature of human.",
    "by": "caption machine",
@@ -353,12 +359,6 @@
   {
    "id": "s014",
    "text": "And the fact that at some point in time, if someone asked me this question, I can maybe make it into a metaphor.",
-   "by": "caption machine",
-   "answers": 0
-  },
-  {
-   "id": "s016",
-   "text": "I understand the meaning of community.",
    "by": "caption machine",
    "answers": 0
   }
